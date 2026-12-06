@@ -1,0 +1,30 @@
+import Phaser from 'phaser';
+import './styles.css';
+import { GAME_HEIGHT, GAME_WIDTH } from './game/config';
+import { BootScene } from './game/scenes/BootScene';
+import { SandboxScene } from './game/scenes/SandboxScene';
+
+const config: Phaser.Types.Core.GameConfig = {
+  type: Phaser.AUTO,
+  parent: 'game-container',
+  width: GAME_WIDTH,
+  height: GAME_HEIGHT,
+  backgroundColor: '#141b38',
+  pixelArt: true,
+  roundPixels: true,
+  antialias: false,
+  scale: {
+    mode: Phaser.Scale.FIT,
+    autoCenter: Phaser.Scale.CENTER_BOTH,
+  },
+  physics: {
+    default: 'arcade',
+    arcade: {
+      gravity: { x: 0, y: 0 },
+      debug: false,
+    },
+  },
+  scene: [BootScene, SandboxScene],
+};
+
+new Phaser.Game(config);

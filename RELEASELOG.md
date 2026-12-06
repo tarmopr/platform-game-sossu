@@ -8,6 +8,12 @@ All notable features shipped to **Sõssu's Adventure** are recorded here, organi
 
 ## [Unreleased]
 
+### PR #2 — Core Engine & Mario-Feel Movement (`feat/core-engine-movement`)
+- Scaffolded the Phaser 3 + TypeScript + Vite + Vitest web application configured for crisp `640×360` pixel-art scaling and GitHub Pages (`./` base).
+- Implemented `MovementController` with Mario-style variable jump height, `100 ms` coyote time, `120 ms` jump buffering, agile Sheltie turnaround, stomp bounce, **Boof!** bark cooldown (automatically switching to a happy **play-bow + `♥`** near friendly dogs), **Zoomies** dash with cat-chase cooldown bonus, and curiosity head-tilt near secrets.
+- Added unified `InputManager` supporting Keyboard (`Arrows`/`WASD`, `Space`, `Z`/`J`/`F`, `Shift`/`X`/`K`) and HTML5 Gamepad controllers.
+- Added playable `SandboxScene` movement playground and comprehensive Vitest unit tests (`tests/MovementController.test.ts`).
+
 ### Bootstrap — Repository, Specification & GitHub Pages Setup (Initial Commit)
 - Initialized Git repository and public GitHub remote (`tarmopr/platform-game-sossu`).
 - Added original hero, vignette, and gameplay reference art under `docs/references/`.
