@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { LEVELS } from '../src/game/levels';
 
 describe('Level definitions schema & balance integrity', () => {
-  it('ensures every level has valid bounds, spawn, goal, checkpoint, and 3 unique diamonds', () => {
-    expect(LEVELS.length).toBeGreaterThanOrEqual(1);
+  it('ensures all 3 worlds have valid bounds, spawn, goal, checkpoint, and 3 unique diamonds each (9 total)', () => {
+    expect(LEVELS.length).toBe(3);
+    const allDiamonds = new Set<string>();
 
     for (const lvl of LEVELS) {
       expect(lvl.width).toBeGreaterThanOrEqual(1600);
@@ -23,6 +24,7 @@ describe('Level definitions schema & balance integrity', () => {
         if (e.dropItem === 'diamond' && e.diamondId) diamondIds.add(e.diamondId);
       }
       expect(diamondIds.size, `${lvl.id} should have exactly 3 unique Blue Diamonds`).toBe(3);
+      for (const id of diamondIds) allDiamonds.add(id);
 
       for (const enemy of lvl.enemies) {
         expect(enemy.patrolMinX).toBeLessThanOrEqual(enemy.patrolMaxX);
@@ -30,5 +32,6 @@ describe('Level definitions schema & balance integrity', () => {
         expect(enemy.x).toBeLessThanOrEqual(lvl.width);
       }
     }
+    expect(allDiamonds.size).toBe(9);
   });
 });

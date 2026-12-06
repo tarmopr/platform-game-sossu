@@ -11,6 +11,7 @@ import type { EnemyDef, LeafPileDef, LevelData } from '../levels/types';
 import { GameState } from '../systems/GameState';
 import { InputManager } from '../systems/InputManager';
 import { MovementController } from '../systems/MovementController';
+import { saveStore } from '../systems/SaveStore';
 import { HUD_EVENTS } from './HudScene';
 
 export interface PlaySceneInitData {
@@ -111,6 +112,7 @@ export class PlayScene extends Phaser.Scene {
     this.paused = false;
     this.levelFinished = false;
     this.gameOver = false;
+    this.muted = saveStore.get().muted;
     this.enemies = [];
     this.sinkingCarpets = [];
     this.leafPiles = [];
@@ -1098,6 +1100,11 @@ export class PlayScene extends Phaser.Scene {
       this.movement.triggerSheltieSpin(900);
       const bonus = this.state.computeClearBonus(this.levelElapsedMs);
       this.state.addBonusScore(bonus);
+      saveStore.recordLevelClear(
+        this.levelData.index,
+        this.state.score,
+        this.state.diamondsCollected,
+      );
       this.spawnSparkles(this.goalSprite.x, this.goalSprite.y - 16, 16);
       this.emitHud(1);
       this.time.delayedCall(650, () => this.showLevelClearOverlay(bonus));
@@ -1158,6 +1165,7 @@ export class PlayScene extends Phaser.Scene {
 
   private toggleMute(): void {
     this.muted = !this.muted;
+    saveStore.setMuted(this.muted);
     this.emitHud(1);
   }
 
