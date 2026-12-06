@@ -9,6 +9,7 @@ export interface SpriteSheetEntry extends AssetEntry {
 }
 
 export const SPRITESHEET_ASSETS: readonly SpriteSheetEntry[] = [
+  // Sõssu 12-frame animation roster (Idle/Boof, 4-frame Run/Walk, Sit/Sleep/JumpUp/FallDown)
   {
     key: 'sossu-run-sheet',
     path: 'assets/sprites/sossu-run-sheet.png',
@@ -21,18 +22,61 @@ export const SPRITESHEET_ASSETS: readonly SpriteSheetEntry[] = [
     frameWidth: 112,
     frameHeight: 84,
   },
+  {
+    key: 'sossu-states-sheet',
+    path: 'assets/sprites/sossu-states-sheet.png',
+    frameWidth: 112,
+    frameHeight: 84,
+  },
+
+  // Character-specific 4-frame enemy & friendly dog NPC animation sheets
+  {
+    key: 'enemy-mushroom-sheet',
+    path: 'assets/sprites/enemy-mushroom-sheet.png',
+    frameWidth: 68,
+    frameHeight: 68,
+  },
+  {
+    key: 'enemy-squirrel-sheet',
+    path: 'assets/sprites/enemy-squirrel-sheet.png',
+    frameWidth: 80,
+    frameHeight: 76,
+  },
+  {
+    key: 'enemy-crow-sheet',
+    path: 'assets/sprites/enemy-crow-sheet.png',
+    frameWidth: 80,
+    frameHeight: 72,
+  },
+  {
+    key: 'enemy-cat-sheet',
+    path: 'assets/sprites/enemy-cat-sheet.png',
+    frameWidth: 88,
+    frameHeight: 76,
+  },
+  {
+    key: 'npc-dog-sheet',
+    path: 'assets/sprites/npc-dog-sheet.png',
+    frameWidth: 88,
+    frameHeight: 76,
+  },
+  {
+    key: 'enemy-robovac-sheet',
+    path: 'assets/sprites/enemy-robovac-sheet.png',
+    frameWidth: 80,
+    frameHeight: 60,
+  },
+  {
+    key: 'boss-robovac-sheet',
+    path: 'assets/sprites/boss-robovac-sheet.png',
+    frameWidth: 136,
+    frameHeight: 84,
+  },
 ] as const;
 
 export const IMAGE_ASSETS: readonly AssetEntry[] = [
-  // Enemies, critters & friendly dog NPC (2x HD)
-  { key: 'enemy-mushroom', path: 'assets/sprites/enemy-mushroom.png' },
-  { key: 'enemy-squirrel', path: 'assets/sprites/enemy-squirrel.png' },
-  { key: 'enemy-crow', path: 'assets/sprites/enemy-crow.png' },
-  { key: 'enemy-cat', path: 'assets/sprites/enemy-cat.png' },
-  { key: 'npc-dog', path: 'assets/sprites/npc-dog.png' },
-  { key: 'enemy-robovac', path: 'assets/sprites/enemy-robovac.png' },
+  // Chestnut roller (rotates cleanly) + fallback single frames
   { key: 'enemy-chestnut', path: 'assets/sprites/enemy-chestnut.png' },
-  { key: 'boss-robovac', path: 'assets/sprites/boss-robovac.png' },
 
   // Seamless 64x64 HD tiles & special platforms
   { key: 'tile-forest-top', path: 'assets/tiles/tile-forest-top.png' },

@@ -96,6 +96,8 @@ export class PlayScene extends Phaser.Scene {
   private catChaseBonusMs = 0;
   private levelElapsedMs = 0;
   private airborneMs = 0;
+  private springCooldownMs = 0;
+  private sleepZzzTimerMs = 0;
   private paused = false;
   private levelFinished = false;
   private gameOver = false;
@@ -122,6 +124,8 @@ export class PlayScene extends Phaser.Scene {
     this.catChaseBonusMs = 0;
     this.levelElapsedMs = 0;
     this.airborneMs = 0;
+    this.springCooldownMs = 0;
+    this.sleepZzzTimerMs = 0;
     this.paused = false;
     this.levelFinished = false;
     this.gameOver = false;
@@ -237,6 +241,7 @@ export class PlayScene extends Phaser.Scene {
     this.levelElapsedMs += dtMs;
     this.invulnMs = Math.max(0, this.invulnMs - dtMs);
     this.catChaseBonusMs = Math.max(0, this.catChaseBonusMs - dtMs);
+    this.springCooldownMs = Math.max(0, this.springCooldownMs - dtMs);
 
     // Subtle parallax scroll
     this.bgTile.tilePositionX = this.cameras.main.scrollX * 0.18;
@@ -266,7 +271,7 @@ export class PlayScene extends Phaser.Scene {
 
     const nearSecret = this.isNearSecret();
 
-    const grounded = body.blocked.down || body.touching.down;
+    const grounded = (body.blocked.down || body.touching.down) && body.velocity.y >= -20;
     const stepRes = this.movement.step(dtMs, input, {
       grounded,
       nearFriendlyDog: Boolean(nearDogCp),
@@ -274,21 +279,29 @@ export class PlayScene extends Phaser.Scene {
       chasingCat: this.catChaseBonusMs > 0,
     });
 
-    if (grounded) {
+    if (stepRes.jumped) {
+      // Gently lift off surface so ground collision never swallows a jump frame!
+      if (grounded) {
+        this.player.y -= 4;
+      }
+      this.airborneMs = 120;
       this.state.resetCombo();
-      this.airborneMs = stepRes.jumped ? 120 : 0;
+    } else if (grounded) {
+      this.state.resetCombo();
+      this.airborneMs = 0;
     } else {
       this.airborneMs += dtMs;
     }
 
-    // Keep a gentle downward ground-stick velocity when grounded & not jumping so
-    // Arcade Physics maintains continuous blocked.down contact without frame-to-frame jitter!
-    const appliedVy = grounded && !stepRes.jumped ? 60 : stepRes.vy;
+    // NEVER overwrite upward velocity (jump, stomp, or trampoline launch!) with ground-stick!
+    const shouldStickGround =
+      grounded && !stepRes.jumped && stepRes.vy >= 0 && this.springCooldownMs <= 0;
+    const appliedVy = shouldStickGround ? 60 : stepRes.vy;
     body.setVelocity(stepRes.vx, appliedVy);
     this.player.setFlipX(stepRes.facing < 0);
 
-    // Smooth non-flickering Phaser animations
-    this.updatePlayerVisuals(stepRes, body);
+    // Smooth multi-state Sõssu animations (Stand -> Sit -> Sleep, Walk -> Run, JumpUp -> FallDown)
+    this.updatePlayerVisuals(dtMs, stepRes, body);
 
     if (stepRes.doubleJumped) {
       soundEngine.playDoubleJump();
@@ -527,17 +540,9 @@ export class PlayScene extends Phaser.Scene {
       let dogNpc: Phaser.GameObjects.Sprite | undefined;
       if (cp.friendlyDog) {
         dogNpc = this.add
-          .sprite(cx + 76, cy - 36, 'npc-dog')
+          .sprite(cx + 76, cy - 36, 'npc-dog-sheet')
           .setDepth(8);
-        this.tweens.add({
-          targets: dogNpc,
-          y: dogNpc.y - 5,
-          scaleY: 1.04,
-          duration: 500,
-          yoyo: true,
-          repeat: -1,
-          ease: 'Sine.easeInOut',
-        });
+        dogNpc.anims.play('npc-dog-wag');
       }
       this.checkpoints.push({
         id: cp.id,
@@ -586,12 +591,8 @@ export class PlayScene extends Phaser.Scene {
     this.physics.add.collider(this.player, this.solidPlatforms);
     this.physics.add.collider(this.player, this.oneWayPlatforms);
     this.physics.add.collider(this.player, this.sofaCushions, () => {
-      if (body.touching.down) {
-        soundEngine.playStomp();
-        const springVy = this.movement.applySpringBounce();
-        body.setVelocityY(springVy);
-        this.spawnDust(this.player.x, this.player.y + 34);
-        this.showTimedBubble('BOING!', this.player.x, this.player.y - 48, 420);
+      if (this.springCooldownMs <= 0 && (body.touching.down || body.blocked.down)) {
+        this.launchFromSpring('BOING!');
       }
     });
 
@@ -609,22 +610,26 @@ export class PlayScene extends Phaser.Scene {
   }
 
   private buildEnemies(): void {
-    const textureMap: Record<EnemyDef['type'], string> = {
-      mushroom: 'enemy-mushroom',
-      squirrel: 'enemy-squirrel',
-      crow: 'enemy-crow',
-      cat: 'enemy-cat',
-      chestnut: 'enemy-chestnut',
-      robovac: 'enemy-robovac',
-      'mega-robovac': 'boss-robovac',
+    const sheetMap: Record<EnemyDef['type'], { key: string; anim?: string }> = {
+      mushroom: { key: 'enemy-mushroom-sheet', anim: 'enemy-mushroom-walk' },
+      squirrel: { key: 'enemy-squirrel-sheet', anim: 'enemy-squirrel-hop' },
+      crow: { key: 'enemy-crow-sheet', anim: 'enemy-crow-fly' },
+      cat: { key: 'enemy-cat-sheet', anim: 'enemy-cat-walk' },
+      chestnut: { key: 'enemy-chestnut' },
+      robovac: { key: 'enemy-robovac-sheet', anim: 'enemy-robovac-glide' },
+      'mega-robovac': { key: 'boss-robovac-sheet', anim: 'boss-robovac-glide' },
     };
 
     for (const def of this.levelData.enemies) {
       const ex = def.x * S;
       const ey = def.y * S;
+      const spec = sheetMap[def.type];
       const sprite = this.physics.add
-        .sprite(ex, ey, textureMap[def.type])
+        .sprite(ex, ey, spec.key, 0)
         .setDepth(10);
+      if (spec.anim) {
+        sprite.anims.play(spec.anim);
+      }
       const body = sprite.body as Phaser.Physics.Arcade.Body;
 
       if (def.type === 'crow') {
@@ -673,22 +678,57 @@ export class PlayScene extends Phaser.Scene {
     }
   }
 
+  private launchFromSpring(bubbleText: string): void {
+    const body = this.player.body as Phaser.Physics.Arcade.Body;
+    this.springCooldownMs = 240;
+    this.airborneMs = 120;
+    this.player.y -= 10; // Immediately detach from cushion/leaf pile so collider doesn't re-fire
+    soundEngine.playStomp();
+    const springVy = this.movement.applySpringBounce();
+    body.setVelocityY(springVy);
+    this.spawnDust(this.player.x, this.player.y + 34);
+    this.showTimedBubble(bubbleText, this.player.x, this.player.y - 48, 420);
+  }
+
   private updatePlayerVisuals(
+    dtMs: number,
     stepRes: ReturnType<MovementController['step']>,
     body: Phaser.Physics.Arcade.Body,
   ): void {
     const isAirborneVisual = this.airborneMs >= 90;
+    const speedAbs = Math.abs(stepRes.vx);
 
     if (this.movement.isBoofActive()) {
       this.player.anims.play('sossu-boof', true);
+      this.player.anims.timeScale = 1.0;
     } else if (isAirborneVisual) {
-      this.player.anims.play(body.velocity.y < 140 ? 'sossu-jump' : 'sossu-fall', true);
-    } else if (Math.abs(stepRes.vx) > 36) {
+      // Distinct upward jump pose while rising, downward landing pose while descending!
+      this.player.anims.play(body.velocity.y < 60 ? 'sossu-jump-up' : 'sossu-fall-down', true);
+      this.player.anims.timeScale = 1.0;
+    } else if (speedAbs > 260) {
       this.player.anims.play('sossu-run', true);
-      this.player.anims.timeScale = stepRes.isZoomiesActive ? 1.4 : 1.0;
+      this.player.anims.timeScale = stepRes.isZoomiesActive ? 1.35 : 1.0;
+    } else if (speedAbs > 24) {
+      this.player.anims.play('sossu-walk', true);
+      this.player.anims.timeScale = 1.0;
+    } else if (stepRes.idleStage === 'sleep') {
+      this.player.anims.play('sossu-sleep', true);
+      this.player.anims.timeScale = 1.0;
+      this.sleepZzzTimerMs -= dtMs;
+      if (this.sleepZzzTimerMs <= 0) {
+        this.sleepZzzTimerMs = 1050;
+        this.spawnSleepZzz();
+      }
+    } else if (stepRes.idleStage === 'sit') {
+      this.player.anims.play('sossu-sit', true);
+      this.player.anims.timeScale = 1.0;
     } else {
       this.player.anims.play('sossu-idle', true);
       this.player.anims.timeScale = 1.0;
+    }
+
+    if (stepRes.idleStage !== 'sleep') {
+      this.sleepZzzTimerMs = 0;
     }
 
     // Invulnerability blink
@@ -982,7 +1022,6 @@ export class PlayScene extends Phaser.Scene {
     for (const enemy of this.enemies) {
       if (enemy.dead) continue;
       const s = enemy.sprite;
-      const phase = nowSec * 8 + enemy.animPhase;
       const minX = enemy.def.patrolMinX * S;
       const maxX = enemy.def.patrolMaxX * S;
 
@@ -990,30 +1029,33 @@ export class PlayScene extends Phaser.Scene {
         enemy.stunMs = Math.max(0, enemy.stunMs - dtMs);
         s.setTint(0x9be7ff);
         s.setVelocityX(s.body!.velocity.x * 0.88);
-        s.setScale(1, 0.92);
+        s.anims.pause();
         if (enemy.def.type === 'chestnut') {
           s.setAngle(180);
         } else {
-          s.setAngle(Math.sin(nowSec * 36) * 8);
+          s.setAngle(Math.sin(nowSec * 28) * 7);
         }
         continue;
       } else {
         s.clearTint();
+        if (s.anims.isPaused) s.anims.resume();
         if (enemy.def.type !== 'chestnut') s.setAngle(0);
       }
 
       if (enemy.scaredMs > 0) {
         enemy.scaredMs = Math.max(0, enemy.scaredMs - dtMs);
         s.setFlipX(enemy.dir > 0);
-        s.setScale(1.06, 0.94);
+        s.anims.timeScale = 1.65;
         if (s.x < minX - 360 || s.x > maxX + 440) {
           enemy.dead = true;
           s.destroy();
         }
         continue;
+      } else {
+        s.anims.timeScale = 1.0;
       }
 
-      // Smooth patrol + distinct organic animation per creature!
+      // Smooth patrol driven by genuine multi-frame character animations (no lazy stretching!)
       const speedMap: Record<EnemyDef['type'], number> = {
         mushroom: 96,
         squirrel: 144,
@@ -1030,53 +1072,13 @@ export class PlayScene extends Phaser.Scene {
       s.setVelocityX(enemy.dir * speed);
       s.setFlipX(enemy.dir > 0);
 
-      // Lively per-creature smooth animations (no static sliding!)
-      switch (enemy.def.type) {
-        case 'mushroom': {
-          // Cute waddling squash-and-stretch step
-          const squash = Math.sin(phase) * 0.08;
-          s.setScale(1 - squash, 1 + squash);
-          s.setAngle(Math.cos(phase) * 6);
-          break;
+      if (enemy.def.type === 'crow') {
+        s.y = enemy.def.y * S + Math.sin(nowSec * 3.1 + enemy.animPhase) * 16;
+        if (enemy.lootIcon) {
+          enemy.lootIcon.setPosition(s.x, s.y + 36);
         }
-        case 'squirrel': {
-          // Energetic hopping scurry
-          const hop = Math.abs(Math.sin(phase * 1.15));
-          s.setScale(1 + (1 - hop) * 0.06, 1 - (1 - hop) * 0.06);
-          s.setAngle(enemy.dir * (hop * 5 - 2));
-          break;
-        }
-        case 'crow': {
-          // Smooth wing-flap rhythm + graceful flight wave
-          const flap = Math.sin(nowSec * 12 + enemy.animPhase);
-          s.setScale(1 + flap * 0.05, 1 - flap * 0.14);
-          s.setAngle(enemy.dir * flap * 7);
-          s.y = enemy.def.y * S + Math.sin(nowSec * 3.1 + enemy.animPhase) * 16;
-          if (enemy.lootIcon) {
-            enemy.lootIcon.setPosition(s.x, s.y + 36);
-          }
-          break;
-        }
-        case 'cat': {
-          // Slinky feline prowl gait
-          const stride = Math.sin(phase * 1.1);
-          s.setScale(1 + stride * 0.06, 1 - stride * 0.05);
-          s.setAngle(stride * 3.5);
-          break;
-        }
-        case 'chestnut': {
-          // Continuous smooth spinning roll!
-          s.setScale(1, 1);
-          s.setAngle(s.angle + enemy.dir * dtMs * 0.42);
-          break;
-        }
-        case 'robovac':
-        case 'mega-robovac': {
-          // Hovering mechanical hum
-          const hum = Math.sin(nowSec * 18 + enemy.animPhase) * 0.03;
-          s.setScale(1 + hum, 1 - hum);
-          break;
-        }
+      } else if (enemy.def.type === 'chestnut') {
+        s.setAngle(s.angle + enemy.dir * dtMs * 0.42);
       }
 
       if (enemy.def.type === 'squirrel' || enemy.def.type === 'cat') {
@@ -1154,13 +1156,15 @@ export class PlayScene extends Phaser.Scene {
         lp.sprite.x,
         lp.sprite.y,
       );
-      if (lp.def.kind === 'spring' && dist < 60 && pBody.velocity.y >= 0) {
+      if (
+        lp.def.kind === 'spring' &&
+        this.springCooldownMs <= 0 &&
+        dist < 64 &&
+        pBody.velocity.y >= -10
+      ) {
         soundEngine.playLeafRustle();
-        soundEngine.playJump();
-        const springVy = this.movement.applySpringBounce();
-        pBody.setVelocityY(springVy);
         this.spawnLeafBurst(lp.sprite.x, lp.sprite.y);
-        this.showTimedBubble('WHEEE!', this.player.x, this.player.y - 52, 480);
+        this.launchFromSpring('WHEEE!');
       }
     }
   }
@@ -1357,9 +1361,31 @@ export class PlayScene extends Phaser.Scene {
   }
 
   private toggleMute(): void {
-    soundEngine.unlock();
     this.muted = soundEngine.toggleMute();
     this.emitHud(1);
+  }
+
+  private spawnSleepZzz(): void {
+    const z = this.add
+      .text(this.player.x + this.movement.facing * 24, this.player.y - 24, 'Zz', {
+        fontFamily: PIXEL_FONT,
+        fontSize: '14px',
+        color: '#b8e0ff',
+        stroke: '#141b38',
+        strokeThickness: 4,
+        resolution: 2,
+      })
+      .setOrigin(0.5)
+      .setDepth(22);
+    this.tweens.add({
+      targets: z,
+      x: z.x + this.movement.facing * 18,
+      y: z.y - 46,
+      alpha: 0,
+      scale: 1.25,
+      duration: 1150,
+      onComplete: () => z.destroy(),
+    });
   }
 
   private showGameOverOverlay(): void {

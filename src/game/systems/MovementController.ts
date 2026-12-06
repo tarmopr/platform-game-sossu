@@ -4,6 +4,8 @@ export type Facing = -1 | 1;
 
 export type BoofAction = 'none' | 'boof' | 'play-bow';
 
+export type IdleStage = 'stand' | 'sit' | 'sleep';
+
 export interface MovementInput {
   moveX: number; // -1, 0, or 1
   jumpPressed: boolean; // edge trigger
@@ -31,6 +33,7 @@ export interface MovementStepResult {
   isZoomiesActive: boolean;
   isCurious: boolean;
   isSpinning: boolean;
+  idleStage: IdleStage;
   zoomiesCooldownRatio: number; // 0 = ready, 1 = just used
 }
 
@@ -54,6 +57,8 @@ export class MovementController {
   private zoomiesActiveMs = 0;
   private zoomiesCooldownMs = 0;
   private idleNearSecretMs = 0;
+  private idleStillMs = 0;
+  private jumpLockMs = 0;
   private spinTimerMs = 0;
   private canCutJump = false;
 
@@ -69,6 +74,8 @@ export class MovementController {
     this.zoomiesActiveMs = 0;
     this.zoomiesCooldownMs = 0;
     this.idleNearSecretMs = 0;
+    this.idleStillMs = 0;
+    this.jumpLockMs = 0;
     this.spinTimerMs = 0;
     this.canCutJump = false;
   }
@@ -142,6 +149,7 @@ export class MovementController {
     this.boofActiveMs = Math.max(0, this.boofActiveMs - dtMs);
     this.zoomiesCooldownMs = Math.max(0, this.zoomiesCooldownMs - dtMs * cooldownScale);
     this.spinTimerMs = Math.max(0, this.spinTimerMs - dtMs);
+    this.jumpLockMs = Math.max(0, this.jumpLockMs - dtMs);
 
     // 2. Facing direction
     if (input.moveX < -0.1) {
@@ -203,27 +211,29 @@ export class MovementController {
       this.vy = PHYSICS_CONFIG.jumpVelocity;
       this.coyoteTimerMs = 0;
       this.jumpBufferTimerMs = 0;
+      this.jumpLockMs = 75; // Minimum upward impulse so ultra-brief taps never get swallowed
       this.canCutJump = true;
       jumped = true;
     } else if (input.jumpPressed && !context.grounded && this.airJumpsRemaining > 0) {
       this.vy = PHYSICS_CONFIG.doubleJumpVelocity;
       this.airJumpsRemaining -= 1;
       this.jumpBufferTimerMs = 0;
+      this.jumpLockMs = 65;
       this.canCutJump = true;
       jumped = true;
       doubleJumped = true;
     }
 
-    // 7. Variable jump height cut when releasing jump early
+    // 7. Variable jump height cut when releasing jump early (after minimum impulse lock)
     let jumpCut = false;
-    if (!input.jumpHeld && this.canCutJump && this.vy < 0) {
+    if (!input.jumpHeld && this.canCutJump && this.jumpLockMs <= 0 && this.vy < 0) {
       this.vy *= PHYSICS_CONFIG.jumpCutMultiplier;
       this.canCutJump = false;
       jumpCut = true;
     }
 
     // 8. Gravity (lightened briefly during active Zoomies)
-    if (!context.grounded) {
+    if (!context.grounded || jumped) {
       const gravityFactor = this.zoomiesActiveMs > 0 ? 0.25 : 1;
       this.vy = Math.min(
         PHYSICS_CONFIG.maxFallSpeed,
@@ -233,14 +243,31 @@ export class MovementController {
       this.vy = 0;
     }
 
-    // 9. Curiosity head-tilt near hidden ledges / secrets
-    const isIdleOnGround =
-      context.grounded && Math.abs(this.vx) < 24 && !jumped && this.zoomiesActiveMs <= 0;
-    if (isIdleOnGround && context.nearSecret) {
-      this.idleNearSecretMs += dtMs;
+    // 9. Idle progression (Stand -> Sit at 4s -> Sleep at 10s) & curiosity head-tilt
+    const anyAction =
+      Math.abs(input.moveX) > 0.05 ||
+      input.jumpPressed ||
+      input.boofPressed ||
+      input.zoomiesPressed ||
+      jumped ||
+      this.zoomiesActiveMs > 0 ||
+      this.boofActiveMs > 0;
+    const isIdleOnGround = context.grounded && Math.abs(this.vx) < 24 && !anyAction;
+
+    if (isIdleOnGround) {
+      this.idleStillMs += dtMs;
+      if (context.nearSecret) {
+        this.idleNearSecretMs += dtMs;
+      } else {
+        this.idleNearSecretMs = 0;
+      }
     } else {
+      this.idleStillMs = 0;
       this.idleNearSecretMs = 0;
     }
+
+    const idleStage: IdleStage =
+      this.idleStillMs >= 10000 ? 'sleep' : this.idleStillMs >= 4000 ? 'sit' : 'stand';
 
     const zoomiesCooldownRatio =
       this.zoomiesCooldownMs / PHYSICS_CONFIG.zoomiesCooldownMs;
@@ -257,6 +284,7 @@ export class MovementController {
       isZoomiesActive: this.zoomiesActiveMs > 0,
       isCurious: this.idleNearSecretMs >= PHYSICS_CONFIG.curiosityDelayMs,
       isSpinning: this.spinTimerMs > 0,
+      idleStage,
       zoomiesCooldownRatio: Math.max(0, Math.min(1, zoomiesCooldownRatio)),
     };
   }

@@ -31,7 +31,7 @@ describe('MovementController (Sõssu Mario-feel & Sheltie abilities)', () => {
     expect(res.vx).toBe(0);
   });
 
-  it('supports variable jump height when releasing jump early', () => {
+  it('supports variable jump height when releasing jump early after minimum impulse lock', () => {
     const mc = new MovementController();
     const jumpRes = mc.step(
       16,
@@ -39,11 +39,32 @@ describe('MovementController (Sõssu Mario-feel & Sheltie abilities)', () => {
       { grounded: true },
     );
     expect(jumpRes.jumped).toBe(true);
-    expect(jumpRes.vy).toBe(PHYSICS_CONFIG.jumpVelocity);
+    expect(jumpRes.vy).toBeCloseTo(
+      PHYSICS_CONFIG.jumpVelocity + PHYSICS_CONFIG.gravityY * 0.016,
+      1,
+    );
 
+    // Advance past 75ms minimum jump impulse lock
+    mc.step(80, { ...idleInput, jumpHeld: true }, { grounded: false });
     const cutRes = mc.step(16, { ...idleInput, jumpHeld: false }, { grounded: false });
     expect(cutRes.jumpCut).toBe(true);
     expect(Math.abs(cutRes.vy)).toBeLessThan(Math.abs(PHYSICS_CONFIG.jumpVelocity));
+  });
+
+  it('transitions smoothly through stand -> sit (4s) -> sleep (10s) when idle and wakes on input', () => {
+    const mc = new MovementController();
+    let res = mc.step(1000, idleInput, { grounded: true });
+    expect(res.idleStage).toBe('stand');
+
+    res = mc.step(3200, idleInput, { grounded: true });
+    expect(res.idleStage).toBe('sit');
+
+    res = mc.step(6000, idleInput, { grounded: true });
+    expect(res.idleStage).toBe('sleep');
+
+    // Any movement wakes Sõssu immediately
+    res = mc.step(16, { ...idleInput, moveX: 1 }, { grounded: true });
+    expect(res.idleStage).toBe('stand');
   });
 
   it('supports playful mid-air Double Jump and resets it on landing or stomp bounce', () => {

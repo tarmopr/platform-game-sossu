@@ -4,7 +4,8 @@ import { GAME_HEIGHT, GAME_WIDTH, PIXEL_FONT } from '../config';
 
 /**
  * BootScene preloads all 2x HD (1280x720) spritesheets, images, backdrops,
- * and comic story panels, then registers Sõssu's smooth multi-frame animations.
+ * and comic story panels, then registers smooth multi-frame animations for
+ * Sõssu (stand, sit, sleep, walk, run, jump-up, fall-down, boof) and every critter/NPC.
  */
 export class BootScene extends Phaser.Scene {
   constructor() {
@@ -49,46 +50,108 @@ export class BootScene extends Phaser.Scene {
   }
 
   private registerAnimations(): void {
-    if (!this.anims.exists('sossu-idle')) {
-      this.anims.create({
-        key: 'sossu-idle',
-        frames: this.anims.generateFrameNumbers('sossu-action-sheet', { start: 0, end: 1 }),
-        frameRate: 2.2,
-        repeat: -1,
-      });
-    }
+    // --- Sõssu Hero Animations ---
+    this.ensureAnim('sossu-idle', {
+      frames: this.anims.generateFrameNumbers('sossu-action-sheet', { start: 0, end: 1 }),
+      frameRate: 2.2,
+      repeat: -1,
+    });
 
-    if (!this.anims.exists('sossu-run')) {
-      this.anims.create({
-        key: 'sossu-run',
-        frames: this.anims.generateFrameNumbers('sossu-run-sheet', { start: 0, end: 3 }),
-        frameRate: 8,
-        repeat: -1,
-      });
-    }
+    this.ensureAnim('sossu-sit', {
+      frames: [{ key: 'sossu-states-sheet', frame: 0 }],
+      frameRate: 1,
+    });
 
-    if (!this.anims.exists('sossu-jump')) {
-      this.anims.create({
-        key: 'sossu-jump',
-        frames: [{ key: 'sossu-action-sheet', frame: 2 }],
-        frameRate: 1,
-      });
-    }
+    this.ensureAnim('sossu-sleep', {
+      frames: [{ key: 'sossu-states-sheet', frame: 1 }],
+      frameRate: 1,
+    });
 
-    if (!this.anims.exists('sossu-fall')) {
-      this.anims.create({
-        key: 'sossu-fall',
-        frames: [{ key: 'sossu-run-sheet', frame: 3 }],
-        frameRate: 1,
-      });
-    }
+    // Natural 4-paw walking cycle when starting to move
+    this.ensureAnim('sossu-walk', {
+      frames: [
+        { key: 'sossu-action-sheet', frame: 0 },
+        { key: 'sossu-run-sheet', frame: 0 },
+        { key: 'sossu-action-sheet', frame: 1 },
+        { key: 'sossu-run-sheet', frame: 3 },
+      ],
+      frameRate: 6.5,
+      repeat: -1,
+    });
 
-    if (!this.anims.exists('sossu-boof')) {
-      this.anims.create({
-        key: 'sossu-boof',
-        frames: [{ key: 'sossu-action-sheet', frame: 3 }],
-        frameRate: 1,
-      });
+    // Energetic 4-frame gallop cycle at full running speed
+    this.ensureAnim('sossu-run', {
+      frames: this.anims.generateFrameNumbers('sossu-run-sheet', { start: 0, end: 3 }),
+      frameRate: 8.5,
+      repeat: -1,
+    });
+
+    // Distinct upward leap vs. downward landing poses
+    this.ensureAnim('sossu-jump-up', {
+      frames: [{ key: 'sossu-states-sheet', frame: 2 }],
+      frameRate: 1,
+    });
+
+    this.ensureAnim('sossu-fall-down', {
+      frames: [{ key: 'sossu-states-sheet', frame: 3 }],
+      frameRate: 1,
+    });
+
+    this.ensureAnim('sossu-boof', {
+      frames: [{ key: 'sossu-action-sheet', frame: 3 }],
+      frameRate: 1,
+    });
+
+    // --- Character-Specific Enemy & Friendly Dog NPC Animations ---
+    this.ensureAnim('enemy-mushroom-walk', {
+      frames: this.anims.generateFrameNumbers('enemy-mushroom-sheet', { start: 0, end: 3 }),
+      frameRate: 6.5,
+      repeat: -1,
+    });
+
+    this.ensureAnim('enemy-squirrel-hop', {
+      frames: this.anims.generateFrameNumbers('enemy-squirrel-sheet', { start: 0, end: 3 }),
+      frameRate: 7.5,
+      repeat: -1,
+    });
+
+    this.ensureAnim('enemy-crow-fly', {
+      frames: this.anims.generateFrameNumbers('enemy-crow-sheet', { start: 0, end: 3 }),
+      frameRate: 8.5,
+      repeat: -1,
+    });
+
+    this.ensureAnim('enemy-cat-walk', {
+      frames: this.anims.generateFrameNumbers('enemy-cat-sheet', { start: 0, end: 3 }),
+      frameRate: 7,
+      repeat: -1,
+    });
+
+    this.ensureAnim('npc-dog-wag', {
+      frames: this.anims.generateFrameNumbers('npc-dog-sheet', { start: 0, end: 3 }),
+      frameRate: 6,
+      repeat: -1,
+    });
+
+    this.ensureAnim('enemy-robovac-glide', {
+      frames: this.anims.generateFrameNumbers('enemy-robovac-sheet', { start: 0, end: 3 }),
+      frameRate: 8,
+      repeat: -1,
+    });
+
+    this.ensureAnim('boss-robovac-glide', {
+      frames: this.anims.generateFrameNumbers('boss-robovac-sheet', { start: 0, end: 3 }),
+      frameRate: 9,
+      repeat: -1,
+    });
+  }
+
+  private ensureAnim(
+    key: string,
+    config: Omit<Phaser.Types.Animations.Animation, 'key'>,
+  ): void {
+    if (!this.anims.exists(key)) {
+      this.anims.create({ key, ...config });
     }
   }
 }

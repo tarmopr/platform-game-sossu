@@ -817,6 +817,274 @@ async function buildReferenceCrops() {
   }
 }
 
+async function buildFavicons() {
+  const heroPath = path.join(REF_DIR, 'hero-sossu.jpg');
+  const heroMeta = await sharp(heroPath).metadata();
+  const hw = heroMeta.width ?? 1024;
+  const hh = heroMeta.height ?? 1024;
+
+  // Tightly frame Sõssu's adorable face & tipped ears
+  const cropSize = Math.floor(Math.min(hw, hh) * 0.56);
+  const cropLeft = Math.floor(hw * 0.38);
+  const cropTop = Math.floor(hh * 0.03);
+
+  const sizes = [
+    { size: 32, file: 'favicon-32x32.png' },
+    { size: 64, file: 'favicon-64x64.png' },
+    { size: 180, file: 'apple-touch-icon.png' },
+  ];
+
+  for (const { size, file } of sizes) {
+    const r = Math.round(size * 0.2);
+    const maskSvg = Buffer.from(
+      `<svg width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="${size}" height="${size}" rx="${r}" ry="${r}" fill="#ffffff"/>
+      </svg>`,
+    );
+    const borderSvg = Buffer.from(
+      `<svg width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg">
+        <rect x="1.5" y="1.5" width="${size - 3}" height="${size - 3}" rx="${Math.max(2, r - 1)}" ry="${Math.max(2, r - 1)}"
+          fill="none" stroke="#141b38" stroke-width="${Math.max(2, Math.round(size * 0.06))}"/>
+      </svg>`,
+    );
+
+    const faceBuf = await sharp(heroPath)
+      .extract({ left: cropLeft, top: cropTop, width: cropSize, height: cropSize })
+      .resize(size, size, { kernel: sharp.kernel.lanczos3 })
+      .composite([
+        { input: maskSvg, blend: 'dest-in' },
+        { input: borderSvg, blend: 'over' },
+      ])
+      .png()
+      .toBuffer();
+
+    await fs.writeFile(path.join(ROOT, 'public', file), faceBuf);
+  }
+}
+
+function smoothstep(edge0, edge1, x) {
+  const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+}
+
+/**
+ * Generates seamless 4-frame character-specific animations using continuous
+ * inverse-mapped pixel deformation (ZERO tear/seam cracks!) + pixel overlays.
+ */
+async function buildInverseAnimSheet({
+  basePngPath,
+  frameW,
+  frameH,
+  outPath,
+  sampleSourceCoord,
+  overlayFrame,
+}) {
+  const { data, info } = await sharp(basePngPath)
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+
+  const sw = info.width;
+  const sh = info.height;
+  const composites = [];
+
+  for (let f = 0; f < 4; f++) {
+    const dst = Buffer.alloc(frameW * frameH * 4, 0);
+    for (let dy = 0; dy < frameH; dy++) {
+      for (let dx = 0; dx < frameW; dx++) {
+        const [sx, sy] = sampleSourceCoord(dx, dy, frameW, frameH, f);
+        const isx = Math.round(sx);
+        const isy = Math.round(sy);
+        if (isx < 0 || isy < 0 || isx >= sw || isy >= sh) continue;
+        const sOff = (isy * sw + isx) * 4;
+        if (data[sOff + 3] < 20) continue;
+        const dOff = (dy * frameW + dx) * 4;
+        dst[dOff] = data[sOff];
+        dst[dOff + 1] = data[sOff + 1];
+        dst[dOff + 2] = data[sOff + 2];
+        dst[dOff + 3] = data[sOff + 3];
+      }
+    }
+    if (overlayFrame) {
+      overlayFrame(dst, frameW, frameH, f);
+    }
+    const framePng = await sharp(dst, {
+      raw: { width: frameW, height: frameH, channels: 4 },
+    })
+      .png()
+      .toBuffer();
+    composites.push({ input: framePng, left: f * frameW, top: 0 });
+  }
+
+  await sharp({
+    create: {
+      width: frameW * 4,
+      height: frameH,
+      channels: 4,
+      background: { r: 0, g: 0, b: 0, alpha: 0 },
+    },
+  })
+    .composite(composites)
+    .png()
+    .toFile(outPath);
+}
+
+function paintDot(dst, dw, dh, cx, cy, r, hex) {
+  const cr = (hex >> 16) & 0xff;
+  const cg = (hex >> 8) & 0xff;
+  const cb = hex & 0xff;
+  for (let y = Math.floor(cy - r); y <= Math.ceil(cy + r); y++) {
+    for (let x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++) {
+      if (x < 0 || y < 0 || x >= dw || y >= dh) continue;
+      if ((x - cx) ** 2 + (y - cy) ** 2 <= r * r) {
+        const off = (y * dw + x) * 4;
+        dst[off] = cr;
+        dst[off + 1] = cg;
+        dst[off + 2] = cb;
+        dst[off + 3] = 255;
+      }
+    }
+  }
+}
+
+async function buildEnemyAnimationSheets() {
+  const spritesDir = path.join(OUT_DIR, 'sprites');
+
+  // 1. Grumpy Mushroom: seamless marching feet + cheerful grumpy cap rock
+  await buildInverseAnimSheet({
+    basePngPath: path.join(spritesDir, 'enemy-mushroom.png'),
+    frameW: 68,
+    frameH: 68,
+    outPath: path.join(spritesDir, 'enemy-mushroom-sheet.png'),
+    sampleSourceCoord: (dx, dy, w, h, f) => {
+      const phase = (f * Math.PI) / 2;
+      const footMask = smoothstep(h * 0.72, h * 0.88, dy);
+      const isLeft = 1 - smoothstep(w * 0.42, w * 0.58, dx);
+      const leftStep = Math.sin(phase) * 3.5;
+      const rightStep = -Math.sin(phase) * 3.5;
+      const footLift = isLeft * Math.max(0, leftStep) + (1 - isLeft) * Math.max(0, rightStep);
+      const footShiftX = (isLeft * leftStep + (1 - isLeft) * rightStep) * 0.65;
+      const capTiltX = Math.sin(phase) * 2.4 * (1 - smoothstep(h * 0.15, h * 0.72, dy));
+      const bobY = Math.abs(Math.cos(phase)) * 2.2;
+      return [dx - footShiftX * footMask - capTiltX, dy + footLift * footMask - bobY];
+    },
+  });
+
+  // 2. Forest Squirrel: seamless hopping stride + waving bushy tail
+  await buildInverseAnimSheet({
+    basePngPath: path.join(spritesDir, 'enemy-squirrel.png'),
+    frameW: 80,
+    frameH: 76,
+    outPath: path.join(spritesDir, 'enemy-squirrel-sheet.png'),
+    sampleSourceCoord: (dx, dy, w, h, f) => {
+      const phase = (f * Math.PI) / 2;
+      const tailMask = smoothstep(w * 0.5, w * 0.68, dx) * (1 - smoothstep(h * 0.72, h * 0.9, dy));
+      const footMask = smoothstep(h * 0.74, h * 0.9, dy);
+      const hopY = Math.abs(Math.sin(phase)) * 3.5;
+      const tailWagY = Math.sin(phase) * 5.0 * tailMask;
+      const tailWagX = Math.cos(phase) * 2.5 * tailMask;
+      const footSwingX = Math.sin(phase) * 3.2 * footMask;
+      return [dx - tailWagX - footSwingX, dy + hopY - tailWagY];
+    },
+  });
+
+  // 3. Cheeky Crow: seamless 4-frame flapping wings!
+  await buildInverseAnimSheet({
+    basePngPath: path.join(spritesDir, 'enemy-crow.png'),
+    frameW: 80,
+    frameH: 72,
+    outPath: path.join(spritesDir, 'enemy-crow-sheet.png'),
+    sampleSourceCoord: (dx, dy, w, h, f) => {
+      const wingAngle = [-0.26, 0.0, 0.34, 0.06][f];
+      const bobY = [-2, 0, 3, 0][f];
+      const rightWingMask = smoothstep(w * 0.44, w * 0.62, dx) * (1 - smoothstep(h * 0.62, h * 0.82, dy));
+      const leftWingMask = (1 - smoothstep(w * 0.16, w * 0.32, dx)) * (1 - smoothstep(h * 0.34, h * 0.5, dy));
+      const dxWing = dx - w * 0.46;
+      const flapShiftY =
+        rightWingMask * (dxWing * wingAngle + (f === 2 ? 4 : f === 0 ? -3 : 0)) +
+        leftWingMask * ((w * 0.32 - dx) * wingAngle * 0.85);
+      return [dx, dy - flapShiftY - bobY];
+    },
+  });
+
+  // 4. Mischievous Orange Tabby Cat: seamless prowling leg stride + swishing upright tail
+  await buildInverseAnimSheet({
+    basePngPath: path.join(spritesDir, 'enemy-cat.png'),
+    frameW: 88,
+    frameH: 76,
+    outPath: path.join(spritesDir, 'enemy-cat-sheet.png'),
+    sampleSourceCoord: (dx, dy, w, h, f) => {
+      const phase = (f * Math.PI) / 2;
+      const tailMask = smoothstep(w * 0.64, w * 0.78, dx) * (1 - smoothstep(h * 0.42, h * 0.62, dy));
+      const legMask = smoothstep(h * 0.62, h * 0.84, dy);
+      const isFront = 1 - smoothstep(w * 0.42, w * 0.58, dx);
+      const stride = Math.sin(phase) * 4.5;
+      const legShiftX = legMask * (isFront ? stride : -stride);
+      const legLiftY = legMask * (isFront ? Math.max(0, stride * 0.55) : Math.max(0, -stride * 0.55));
+      const tailSwayX = tailMask * Math.sin(phase) * 5.2 * (1 - dy / (h * 0.62));
+      const bobY = Math.abs(Math.cos(phase)) * 1.8;
+      return [dx - legShiftX - tailSwayX, dy + legLiftY - bobY];
+    },
+  });
+
+  // 5. Friendly Golden Dog NPC: seamless happy tail-wag + joyful breathing
+  await buildInverseAnimSheet({
+    basePngPath: path.join(spritesDir, 'npc-dog.png'),
+    frameW: 88,
+    frameH: 76,
+    outPath: path.join(spritesDir, 'npc-dog-sheet.png'),
+    sampleSourceCoord: (dx, dy, w, h, f) => {
+      const phase = (f * Math.PI) / 2;
+      const tailMask = smoothstep(w * 0.66, w * 0.78, dx) * (1 - smoothstep(h * 0.44, h * 0.62, dy));
+      const upperMask = 1 - smoothstep(h * 0.62, h * 0.8, dy);
+      const wagX = tailMask * Math.sin(phase) * 6.0 * (1 - dy / (h * 0.62));
+      const wagY = tailMask * Math.abs(Math.sin(phase)) * 2.5;
+      const breathY = upperMask * Math.sin(phase) * 1.4;
+      return [dx - wagX, dy + wagY - breathY];
+    },
+  });
+
+  // 6. Robo-Vacuum: crisp spinning side sweeper brushes + scanning red visor LEDs
+  await buildInverseAnimSheet({
+    basePngPath: path.join(spritesDir, 'enemy-robovac.png'),
+    frameW: 80,
+    frameH: 60,
+    outPath: path.join(spritesDir, 'enemy-robovac-sheet.png'),
+    sampleSourceCoord: (dx, dy, _w, _h, f) => [dx, dy + (f % 2 === 0 ? 0 : 1)],
+    overlayFrame: (dst, w, h, f) => {
+      const brushOffset = [-4, 0, 4, 0][f];
+      paintDot(dst, w, h, 14 + brushOffset, h - 5, 3.0, 0x1a1e2e);
+      paintDot(dst, w, h, 14 + brushOffset, h - 5, 2.0, 0xf2d072);
+      paintDot(dst, w, h, w - 14 - brushOffset, h - 5, 3.0, 0x1a1e2e);
+      paintDot(dst, w, h, w - 14 - brushOffset, h - 5, 2.0, 0xf2d072);
+      const ledColor = f % 2 === 0 ? 0xff4d63 : 0xffb3bd;
+      paintDot(dst, w, h, 26 + f * 3, h - 22, 2.2, ledColor);
+    },
+  });
+
+  // 7. Mega Robo-Vac Finale Mini-Boss: dual spinning brushes + pulsing power button & laser scan
+  await buildInverseAnimSheet({
+    basePngPath: path.join(spritesDir, 'boss-robovac.png'),
+    frameW: 136,
+    frameH: 84,
+    outPath: path.join(spritesDir, 'boss-robovac-sheet.png'),
+    sampleSourceCoord: (dx, dy, _w, _h, f) => [dx, dy + (f % 2 === 0 ? 0 : 2)],
+    overlayFrame: (dst, w, h, f) => {
+      const bShift = [-6, 0, 6, 0][f];
+      paintDot(dst, w, h, 26 + bShift, h - 6, 4.6, 0x121624);
+      paintDot(dst, w, h, 26 + bShift, h - 6, 3.2, 0xffe066);
+      paintDot(dst, w, h, w - 26 - bShift, h - 6, 4.6, 0x121624);
+      paintDot(dst, w, h, w - 26 - bShift, h - 6, 3.2, 0xffe066);
+      if (f === 0 || f === 2) {
+        paintDot(dst, w, h, w / 2, 12, 4.2, 0xffe0e6);
+      }
+      const eyeOffset = [-4, 0, 4, 0][f];
+      paintDot(dst, w, h, 42 + eyeOffset, 48, 3, 0xff9ea8);
+      paintDot(dst, w, h, 94 + eyeOffset, 48, 3, 0xff9ea8);
+    },
+  });
+}
+
 async function processGeneratedSheets() {
   // 1. Sõssu unified 4-frame Run Cycle spritesheet (4 x 112x84 = 448x84)
   await buildHorizontalSpriteSheet({
@@ -828,13 +1096,21 @@ async function processGeneratedSheets() {
   });
 
   // 2. Sõssu unified 4-frame Idle & Action spritesheet (4 x 112x84 = 448x84)
-  // Frame 0: Standing Idle A, Frame 1: Standing Idle B (tail wag), Frame 2: Jump, Frame 3: Boof!
   await buildHorizontalSpriteSheet({
     srcPath: path.join(RAW_DIR, 'sossu-action-strip-raw.jpg'),
     expectedFrames: 4,
     frameW: 112,
     frameH: 84,
     outPath: path.join(OUT_DIR, 'sprites', 'sossu-action-sheet.png'),
+  });
+
+  // 3. Sõssu unified 4-frame States & Aerial spritesheet (Sit, Sleep, Upward Jump, Downward Land)
+  await buildHorizontalSpriteSheet({
+    srcPath: path.join(RAW_DIR, 'sossu-states-strip-raw.jpg'),
+    expectedFrames: 4,
+    frameW: 112,
+    frameH: 84,
+    outPath: path.join(OUT_DIR, 'sprites', 'sossu-states-sheet.png'),
   });
 
   // 3. 2x HD Critters & NPCs from 3x2 sheet (normalized facing LEFT)
@@ -896,8 +1172,10 @@ async function main() {
   await ensureDirs();
   await generateProceduralPixelAssets();
   await buildReferenceCrops();
+  await buildFavicons();
   await processGeneratedSheets();
-  console.log('✓ All Sõssu 2x HD (1280x720) pixel-art assets & animation sheets built!');
+  await buildEnemyAnimationSheets();
+  console.log('✓ All Sõssu 2x HD pixel-art assets, favicons & multi-frame anim sheets built!');
 }
 
 main().catch((err) => {
