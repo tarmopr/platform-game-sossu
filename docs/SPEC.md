@@ -1,23 +1,23 @@
-# Sossu's Adventure — Game Design & Technical Specification
+# Sõssu's Adventure — Game Design & Technical Specification
 
-> A modern HD pixel-art 2D side-scrolling platformer starring **Sossu**, an energetic, clever female European Shetland Sheepdog, built as a fast, playable web app with **Phaser 3 + TypeScript + Vite** and deployed via **GitHub Pages**.
+> A modern HD pixel-art 2D side-scrolling platformer starring **Sõssu**, an energetic, clever female European Shetland Sheepdog, built as a fast, playable web app with **Phaser 3 + TypeScript + Vite** and deployed via **GitHub Pages**.
 
 ---
 
-## 1. Hero Character Profile: Sossu (European Shetland Sheepdog)
+## 1. Hero Character Profile: Sõssu (European Shetland Sheepdog)
 
 - **Breed & Appearance:** Female **European Shetland Sheepdog (Sheltie)** — compact, nimble, fine-boned build with a lush tricolour double coat (glossy charcoal-black back, fluffy white ruff and paws, warm tan cheeks/eyebrows/legs), sweet fox-like expression, gently tipped ears, expressive dark brown eyes, and a plumed tail.
 - **Personality:** Energetic, friendly, very smart, playful, curious, and an alert little watchdog who loves keeping order.
 - **Voice:** Distinctly **high-pitched, bright Sheltie bark** (`"yip-boof!"` / `"boof!"`) — crisp and melodic rather than a deep bass bark.
 - **Social & Behavioral Rules (Driven Directly into Gameplay):**
-  - **Loves Other Dogs (Never Barks at Them):** Friendly dog NPCs appear near parks, checkpoints, and cozy spots. Sossu **never barks** at fellow dogs — pressing Boof! or walking up to a dog friend triggers a happy **play-bow, wagging tail, and floating `♥` hearts** (and dog friends cheer her on or share a treat/checkpoint blessing!).
-  - **Cats (Bark & Chase!):** Mischievous neighborhood cats perch on ledges, fences, and furniture. Barking startles them into bolting/vaulting away (clearing paths or knocking down hidden bones), and chasing a scampering cat grants Sossu a brief burst of playful **Zoomies** momentum.
-  - **Birds / Crows (Bark to Scold & Startle!):** Clever, cheeky **Crows** swoop or perch holding shiny treasures (Golden Bones or hidden Blue Diamonds). Sossu's high-pitched bark startles crows into dropping their shiny loot and flapping off!
-  - **Mischief & Running Monitor ("Behave!"):** True to her watchdog/herding nature, Sossu automatically gets extra alert whenever a critter **runs fast** (scurrying squirrels, darting cats, speeding Robo-Vacuums) or **makes mischief** (tossing acorns, kicking leaves, tipping props). Her bark calls them out to behave — interrupting mischief animations and briefly stunning/halting runners.
+  - **Loves Other Dogs (Never Barks at Them):** Friendly dog NPCs appear near parks, checkpoints, and cozy spots. Sõssu **never barks** at fellow dogs — pressing Boof! or walking up to a dog friend triggers a happy **play-bow, wagging tail, and floating `♥` hearts** (and dog friends cheer her on or share a treat/checkpoint blessing!).
+  - **Cats (Bark & Chase!):** Mischievous neighborhood cats perch on ledges, fences, and furniture. Barking startles them into bolting/vaulting away (clearing paths or knocking down hidden bones), and chasing a scampering cat grants Sõssu a brief burst of playful **Zoomies** momentum.
+  - **Birds / Crows (Bark to Scold & Startle!):** Clever, cheeky **Crows** swoop or perch holding shiny treasures (Golden Bones or hidden Blue Diamonds). Sõssu's high-pitched bark startles crows into dropping their shiny loot and flapping off!
+  - **Mischief & Running Monitor ("Behave!"):** True to her watchdog/herding nature, Sõssu automatically gets extra alert whenever a critter **runs fast** (scurrying squirrels, darting cats, speeding Robo-Vacuums) or **makes mischief** (tossing acorns, kicking leaves, tipping props). Her bark calls them out to behave — interrupting mischief animations and briefly stunning/halting runners.
 - **Authentic European Sheltie Breed Traits (Animations & Game Feel):**
   - **Agility Champion:** Light-footed, springy jump arcs, effortless air control, and instant turnaround inspired by Sheltie agility courses.
   - **The "Sheltie Spin" (360° Joy Spin):** Celebratory rapid 360° spin with perked ears and flying ruff when starting Zoomies, finding a Blue Diamond, or clearing a stage.
-  - **Curiosity Head-Tilt (Secret Radar):** When Sossu pauses near a hidden ledge, buried leaf-pile treat, or secret Blue Diamond, she tilts her head with perked ears and a tiny `?` sparkle cue — rewarding observation with smart Sheltie intuition.
+  - **Curiosity Head-Tilt (Secret Radar):** When Sõssu pauses near a hidden ledge, buried leaf-pile treat, or secret Blue Diamond, she tilts her head with perked ears and a tiny `?` sparkle cue — rewarding observation with smart Sheltie intuition.
   - **Herding Instinct & Alert Idle:** Alternates between attentive ear-perked scanning, a playful front-paw **play-bow**, and curling into a fluffy ball (`ZzZ`) when resting on cozy carpets.
 
 ---
@@ -36,6 +36,7 @@ All art assets, UI framing, and level themes are anchored to the reference image
 ### Rendering Standard
 - **Virtual Resolution:** `640 × 360` (16:9), integer/aspect-ratio fit (`Phaser.Scale.FIT`, `autoCenter: CENTER_BOTH`).
 - **Crisp Pixel Art:** `pixelArt: true`, `roundPixels: true`, `antialias: false`.
+- **Pixel Typography & Estonian Diacritics:** Use a Latin-Extended pixel font (e.g., `Press Start 2P` / `Silkscreen` with Latin-Extended glyph coverage) so `õ` / `Õ` in **Sõssu** renders crisply everywhere in-game; keep repo slugs, URLs, and filenames ASCII (`platform-game-sossu`, `hero-sossu.jpg`).
 - **Target Framerate:** Smooth 60 FPS with delta-independent physics.
 
 ---
@@ -47,28 +48,28 @@ All art assets, UI framing, and level themes are anchored to the reference image
 - **Variable Jump Height:** Tapping jump gives a short hop; holding jump reaches full arc height (releasing early cuts upward velocity).
 - **Coyote Time:** `100 ms` grace window to jump after running off a ledge.
 - **Jump Buffering:** `120 ms` input buffer before touching ground so consecutive jumps feel effortless.
-- **Enemy Stomp:** Landing on top of stompable enemies bounces Sossu upward (holding jump gives a high bounce), defeats or damages the enemy, spawns a pop particle burst, and increments stomp combo score.
+- **Enemy Stomp:** Landing on top of stompable enemies bounces Sõssu upward (holding jump gives a high bounce), defeats or damages the enemy, spawns a pop particle burst, and increments stomp combo score.
 
 ### 3.2 "Boof!" High-Pitched Bark Wave Attack
 - Triggered by `Z` / `J` / `F` (Gamepad `X`, or Touch **Boof!** button).
-- Emits a bright, **high-pitched Sheltie bark** + short-range stylized sonic arc and comic `"boof!"` / `"yip!"` bubble in Sossu's facing direction (suppressed into a friendly play-bow + `♥` if facing a friendly dog NPC!).
+- Emits a bright, **high-pitched Sheltie bark** + short-range stylized sonic arc and comic `"boof!"` / `"yip!"` bubble in Sõssu's facing direction (suppressed into a friendly play-bow + `♥` if facing a friendly dog NPC!).
 - **Effects:**
   - **Stops Mischief & Runners ("Behave!"):** Interrupts running/mischief-making enemies (scurrying squirrels tossing acorns, grumpy mushrooms, zooming Robo-Vacuums), stunning and knocking them back for ~2.0 seconds.
-  - **Chases Mischievous Cats:** Sends perched/prowling cats scampering away, often knocking loose hidden bones or opening shortcuts (and briefly boosting Sossu's chase speed).
+  - **Chases Mischievous Cats:** Sends perched/prowling cats scampering away, often knocking loose hidden bones or opening shortcuts (and briefly boosting Sõssu's chase speed).
   - **Startles Crows & Birds:** Scares swooping or perched crows into dropping stolen shiny loot (bones or secret Blue Diamonds) and flying off.
   - **Interactive World:** Rustles autumn **Leaf Piles** in Level 2 to reveal hidden treats or trigger upward leaf bursts, and nudges household props in Level 3.
 - **Cooldown:** `650 ms` to keep combat rhythmic and fair.
 
 ### 3.3 Zoomies Dash
 - Triggered by `Shift` / `X` / `K` (Gamepad `B` / `RT`, or Touch **Zoomies** button).
-- Opens with a snappy Sheltie hop/spin burst and propels Sossu forward (`~280 ms` duration) with fluffy white motion-trail afterimages (matching the jump trail style in `gameplay-mockup.jpg`) and brief horizontal momentum across wide gaps.
+- Opens with a snappy Sheltie hop/spin burst and propels Sõssu forward (`~280 ms` duration) with fluffy white motion-trail afterimages (matching the jump trail style in `gameplay-mockup.jpg`) and brief horizontal momentum across wide gaps.
 - **Cooldown:** `1400 ms` with a subtle HUD readiness indicator (refreshes slightly faster when chasing a startled cat!).
 
 ### 3.4 Health, Hazards & Checkpoints
 - **HP Bar:** 8 hearts (matching the mockup: 8 red filled / empty pixel hearts).
 - **Damage & i-Frames:** Taking enemy contact damage deducts 1 heart, applies gentle knockback, and grants `1200 ms` of invulnerability frames (blinking sprite).
-- **Water / Pit Hazards:** Marked with pixel `"Danger"` signs. Falling into water plays a splash effect, deducts 1 heart, and respawns Sossu at the last safe checkpoint or ledge.
-- **Checkpoints & Friendly Dogs:** Mid-level doghouse/flagpole checkpoints — often accompanied by a friendly dog NPC who greets Sossu with tail wags and hearts (never barked at!) — save respawn position and play a celebratory chime.
+- **Water / Pit Hazards:** Marked with pixel `"Danger"` signs. Falling into water plays a splash effect, deducts 1 heart, and respawns Sõssu at the last safe checkpoint or ledge.
+- **Checkpoints & Friendly Dogs:** Mid-level doghouse/flagpole checkpoints — often accompanied by a friendly dog NPC who greets Sõssu with tail wags and hearts (never barked at!) — save respawn position and play a celebratory chime.
 - **Healing:** Collecting every **25 Golden Bones** or picking up rare Heart Treats restores `+1 HP` (up to 8).
 
 ### 3.5 Collectibles & Scoring
@@ -85,7 +86,7 @@ Score displays as a 6-digit zero-padded counter (`SCORE: 004500`).
 
 ## 4. Levels & World Progression (v1.0)
 
-Version 1.0 includes **3 handcrafted levels** inspired directly by the reference art and Sossu's Sheltie personality, connected by comic story cards:
+Version 1.0 includes **3 handcrafted levels** inspired directly by the reference art and Sõssu's Sheltie personality, connected by comic story cards:
 
 ### Level 1 — Pine Forest Run
 - **Visuals:** Directly faithful to `gameplay-mockup.jpg` — blue sky, drifting clouds, distant misty peaks, layered pine silhouettes, detailed oak/pine trees, grassy dirt tiles with wildflowers, foreground bushes, and `"Danger"` water gaps.
@@ -94,40 +95,40 @@ Version 1.0 includes **3 handcrafted levels** inspired directly by the reference
   - *Grumpy Mushroom:* Patrols ledges, turns at edges/walls; defeated by stomp or scolded/stunned by Boof!.
   - *Forest Squirrel:* Scurries quickly and makes mischief by lobbing acorns; defeated by stomp or halted mid-mischief by Boof!.
   - *Cheeky Crow:* Perches on branches or swoops overhead clutching shiny items; bark (`Boof!`) to startle it into dropping bones/diamonds and flying away.
-  - *Friendly Trail Dog (NPC):* Wags tail by the checkpoint; Sossu greets with a happy play-bow and hearts instead of barking.
+  - *Friendly Trail Dog (NPC):* Wags tail by the checkpoint; Sõssu greets with a happy play-bow and hearts instead of barking.
 
 ### Level 2 — Submerged in Leaves
 - **Visuals:** Inspired by the *Submerged in Leaves* vignette — crisp golden-amber autumn sky, red/orange foliage parallax, drifting animated falling leaves, warm earthy tiles.
 - **Signature Mechanics:**
-  - **Interactive Leaf Piles:** Rustle with **Boof!** to uncover hidden bones/diamonds (hinted by Sossu's curious head-tilt nearby!), or jump into deep springy leaf piles to launch high to upper forest canopy paths.
+  - **Interactive Leaf Piles:** Rustle with **Boof!** to uncover hidden bones/diamonds (hinted by Sõssu's curious head-tilt nearby!), or jump into deep springy leaf piles to launch high to upper forest canopy paths.
   - **Cat Chase & Autumn Wind Gaps:** Wider chasms designed around Zoomies dashes, mid-air bone trails, and chasing startled neighborhood cats along canopy ledges.
 - **NPCs & Enemies:** Acorn Squirrels, Swooping Crows, *Mischievous Fence Cats* (bark to make them bolt and knock down bonus treats, then chase for speed bursts!), and *Spiky Chestnut Rollers* (curl and roll fast — call them out with **Boof!** to flip/stun them first!).
 
 ### Level 3 — Living Room & The Sinking Carpet
 - **Visuals:** Inspired by *The TV Critic* and *The Sinking Carpet* vignettes — cozy evening home interior with wooden floors, patterned Persian rugs, glowing retro TV playing a Mario-like screen, framed dog portraits, bookshelves, and plush sofas.
 - **Signature Mechanics:**
-  - **Sinking Carpet Platforms:** Patterned rugs suspended across gaps that gently sag/sink under Sossu's paws, encouraging brisk agility platforming and Zoomies hops.
+  - **Sinking Carpet Platforms:** Patterned rugs suspended across gaps that gently sag/sink under Sõssu's paws, encouraging brisk agility platforming and Zoomies hops.
   - **Bouncy Sofa Cushions:** High-bounce spring pads to reach upper bookshelf secrets.
 - **NPCs, Enemies & Finale:**
   - *Mischievous House Cat:* Knocks yarn balls off bookshelves — bark (`Boof!`) to scold it into hopping off and clearing the shelf!
   - *Zooming Robo-Vacuum:* Slides briskly across floors/tables (dodge, stomp top button, or Boof! to halt/reverse its mischief).
-  - *Finale Encounter — Mega Robo-Vac:* A playful 3-hit mini-boss tearing through the living room (dodge sweeps, scold with high-pitched Boof! to stun and expose its top power button, stomp 3 times), followed by Sossu's 360° Sheltie celebration spin before curling up on the cozy rug!
+  - *Finale Encounter — Mega Robo-Vac:* A playful 3-hit mini-boss tearing through the living room (dodge sweeps, scold with high-pitched Boof! to stun and expose its top power button, stomp 3 times), followed by Sõssu's 360° Sheltie celebration spin before curling up on the cozy rug!
 
 ---
 
 ## 5. UI, HUD & Story Presentation
 
 ### In-Game HUD (Faithful to `gameplay-mockup.jpg`)
-- **Top-Left:** Framed pixel portrait of Sossu, `HP` label + 8 pixel hearts, `BONES: XX`, `SCORE: XXXXXX`.
+- **Top-Left:** Framed pixel portrait of Sõssu, `HP` label + 8 pixel hearts, `BONES: XX`, `SCORE: XXXXXX`.
 - **Top-Right:** Level Diamond slots (`0/3` filled blue diamonds), compact Zoomies readiness badge, Pause button, and Audio Mute toggle.
 
 ### Screens & Comic Story Cards
-- **Title Screen:** Animated parallax forest scene, Sossu idle animation, pixel logo, `PLAY`, `LEVEL SELECT`, `CONTROLS`, and mute toggle.
+- **Title Screen:** Animated parallax forest scene, Sõssu idle animation, pixel logo, `PLAY`, `LEVEL SELECT`, `CONTROLS`, and mute toggle.
 - **Comic Story Cards:** Deep-navy bordered panels decorated with pixel hearts & stars (matching `vignettes-story.jpg`), shown before each level and on victory:
-  - *Intro:* **The TV Critic** — Sossu watches a platformer on TV (`"boof?"`) and bounds into adventure.
-  - *Before Level 2:* **Submerged in Leaves** — Sossu bursts out of autumn foliage (`"! ♥"`).
+  - *Intro:* **The TV Critic** — Sõssu watches a platformer on TV (`"boof?"`) and bounds into adventure.
+  - *Before Level 2:* **Submerged in Leaves** — Sõssu bursts out of autumn foliage (`"! ♥"`).
   - *Before Level 3:* **The Sinking Carpet** — Racing home across the wild living room toward nap time.
-  - *Victory:* **Cozy Nap** — Sleeping Sossu (`ZzZ`) on the rug with full stats (Total Score, Bones, Diamonds `X/9`, Clear Time).
+  - *Victory:* **Cozy Nap** — Sleeping Sõssu (`ZzZ`) on the rug with full stats (Total Score, Bones, Diamonds `X/9`, Clear Time).
 - **Pause & Game Over Overlays:** Clean pixel-art framed menus (`Resume`, `Restart Level`, `Level Select`, `Toggle Audio`, `Title Screen`).
 
 ---
@@ -183,7 +184,7 @@ platform-game-sossu/
 │   └── game/
 │       ├── config.ts
 │       ├── audio/                # Web Audio SFX + BGM synthesizer
-│       ├── entities/             # Sossu player, enemies, boss, collectibles
+│       ├── entities/             # Sõssu player, enemies, boss, collectibles
 │       ├── levels/               # JSON level definitions & parser
 │       ├── scenes/               # Boot, Title, StoryCard, Play, HUD, Victory
 │       ├── systems/              # Input (KB/Touch/Gamepad), Physics helpers, Save

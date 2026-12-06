@@ -1,6 +1,6 @@
-# Sossu's Adventure — PR-by-PR Implementation Plan
+# Sõssu's Adventure — PR-by-PR Implementation Plan
 
-This plan breaks the build of **Sossu's Adventure** (defined in [`SPEC.md`](SPEC.md)) into self-contained Pull Requests. Each PR delivers a testable vertical slice, includes automated tests/visual checks, and appends its shipped features to [`RELEASELOG.md`](../RELEASELOG.md).
+This plan breaks the build of **Sõssu's Adventure** (defined in [`SPEC.md`](SPEC.md)) into self-contained Pull Requests. Each PR delivers a testable vertical slice, includes automated tests/visual checks, and appends its shipped features to [`RELEASELOG.md`](../RELEASELOG.md).
 
 ---
 
@@ -9,8 +9,8 @@ This plan breaks the build of **Sossu's Adventure** (defined in [`SPEC.md`](SPEC
 | PR | Branch | Focus | Key Deliverables |
 | :--- | :--- | :--- | :--- |
 | **PR #1** | `main` (bootstrap) | Repo, Docs & CI Bootstrap | Git repo, reference art, `README.md`, `RELEASELOG.md`, `docs/SPEC.md`, `docs/PLAN.md`, PR template, GitHub Pages workflow |
-| **PR #2** | `feat/core-engine-movement` | Engine & Mario-Feel Movement | Vite + TS + Phaser 3 + Vitest scaffold, `640×360` pixel canvas, Sossu physics controller (variable jump, coyote time, jump buffer, Zoomies dash, Boof! wave), unified Keyboard + Gamepad input, unit tests |
-| **PR #3** | `feat/pixel-art-pipeline` | HD Pixel Art & Sprite Sheets | Sprite generation anchored to `docs/references/`, sprite post-processing/slicing script, Sossu animations (idle/run/jump/fall/boof/dash/hurt), HUD portrait & hearts, enemies, bones/diamonds, tilesets & parallax layers |
+| **PR #2** | `feat/core-engine-movement` | Engine & Mario-Feel Movement | Vite + TS + Phaser 3 + Vitest scaffold, `640×360` pixel canvas, Sõssu physics controller (variable jump, coyote time, jump buffer, Zoomies dash, Boof! wave), unified Keyboard + Gamepad input, unit tests |
+| **PR #3** | `feat/pixel-art-pipeline` | HD Pixel Art & Sprite Sheets | Sprite generation anchored to `docs/references/`, sprite post-processing/slicing script, Sõssu animations (idle/run/jump/fall/boof/dash/hurt), HUD portrait & hearts, enemies, bones/diamonds, tilesets & parallax layers |
 | **PR #4** | `feat/level-1-pine-forest` | Level 1: Pine Forest Run & HUD | Full Level 1 layout matching `gameplay-mockup.jpg`, HUD (`HP`, `BONES`, `SCORE`, Diamonds, Zoomies), Grumpy Mushroom & Acorn Squirrel AI, `"Danger"` water hazards, checkpoints, secret diamonds |
 | **PR #5** | `feat/levels-2-3-progression` | Levels 2 & 3 + Finale | Level 2 (*Submerged in Leaves*: drifting leaves, Boof!-interactive & bouncy leaf piles, chestnut rollers), Level 3 (*Living Room & Sinking Carpet*: sagging rug platforms, bouncy cushions, Robo-Vac, Mega Robo-Vac mini-boss), Level Select & progress saving |
 | **PR #6** | `feat/story-audio-touch` | Story Cards, Audio & Touch UI | Title screen, comic story cards between levels (*The TV Critic*, *Submerged in Leaves*, *The Sinking Carpet*), cozy victory screen, Web Audio SFX + 3 looping BGM tracks + mute toggle, responsive mobile touch controls |
@@ -31,7 +31,7 @@ This plan breaks the build of **Sossu's Adventure** (defined in [`SPEC.md`](SPEC
 - Generate cohesive HD pixel-art sprites and backgrounds referencing `docs/references/hero-sossu.jpg`, `vignettes-story.jpg`, and `gameplay-mockup.jpg`.
 - Add `scripts/process-sprites.mjs` (or Python script) to enforce clean alpha transparency, consistent frame dimensions, and sprite sheet packing.
 - Deliver complete asset pack under `public/assets/`:
-  - Sossu (female European Sheltie) animations: idle/alert, curious head-tilt, play-bow, run, jump, fall, high-pitched boof, Zoomies dash, 360° Sheltie spin, hurt + framed HUD portrait
+  - Sõssu (female European Sheltie) animations: idle/alert, curious head-tilt, play-bow, run, jump, fall, high-pitched boof, Zoomies dash, 360° Sheltie spin, hurt + framed HUD portrait
   - Friendly Dog NPCs + Enemies/Critters (Grumpy Mushroom, Forest Squirrel, Cheeky Crow, Mischievous Cat, Chestnut Roller, Robo-Vac, Mega Robo-Vac)
   - Collectibles (Golden Bone, Blue Diamond, Heart Treat) & particles (dust, sparkles, hearts, leaves, `"boof!"` / `"yip!"` bubble)
   - Tilesets & parallax backdrops for Pine Forest, Autumn Woods, and Living Room
@@ -47,7 +47,7 @@ This plan breaks the build of **Sossu's Adventure** (defined in [`SPEC.md`](SPEC
 
 ### PR #5 — Levels 2 & 3 + Finale
 - Build Level 2 (`autumn-leaves.json`): falling leaf particle emitter, Boof!-rustled leaf piles hiding loot, springy leaf-pile launchers, Mischievous Fence Cats (bark & chase for speed bursts), Swooping Crows, and Chestnut Rollers (Boof! to flip, then stomp).
-- Build Level 3 (`living-room.json`): retro TV animated prop in background, **Sinking Carpet** platforms that sag and drop after standing too long (and reset), bouncy sofa cushions, Mischievous House Cats, Robo-Vacuums, and the 3-hit **Mega Robo-Vac** finale encounter with Sossu's 360° Sheltie celebration spin.
+- Build Level 3 (`living-room.json`): retro TV animated prop in background, **Sinking Carpet** platforms that sag and drop after standing too long (and reset), bouncy sofa cushions, Mischievous House Cats, Robo-Vacuums, and the 3-hit **Mega Robo-Vac** finale encounter with Sõssu's 360° Sheltie celebration spin.
 - Add `localStorage` persistence for unlocked levels, high scores, and collected Blue Diamonds (`X/9`).
 - **Verification:** Unit tests for level JSON integrity + browser walkthrough of Levels 2 & 3.
 

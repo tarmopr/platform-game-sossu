@@ -1,6 +1,6 @@
-# Sossu's Adventure
+# Sõssu's Adventure
 
-A modern HD pixel-art 2D side-scrolling platformer starring **Sossu**, an energetic, clever female European Shetland Sheepdog — built with **Phaser 3 + TypeScript + Vite** and deployed on **GitHub Pages**.
+A modern HD pixel-art 2D side-scrolling platformer starring **Sõssu**, an energetic, clever female European Shetland Sheepdog — built with **Phaser 3 + TypeScript + Vite** and deployed on **GitHub Pages**.
 
 - **Play Online (GitHub Pages):** https://tarmopr.github.io/platform-game-sossu/ *(live once PR #2 deploys the game build)*
 - **Game Specification:** [`docs/SPEC.md`](docs/SPEC.md)
@@ -13,7 +13,7 @@ A modern HD pixel-art 2D side-scrolling platformer starring **Sossu**, an energe
 
 | Hero Reference | Story Vignettes | Gameplay Target |
 | :---: | :---: | :---: |
-| ![Sossu Hero](docs/references/hero-sossu.jpg) | ![Story Vignettes](docs/references/vignettes-story.jpg) | ![Gameplay Mockup](docs/references/gameplay-mockup.jpg) |
+| ![Sõssu Hero](docs/references/hero-sossu.jpg) | ![Story Vignettes](docs/references/vignettes-story.jpg) | ![Gameplay Mockup](docs/references/gameplay-mockup.jpg) |
 
 ---
 
