@@ -53,7 +53,7 @@ export class BootScene extends Phaser.Scene {
       this.anims.create({
         key: 'sossu-idle',
         frames: this.anims.generateFrameNumbers('sossu-action-sheet', { start: 0, end: 1 }),
-        frameRate: 2.6,
+        frameRate: 2.2,
         repeat: -1,
       });
     }
@@ -62,7 +62,7 @@ export class BootScene extends Phaser.Scene {
       this.anims.create({
         key: 'sossu-run',
         frames: this.anims.generateFrameNumbers('sossu-run-sheet', { start: 0, end: 3 }),
-        frameRate: 11,
+        frameRate: 8,
         repeat: -1,
       });
     }

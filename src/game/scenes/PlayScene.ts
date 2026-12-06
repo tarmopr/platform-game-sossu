@@ -95,13 +95,13 @@ export class PlayScene extends Phaser.Scene {
   private invulnMs = 0;
   private catChaseBonusMs = 0;
   private levelElapsedMs = 0;
+  private airborneMs = 0;
   private paused = false;
   private levelFinished = false;
   private gameOver = false;
   private muted = false;
 
   private bubbleText!: Phaser.GameObjects.Text;
-  private overlayContainer?: Phaser.GameObjects.Container;
   private zoomiesGhostTimerMs = 0;
   private leafEmitTimerMs = 0;
 
@@ -121,6 +121,7 @@ export class PlayScene extends Phaser.Scene {
     this.invulnMs = 0;
     this.catChaseBonusMs = 0;
     this.levelElapsedMs = 0;
+    this.airborneMs = 0;
     this.paused = false;
     this.levelFinished = false;
     this.gameOver = false;
@@ -130,7 +131,6 @@ export class PlayScene extends Phaser.Scene {
     this.leafPiles = [];
     this.checkpoints = [];
     this.waterZones = [];
-    this.overlayContainer = undefined;
   }
 
   public create(): void {
@@ -196,13 +196,24 @@ export class PlayScene extends Phaser.Scene {
       this.scene.launch('HudScene');
     }
     this.scene.bringToTop('HudScene');
+    this.game.events.emit(HUD_EVENTS.HIDE_OVERLAY);
 
     this.game.events.on(HUD_EVENTS.TOGGLE_PAUSE, this.togglePause, this);
     this.game.events.on(HUD_EVENTS.TOGGLE_MUTE, this.toggleMute, this);
+    this.game.events.on(HUD_EVENTS.ACTION_RESUME, this.handleOverlayResume, this);
+    this.game.events.on(HUD_EVENTS.ACTION_RESTART, this.handleOverlayRestart, this);
+    this.game.events.on(HUD_EVENTS.ACTION_TITLE, this.handleOverlayTitle, this);
+    this.game.events.on(HUD_EVENTS.ACTION_NEXT_WORLD, this.handleOverlayNextWorld, this);
+
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       touchControls.setGameplayActive(false);
+      this.game.events.emit(HUD_EVENTS.HIDE_OVERLAY);
       this.game.events.off(HUD_EVENTS.TOGGLE_PAUSE, this.togglePause, this);
       this.game.events.off(HUD_EVENTS.TOGGLE_MUTE, this.toggleMute, this);
+      this.game.events.off(HUD_EVENTS.ACTION_RESUME, this.handleOverlayResume, this);
+      this.game.events.off(HUD_EVENTS.ACTION_RESTART, this.handleOverlayRestart, this);
+      this.game.events.off(HUD_EVENTS.ACTION_TITLE, this.handleOverlayTitle, this);
+      this.game.events.off(HUD_EVENTS.ACTION_NEXT_WORLD, this.handleOverlayNextWorld, this);
     });
 
     this.time.delayedCall(20, () => this.emitHud(1));
@@ -255,18 +266,25 @@ export class PlayScene extends Phaser.Scene {
 
     const nearSecret = this.isNearSecret();
 
+    const grounded = body.blocked.down || body.touching.down;
     const stepRes = this.movement.step(dtMs, input, {
-      grounded: body.blocked.down || body.touching.down,
+      grounded,
       nearFriendlyDog: Boolean(nearDogCp),
       nearSecret,
       chasingCat: this.catChaseBonusMs > 0,
     });
 
-    if (body.blocked.down || body.touching.down) {
+    if (grounded) {
       this.state.resetCombo();
+      this.airborneMs = stepRes.jumped ? 120 : 0;
+    } else {
+      this.airborneMs += dtMs;
     }
 
-    body.setVelocity(stepRes.vx, stepRes.vy);
+    // Keep a gentle downward ground-stick velocity when grounded & not jumping so
+    // Arcade Physics maintains continuous blocked.down contact without frame-to-frame jitter!
+    const appliedVy = grounded && !stepRes.jumped ? 60 : stepRes.vy;
+    body.setVelocity(stepRes.vx, appliedVy);
     this.player.setFlipX(stepRes.facing < 0);
 
     // Smooth non-flickering Phaser animations
@@ -659,16 +677,15 @@ export class PlayScene extends Phaser.Scene {
     stepRes: ReturnType<MovementController['step']>,
     body: Phaser.Physics.Arcade.Body,
   ): void {
-    const grounded = body.blocked.down || body.touching.down;
+    const isAirborneVisual = this.airborneMs >= 90;
 
     if (this.movement.isBoofActive()) {
       this.player.anims.play('sossu-boof', true);
-    } else if (!grounded) {
+    } else if (isAirborneVisual) {
       this.player.anims.play(body.velocity.y < 140 ? 'sossu-jump' : 'sossu-fall', true);
     } else if (Math.abs(stepRes.vx) > 36) {
       this.player.anims.play('sossu-run', true);
-      // Adjust run animation pace smoothly with speed (faster during Zoomies / cat chase!)
-      this.player.anims.timeScale = stepRes.isZoomiesActive ? 1.55 : 1.0;
+      this.player.anims.timeScale = stepRes.isZoomiesActive ? 1.4 : 1.0;
     } else {
       this.player.anims.play('sossu-idle', true);
       this.player.anims.timeScale = 1.0;
@@ -1290,14 +1307,52 @@ export class PlayScene extends Phaser.Scene {
   }
 
   private togglePause(): void {
+    if (this.levelFinished || this.gameOver) return;
     this.paused = !this.paused;
     if (this.paused) {
       this.physics.world.pause();
-      this.showPauseOverlay();
+      this.game.events.emit(HUD_EVENTS.SHOW_PAUSE);
     } else {
       this.physics.world.resume();
-      this.overlayContainer?.destroy();
-      this.overlayContainer = undefined;
+      this.game.events.emit(HUD_EVENTS.HIDE_OVERLAY);
+    }
+  }
+
+  private handleOverlayResume(): void {
+    if (!this.paused) return;
+    this.paused = false;
+    this.physics.world.resume();
+  }
+
+  private handleOverlayRestart(): void {
+    this.paused = false;
+    this.gameOver = false;
+    this.levelFinished = false;
+    this.physics.world.resume();
+    this.scene.restart({ levelIndex: this.levelData.index });
+  }
+
+  private handleOverlayTitle(): void {
+    this.paused = false;
+    this.gameOver = false;
+    this.levelFinished = false;
+    this.physics.world.resume();
+    this.scene.start('TitleScene');
+  }
+
+  private handleOverlayNextWorld(): void {
+    const hasNext = this.levelData.index < LEVELS.length;
+    if (hasNext) {
+      this.scene.start('StoryCardScene', {
+        levelIndex: this.levelData.index + 1,
+        carryScore: this.state.score,
+        carryBones: this.state.bones,
+      });
+    } else {
+      this.scene.start('VictoryScene', {
+        totalScore: this.state.score,
+        totalBones: this.state.bones,
+      });
     }
   }
 
@@ -1307,169 +1362,20 @@ export class PlayScene extends Phaser.Scene {
     this.emitHud(1);
   }
 
-  private showPauseOverlay(): void {
-    this.overlayContainer?.destroy();
-    const dimmer = this.add
-      .rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x090e1f, 0.72)
-      .setInteractive();
-    const bg = this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, 536, 420, 0x141b38, 1);
-    bg.setStrokeStyle(5, 0xe8f0ff);
-
-    const title = this.add
-      .text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 148, 'PAUSED', {
-        fontFamily: PIXEL_FONT,
-        fontSize: '28px',
-        color: '#ffe869',
-        resolution: 2,
-      })
-      .setOrigin(0.5);
-
-    const resumeBtn = this.makeMenuButton(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 56, 'RESUME', () =>
-      this.togglePause(),
-    );
-    const restartBtn = this.makeMenuButton(GAME_WIDTH / 2, GAME_HEIGHT / 2 + 24, 'RESTART WORLD', () => {
-      this.physics.world.resume();
-      this.scene.restart({ levelIndex: this.levelData.index });
-    });
-    const titleBtn = this.makeMenuButton(GAME_WIDTH / 2, GAME_HEIGHT / 2 + 104, 'TITLE MENU', () => {
-      this.physics.world.resume();
-      this.scene.start('TitleScene');
-    });
-
-    this.overlayContainer = this.add
-      .container(0, 0, [dimmer, bg, title, resumeBtn, restartBtn, titleBtn])
-      .setScrollFactor(0)
-      .setDepth(40);
-  }
-
   private showGameOverOverlay(): void {
     this.gameOver = true;
     this.physics.world.pause();
-    this.overlayContainer?.destroy();
-
-    const dimmer = this.add
-      .rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x090e1f, 0.76)
-      .setInteractive();
-    const bg = this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, 572, 412, 0x141b38, 1);
-    bg.setStrokeStyle(5, 0xff5e73);
-
-    const title = this.add
-      .text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 136, 'NAP TIME! (0 HP)', {
-        fontFamily: PIXEL_FONT,
-        fontSize: '22px',
-        color: '#ff9ea8',
-        resolution: 2,
-      })
-      .setOrigin(0.5);
-
-    const subtitle = this.add
-      .text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 76, 'Sõssu needs a quick breather!', {
-        fontFamily: PIXEL_FONT,
-        fontSize: '14px',
-        color: '#e8f0ff',
-        resolution: 2,
-      })
-      .setOrigin(0.5);
-
-    const retryBtn = this.makeMenuButton(GAME_WIDTH / 2, GAME_HEIGHT / 2 + 12, 'TRY AGAIN', () => {
-      this.physics.world.resume();
-      this.scene.restart({ levelIndex: this.levelData.index });
-    });
-    const titleBtn = this.makeMenuButton(GAME_WIDTH / 2, GAME_HEIGHT / 2 + 92, 'TITLE MENU', () => {
-      this.physics.world.resume();
-      this.scene.start('TitleScene');
-    });
-
-    this.overlayContainer = this.add
-      .container(0, 0, [dimmer, bg, title, subtitle, retryBtn, titleBtn])
-      .setScrollFactor(0)
-      .setDepth(40);
+    this.game.events.emit(HUD_EVENTS.SHOW_GAME_OVER);
   }
 
   private showLevelClearOverlay(bonus: number): void {
-    this.overlayContainer?.destroy();
-    const dimmer = this.add
-      .rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x090e1f, 0.76)
-      .setInteractive();
-    const bg = this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, 680, 420, 0x141b38, 1);
-    bg.setStrokeStyle(5, 0x56f09f);
-
-    const title = this.add
-      .text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 144, 'WORLD CLEAR! ★', {
-        fontFamily: PIXEL_FONT,
-        fontSize: '26px',
-        color: '#ffe869',
-        resolution: 2,
-      })
-      .setOrigin(0.5);
-
-    const stats = this.add
-      .text(
-        GAME_WIDTH / 2,
-        GAME_HEIGHT / 2 - 44,
-        `BONES: ${this.state.bones}   DIAMONDS: ${this.state.diamondsCollected.size}/3\nCLEAR BONUS: +${bonus}\nTOTAL SCORE: ${this.state.score}`,
-        {
-          fontFamily: PIXEL_FONT,
-          fontSize: '16px',
-          color: '#ffffff',
-          align: 'center',
-          lineSpacing: 16,
-          resolution: 2,
-        },
-      )
-      .setOrigin(0.5);
-
-    const hasNext = this.levelData.index < LEVELS.length;
-    const nextBtn = this.makeMenuButton(
-      GAME_WIDTH / 2,
-      GAME_HEIGHT / 2 + 92,
-      hasNext ? 'NEXT WORLD →' : 'VICTORY NAP ★',
-      () => {
-        if (hasNext) {
-          this.scene.start('StoryCardScene', {
-            levelIndex: this.levelData.index + 1,
-            carryScore: this.state.score,
-            carryBones: this.state.bones,
-          });
-        } else {
-          this.scene.start('VictoryScene', {
-            totalScore: this.state.score,
-            totalBones: this.state.bones,
-          });
-        }
-      },
-    );
-
-    this.overlayContainer = this.add
-      .container(0, 0, [dimmer, bg, title, stats, nextBtn])
-      .setScrollFactor(0)
-      .setDepth(40);
-  }
-
-  private makeMenuButton(
-    x: number,
-    y: number,
-    label: string,
-    onClick: () => void,
-  ): Phaser.GameObjects.Container {
-    const rect = this.add
-      .rectangle(0, 0, 356, 56, 0x243466)
-      .setStrokeStyle(4, 0xfff2b2)
-      .setInteractive({ useHandCursor: true });
-    const txt = this.add
-      .text(0, 0, label, {
-        fontFamily: PIXEL_FONT,
-        fontSize: '16px',
-        color: '#ffffff',
-        resolution: 2,
-      })
-      .setOrigin(0.5);
-
-    rect.on('pointerover', () => rect.setFillStyle(0x354b8c));
-    rect.on('pointerout', () => rect.setFillStyle(0x243466));
-    rect.on('pointerdown', onClick);
-
-    return this.add.container(x, y, [rect, txt]);
+    this.game.events.emit(HUD_EVENTS.SHOW_WORLD_CLEAR, {
+      bones: this.state.bones,
+      diamondsFound: this.state.diamondsCollected.size,
+      bonus,
+      score: this.state.score,
+      hasNext: this.levelData.index < LEVELS.length,
+    });
   }
 
   private spawnDust(x: number, y: number): void {

@@ -13,6 +13,70 @@ async function ensureDirs() {
   }
 }
 
+function despillMagentaEdges(buf, w, h, passes = 3) {
+  // Compute distance (1..passes) from transparent pixels
+  const dist = new Uint8Array(w * h);
+  dist.fill(255);
+
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const p = y * w + x;
+      if (buf[p * 4 + 3] === 0) {
+        dist[p] = 0;
+      }
+    }
+  }
+
+  for (let d = 1; d <= passes; d++) {
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const p = y * w + x;
+        if (dist[p] !== 255) continue;
+        if (
+          (x > 0 && dist[p - 1] === d - 1) ||
+          (x < w - 1 && dist[p + 1] === d - 1) ||
+          (y > 0 && dist[p - w] === d - 1) ||
+          (y < h - 1 && dist[p + w] === d - 1)
+        ) {
+          dist[p] = d;
+        }
+      }
+    }
+  }
+
+  for (let p = 0; p < w * h; p++) {
+    const idx = p * 4;
+    if (buf[idx + 3] === 0) continue;
+    const d = dist[p];
+    if (d === 0 || d > passes) continue;
+
+    const r = buf[idx];
+    const g = buf[idx + 1];
+    const b = buf[idx + 2];
+
+    const isMagentaHue = r > g + 10 && b > g + 10 && Math.abs(r - b) < 95;
+    if (!isMagentaHue) continue;
+
+    // Outer 1px bright magenta residue -> transparent
+    if (d === 1 && r + b > 240 && g < 115) {
+      buf[idx + 3] = 0;
+      continue;
+    }
+
+    // Dark JPEG-blended purple outline -> crisp dark charcoal pixel outline (#171a26)
+    if (g < 58) {
+      buf[idx] = 23;
+      buf[idx + 1] = 26;
+      buf[idx + 2] = 38;
+    } else {
+      // Neutralize purple chroma spill on lighter fur/ruff edge pixels
+      const neutral = Math.min(255, Math.round(g * 1.04));
+      buf[idx] = Math.min(r, neutral + 6);
+      buf[idx + 2] = Math.min(b, neutral + 8);
+    }
+  }
+}
+
 /**
  * Flood-fills background from cell borders, cleans magenta fringe,
  * trims tight bounding box, and returns a crisp transparent RGBA buffer
@@ -28,7 +92,8 @@ async function extractRegionToSpriteBuffer({
   targetH,
   bottomAlign = true,
   flipHorizontal = false,
-  tolerance = 84,
+  tolerance = 88,
+  fixedScale = null,
 }) {
   const { data, info } = await sharp(srcPath)
     .extract({ left, top, width, height })
@@ -111,34 +176,22 @@ async function extractRegionToSpriteBuffer({
     if (y < h - 1) enqueue(x, y + 1);
   }
 
-  // Clear interior enclosed magenta pockets (between legs/tail)
+  // Clear interior enclosed magenta pockets (e.g., narrow gaps between legs/tail)
   for (let p = 0; p < w * h; p++) {
     const idx = p * 4;
-    if (buf[idx + 3] > 0 && isBg(idx, 54)) {
+    if (buf[idx + 3] === 0) continue;
+    const r = buf[idx];
+    const g = buf[idx + 1];
+    const b = buf[idx + 2];
+    const enclosedMagenta =
+      r > g + 42 && b > g + 38 && Math.abs(r - b) < 85 && g < 115;
+    if (isBg(idx, 68) || enclosedMagenta) {
       buf[idx + 3] = 0;
     }
   }
 
-  // Defringe 1px edges touching transparency
-  const copyAlpha = new Uint8Array(w * h);
-  for (let p = 0; p < w * h; p++) copyAlpha[p] = buf[p * 4 + 3];
-  for (let y = 1; y < h - 1; y++) {
-    for (let x = 1; x < w - 1; x++) {
-      const p = y * w + x;
-      if (copyAlpha[p] === 0) continue;
-      const touchesEmpty =
-        copyAlpha[p - 1] === 0 ||
-        copyAlpha[p + 1] === 0 ||
-        copyAlpha[p - w] === 0 ||
-        copyAlpha[p + w] === 0;
-      if (touchesEmpty) {
-        const idx = p * 4;
-        if (isBg(idx, tolerance + 40)) {
-          buf[idx + 3] = 0;
-        }
-      }
-    }
-  }
+  // Defringe & despill magenta from silhouette edges before resizing
+  despillMagentaEdges(buf, w, h, 4);
 
   let minX = w;
   let minY = h;
@@ -164,7 +217,8 @@ async function extractRegionToSpriteBuffer({
 
   const maxInnerW = targetW - 4;
   const maxInnerH = targetH - 4;
-  const scale = Math.min(maxInnerW / trimW, maxInnerH / trimH);
+  const fitScale = Math.min(maxInnerW / trimW, maxInnerH / trimH);
+  const scale = fixedScale !== null ? Math.min(fitScale, fixedScale) : fitScale;
   const scaledW = Math.max(1, Math.round(trimW * scale));
   const scaledH = Math.max(1, Math.round(trimH * scale));
 
@@ -186,6 +240,8 @@ async function extractRegionToSpriteBuffer({
   for (let i = 0; i < rBuf.length; i += 4) {
     rBuf[i + 3] = rBuf[i + 3] >= 120 ? 255 : 0;
   }
+  // Second despill pass AFTER downscaling so zero magenta halo survives!
+  despillMagentaEdges(rBuf, scaledW, scaledH, 3);
 
   const offsetX = Math.floor((targetW - scaledW) / 2);
   const offsetY = bottomAlign ? targetH - scaledH - 2 : Math.floor((targetH - scaledH) / 2);
