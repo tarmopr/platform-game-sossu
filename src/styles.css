@@ -18,11 +18,13 @@ body {
   width: 100vw;
   height: 100dvh;
   overflow: hidden;
-  background: radial-gradient(circle at center, var(--bg-navy) 0%, var(--bg-deep) 100%);
+  background: var(--bg-deep);
   font-family: var(--pixel-font);
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
   touch-action: none;
+  overscroll-behavior: none;
 }
 
 #app {
@@ -32,6 +34,7 @@ body {
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  background: radial-gradient(circle at center, var(--bg-navy) 0%, var(--bg-deep) 100%);
 }
 
 #game-container {
@@ -48,13 +51,138 @@ body {
   image-rendering: pixelated;
   image-rendering: crisp-edges;
   display: block;
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
 }
 
+@media (hover: hover) and (pointer: fine) {
+  #game-container canvas {
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+  }
+}
+
+/* Invisible CSS safe-area probe so JS can read camera-notch insets in px */
+.safe-area-probe {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  visibility: hidden;
+  pointer-events: none;
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+/* Portrait Rotate-to-Landscape Mobile Overlay */
+.rotate-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right))
+    max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  background: radial-gradient(circle at 50% 35%, #1d2957 0%, #0b1024 100%);
+  color: #ffffff;
+  text-align: center;
+}
+
+.rotate-overlay[hidden] {
+  display: none;
+}
+
+.rotate-card {
+  width: min(92vw, 380px);
+  padding: 26px 20px 22px;
+  border-radius: 18px;
+  border: 3px solid #ffe869;
+  background: rgba(20, 27, 56, 0.94);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.rotate-avatar {
+  width: 84px;
+  height: 84px;
+  border-radius: 18px;
+  border: 3px solid #ffe869;
+  image-rendering: pixelated;
+}
+
+.rotate-phone {
+  font-size: 36px;
+  line-height: 1;
+  animation: tilt-to-landscape 1.8s ease-in-out infinite;
+}
+
+@keyframes tilt-to-landscape {
+  0%,
+  20% {
+    transform: rotate(0deg);
+  }
+  55%,
+  80% {
+    transform: rotate(-90deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+.rotate-title {
+  font-size: 15px;
+  line-height: 1.5;
+  color: #ffe869;
+  text-shadow: 0 3px 0 #0b1024;
+}
+
+.rotate-subtitle {
+  font-size: 10px;
+  line-height: 1.7;
+  color: #d8f4ff;
+}
+
+.rotate-cta {
+  width: 100%;
+  margin-top: 4px;
+  padding: 14px 12px;
+  border-radius: 12px;
+  border: 3px solid #fff2b2;
+  background: #2c8a4b;
+  color: #ffffff;
+  font-family: var(--pixel-font);
+  font-size: 11px;
+  line-height: 1.5;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.rotate-cta:active {
+  transform: scale(0.97);
+  filter: brightness(1.12);
+}
+
+.rotate-skip {
+  margin-top: 2px;
+  padding: 6px 10px;
+  border: none;
+  background: transparent;
+  color: rgba(216, 244, 255, 0.72);
+  font-family: var(--pixel-font);
+  font-size: 9px;
+  text-decoration: underline;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* Responsive Touch Gamepad Overlay */
 .touch-controls {
   position: fixed;
   inset: auto 0 0 0;
-  padding: 12px max(16px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom))
+  padding: 10px max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom))
     max(16px, env(safe-area-inset-left));
   display: none;
   justify-content: space-between;
@@ -70,12 +198,12 @@ body {
 }
 
 .touch-btn {
-  min-width: 54px;
-  min-height: 54px;
+  min-width: 56px;
+  min-height: 56px;
   padding: 0 12px;
-  border-radius: 12px;
+  border-radius: 14px;
   border: 2px solid rgba(255, 242, 178, 0.85);
-  background: rgba(20, 27, 56, 0.72);
+  background: rgba(20, 27, 56, 0.7);
   color: #ffffff;
   font-family: var(--pixel-font);
   font-size: 10px;
@@ -85,17 +213,17 @@ body {
 }
 
 .touch-jump {
-  min-width: 66px;
-  min-height: 66px;
-  background: rgba(44, 138, 75, 0.82);
+  min-width: 68px;
+  min-height: 68px;
+  background: rgba(44, 138, 75, 0.8);
 }
 
 .touch-boof {
-  background: rgba(217, 138, 28, 0.82);
+  background: rgba(217, 138, 28, 0.8);
 }
 
 .touch-dash {
-  background: rgba(29, 148, 210, 0.82);
+  background: rgba(29, 148, 210, 0.8);
 }
 
 .touch-btn.is-pressed {

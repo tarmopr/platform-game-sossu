@@ -6,6 +6,13 @@ All notable features shipped to **Sõssu's Adventure** are recorded here, organi
 
 ---
 
+## [v1.3.0] — Mobile PWA Installability, Full-Screen Ultrawide Viewport & Landscape Lock (`feat/v1.3.0-mobile-pwa-fullscreen-landscape`)
+- **Installable Mobile PWA:** Added `public/manifest.webmanifest` (`display: "fullscreen"`, `orientation: "landscape"`), a versioned offline-capable Service Worker (`public/sw.js`), Sõssu app icons (`icon-192x192.png`, `icon-512x512.png`, and `icon-maskable-512x512.png` with Android adaptive safe-zone framing), mobile web-app meta tags, and an in-game **INSTALL APP** button on the Title Screen when supported by the browser.
+- **Edge-to-Edge Ultrawide Mobile Display:** Replaced fixed `1280×720` letterboxing with dynamic widescreen canvas sizing (`1280`–`1920` × `720`, locking vertical gameplay physics at `720px` while expanding horizontally to match 20:9–21:9 phone screens seamlessly) plus notch-safe HUD/Title anchoring and responsive re-layout across every scene (`BootScene`, `TitleScene`, `StoryCardScene`, `PlayScene`, `HudScene`, `VictoryScene`).
+- **Landscape Orientation Lock & Portrait Rotate Overlay:** Added `MobileViewport` controller with one-tap Fullscreen + `screen.orientation.lock('landscape')` controls (on the Title Screen, in-game HUD, and automatic mobile play-tap trigger) plus a friendly **Rotate for Landscape** prompt overlay when holding a touch device vertically.
+
+---
+
 ## [v1.2.1] — Uniform Sõssu Scale, Animated Sitting & Sleeping, Mushroom Facing & Sparkling Collectibles (`feat/v1.2.1-consistent-size-sit-sleep-collectibles`)
 - **Consistent Sõssu Character Size:** Normalized all 12 Sõssu poses (`sossu-action-sheet`, `sossu-run-sheet`, `sossu-states-sheet`, `sossu-sit-sheet`, `sossu-sleep-sheet`) to a single uniform scale (`0.35`) inside a roomy `128×116` frame so standing frames, walking, running, sitting, sleeping, upward jump, and downward landing maintain Sõssu's exact same body size.
 - **Animated Sitting & Sleeping:** Added 4-frame `sossu-sit-sheet.png` (wagging white-tipped tail + breathing with happy panting pink tongue out) and 4-frame `sossu-sleep-sheet.png` (gentle inhale/exhale ribcage breathing + floating `Zz`).

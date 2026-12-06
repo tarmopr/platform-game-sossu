@@ -1,18 +1,27 @@
 import Phaser from 'phaser';
 import './styles.css';
-import { GAME_HEIGHT, GAME_WIDTH } from './game/config';
 import { BootScene } from './game/scenes/BootScene';
 import { HudScene } from './game/scenes/HudScene';
 import { PlayScene } from './game/scenes/PlayScene';
 import { StoryCardScene } from './game/scenes/StoryCardScene';
 import { TitleScene } from './game/scenes/TitleScene';
 import { VictoryScene } from './game/scenes/VictoryScene';
+import { mobileViewport } from './game/ui/MobileViewport';
+import { touchControls } from './game/ui/TouchControls';
+
+mobileViewport.init();
+mobileViewport.registerServiceWorker();
+mobileViewport.onOverlayVisibilityChange((blocked) => {
+  touchControls.setOverlayBlocked(blocked);
+});
+
+const initialSize = mobileViewport.getInitialGameSize();
 
 const config: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
   parent: 'game-container',
-  width: GAME_WIDTH,
-  height: GAME_HEIGHT,
+  width: initialSize.width,
+  height: initialSize.height,
   backgroundColor: '#141b38',
   pixelArt: true,
   roundPixels: true,
@@ -31,4 +40,5 @@ const config: Phaser.Types.Core.GameConfig = {
   scene: [BootScene, TitleScene, StoryCardScene, PlayScene, HudScene, VictoryScene],
 };
 
-new Phaser.Game(config);
+const game = new Phaser.Game(config);
+mobileViewport.attachGame(game);

@@ -150,12 +150,23 @@ export class PlayScene extends Phaser.Scene {
     touchControls.mount((partial) => this.inputManager.setTouchState(partial));
     touchControls.setGameplayActive(true);
 
-    // Seamless 2560x720 HD parallax backdrop
+    // Seamless 2560x720 HD parallax backdrop (resizes cleanly for ultrawide phones)
     this.bgTile = this.add
-      .tileSprite(0, 0, GAME_WIDTH, GAME_HEIGHT, this.levelData.backgroundKey)
+      .tileSprite(0, 0, this.scale.width, GAME_HEIGHT, this.levelData.backgroundKey)
       .setOrigin(0, 0)
       .setScrollFactor(0)
       .setDepth(0);
+
+    const handleResize = (gameSize: Phaser.Structs.Size) => {
+      if (this.bgTile?.active) {
+        this.bgTile.setSize(gameSize.width, GAME_HEIGHT);
+      }
+      this.cameras.main?.setViewport(0, 0, gameSize.width, gameSize.height);
+    };
+    this.scale.on(Phaser.Scale.Events.RESIZE, handleResize);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.scale.off(Phaser.Scale.Events.RESIZE, handleResize);
+    });
 
     // Build level geometry, hazards, props, collectibles, checkpoints, player & enemies
     this.buildPlatforms();
@@ -1510,7 +1521,7 @@ export class PlayScene extends Phaser.Scene {
   private spawnAmbientLeaf(): void {
     const camX = this.cameras.main.scrollX;
     const leaf = this.add
-      .image(camX + Phaser.Math.Between(0, GAME_WIDTH), -20, 'particle-leaf')
+      .image(camX + Phaser.Math.Between(0, this.scale.width), -20, 'particle-leaf')
       .setAlpha(0.85)
       .setDepth(15);
     this.tweens.add({

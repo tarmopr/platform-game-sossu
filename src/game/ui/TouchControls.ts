@@ -11,6 +11,7 @@ class TouchControlsOverlay {
   private root: HTMLDivElement | null = null;
   private listener: TouchListener | null = null;
   private gameplayActive = false;
+  private overlayBlocked = false;
 
   public mount(listener: TouchListener): void {
     this.listener = listener;
@@ -29,6 +30,14 @@ class TouchControlsOverlay {
     this.refreshVisibility();
   }
 
+  public setOverlayBlocked(blocked: boolean): void {
+    this.overlayBlocked = blocked;
+    if (blocked) {
+      this.emit({ left: false, right: false, jump: false, boof: false, zoomies: false });
+    }
+    this.refreshVisibility();
+  }
+
   public isTouchDevice(): boolean {
     if (typeof window === 'undefined') return false;
     return (
@@ -42,6 +51,7 @@ class TouchControlsOverlay {
     if (!this.root) return;
     const shouldShow =
       this.gameplayActive &&
+      !this.overlayBlocked &&
       (this.isTouchDevice() || saveStore.get().touchControlsForced);
     this.root.style.display = shouldShow ? 'flex' : 'none';
   }
