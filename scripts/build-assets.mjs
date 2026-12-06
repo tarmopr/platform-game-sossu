@@ -699,15 +699,31 @@ async function processGeneratedSheets() {
     });
   }
 
-  // 3. Parallax backgrounds (640x360)
+  // 3. Seamlessly tileable parallax backgrounds (1280x360 = [640x360 | horizontally mirrored 640x360])
   const bgs = [
     ['bg-forest-raw.jpg', 'bg-forest.png'],
     ['bg-autumn-raw.jpg', 'bg-autumn.png'],
     ['bg-living-room-raw.jpg', 'bg-living-room.png'],
   ];
   for (const [src, dst] of bgs) {
-    await sharp(path.join(RAW_DIR, src))
+    const leftBuf = await sharp(path.join(RAW_DIR, src))
       .resize(640, 360, { fit: 'cover', position: 'center' })
+      .png()
+      .toBuffer();
+    const rightBuf = await sharp(leftBuf).flop().png().toBuffer();
+
+    await sharp({
+      create: {
+        width: 1280,
+        height: 360,
+        channels: 4,
+        background: { r: 20, g: 27, b: 56, alpha: 1 },
+      },
+    })
+      .composite([
+        { input: leftBuf, left: 0, top: 0 },
+        { input: rightBuf, left: 640, top: 0 },
+      ])
       .png()
       .toFile(path.join(OUT_DIR, 'bg', dst));
   }

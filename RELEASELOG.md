@@ -6,7 +6,13 @@ All notable features shipped to **Sõssu's Adventure** are recorded here, organi
 
 ---
 
-## [Unreleased]
+## [v1.0.0] — Initial Public Release
+
+### PR #7 — Browser QA, Visual Polish & v1.0.0 Release (`feat/qa-polish-v1`)
+- Verified all 3 worlds, Title Screen, Comic Story Cards, HUD, Pause/Restart, and Touch UI live in the browser with `0` console errors and `0` broken assets.
+- Upgraded all 3 parallax backdrops (`bg-forest`, `bg-autumn`, `bg-living-room`) to `1280×360` mirrored seamless scrolling strips to eliminate horizontal wrap seams.
+- Polished HUD world-title spacing so it never overlaps the 8th heart, deferred the World 3 `MEGA ROBO-VAC` boss HP bar until Sõssu enters the finale arena, added crisp `"Danger"` text onto water hazard signs, framed Story Card header sparkles cleanly outside titles, added full-screen modal dimmers on Title Screen, clarified Controls & Guide keybinds, and added `keydown` edge latches in `InputManager` so ultra-fast taps and `Escape` after restart are never missed.
+- Bumped package to `v1.0.0` and verified production deployment to GitHub Pages.
 
 ### PR #6 — Title Screen, Comic Story Cards, Web Audio Synthesizer & Touch Controls (`feat/story-audio-touch`)
 - Added animated `TitleScene` featuring scrolling Pine Forest parallax, bouncing Sõssu, **World Select** (Worlds 1–3 with diamond progress), **Controls & Sheltie Guide** modal, and audio mute toggle.
@@ -47,13 +53,3 @@ All notable features shipped to **Sõssu's Adventure** are recorded here, organi
 - Authored full game design & technical specification in [`docs/SPEC.md`](docs/SPEC.md), including Sõssu's female European Shetland Sheepdog character profile, social reactions (friendly to dogs, barking/chasing cats, startling crows, policing mischief), and authentic Sheltie breed behaviors.
 - Authored PR-by-PR implementation roadmap in [`docs/PLAN.md`](docs/PLAN.md).
 - Added [`README.md`](README.md), PR template (`.github/pull_request_template.md`), and automated GitHub Pages deployment workflow (`.github/workflows/deploy-pages.yml`).
-
----
-
-## Upcoming Planned PRs (v1.0.0)
-- **PR #2** — Core Phaser 3 + TypeScript engine, Mario-feel jump physics, Boof! & Zoomies mechanics, Keyboard + Gamepad input.
-- **PR #3** — HD pixel-art sprite sheets, HUD art, enemies, collectibles, tilesets, parallax backgrounds & comic panels.
-- **PR #4** — Level 1 (*Pine Forest Run*), mockup-faithful HUD, Grumpy Mushroom & Acorn Squirrel enemies, checkpoints & secret diamonds.
-- **PR #5** — Level 2 (*Submerged in Leaves*), Level 3 (*Living Room & The Sinking Carpet*), Mega Robo-Vac finale & Level Select.
-- **PR #6** — Title screen, comic story cards, victory screen, Web Audio SFX/BGM synthesizer & mobile touch controls.
-- **PR #7** — End-to-end browser QA, visual polish & v1.0.0 release.

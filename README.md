@@ -2,7 +2,7 @@
 
 A modern HD pixel-art 2D side-scrolling platformer starring **Sõssu**, an energetic, clever female European Shetland Sheepdog — built with **Phaser 3 + TypeScript + Vite** and deployed on **GitHub Pages**.
 
-- **Play Online (GitHub Pages):** https://tarmopr.github.io/platform-game-sossu/ *(live once PR #2 deploys the game build)*
+- **Play Online (GitHub Pages):** https://tarmopr.github.io/platform-game-sossu/
 - **Game Specification:** [`docs/SPEC.md`](docs/SPEC.md)
 - **Implementation Plan:** [`docs/PLAN.md`](docs/PLAN.md)
 - **Release Log:** [`RELEASELOG.md`](RELEASELOG.md)
@@ -42,8 +42,6 @@ A modern HD pixel-art 2D side-scrolling platformer starring **Sõssu**, an energ
 ---
 
 ## Local Development
-
-> Available starting in **PR #2** (`feat/core-engine-movement`).
 
 ```bash
 npm install

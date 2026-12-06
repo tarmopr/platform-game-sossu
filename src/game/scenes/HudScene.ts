@@ -137,14 +137,14 @@ export class HudScene extends Phaser.Scene {
       .setDepth(11);
     pauseBg.on('pointerdown', () => this.game.events.emit(HUD_EVENTS.TOGGLE_PAUSE));
 
-    // Level subtitle pill (bottom-left subtle badge, fades out after 3s)
+    // Level subtitle centered cleanly in the open band between hearts and diamonds
     this.levelLabel = this.add
-      .text(GAME_WIDTH / 2, 16, '', {
+      .text(356, 13, '', {
         fontFamily: PIXEL_FONT,
-        fontSize: '8px',
+        fontSize: '6.5px',
         color: '#fff5cc',
         stroke: '#141b38',
-        strokeThickness: 4,
+        strokeThickness: 3,
       })
       .setOrigin(0.5, 0)
       .setDepth(10);
@@ -183,7 +183,7 @@ export class HudScene extends Phaser.Scene {
 
     this.bonesText.setText(`BONES: ${snap.bones}`);
     this.scoreText.setText(`SCORE: ${formatScore(snap.score)}`);
-    this.levelLabel.setText(`WORLD ${snap.levelIndex}: ${snap.levelTitle.toUpperCase()}`);
+    this.levelLabel.setText(`W${snap.levelIndex}: ${snap.levelTitle.toUpperCase()}`);
 
     for (let i = 0; i < this.diamonds.length; i++) {
       if (i < snap.diamondsFound) {
