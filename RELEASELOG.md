@@ -8,6 +8,12 @@ All notable features shipped to **Sõssu's Adventure** are recorded here, organi
 
 ## [Unreleased]
 
+### PR #4 — Level 1: Pine Forest Run, Mockup-Faithful HUD & Critter AI (`feat/level-1-pine-forest`)
+- Added strongly-typed `LevelData` format (`src/game/levels/types.ts`) and handcrafted **World 1 — Pine Forest Run** (`level1PineForest.ts`) anchored to `docs/references/gameplay-mockup.jpg`.
+- Built `HudScene` matching the mockup: framed Sõssu portrait, 8 pixel hearts, golden `BONES` counter, 6-digit zero-padded `SCORE`, 3 secret Blue Diamond slots, `ZOOM` readiness bar, and Pause/Mute controls.
+- Built full `PlayScene` featuring Grumpy Mushrooms, acorn-lobbing Forest Squirrels, shiny-loot-dropping Cheeky Crows (startled by high-pitched **Boof!**), Friendly Trail Dog checkpoint NPC (play-bow & `♥` hearts, never barked at), `"Danger"` water hazards, curiosity head-tilt near secrets, 360° Sheltie celebration spin, Pause/Game Over/World Clear overlays, and `GameState` scoring.
+- Added unit tests for `GameState` (`tests/GameState.test.ts`) and level integrity (`tests/Levels.test.ts`).
+
 ### PR #3 — HD Pixel-Art Asset Pipeline (`feat/pixel-art-pipeline`)
 - Added reproducible `sharp`-based sprite extraction & pixel-art asset builder (`scripts/build-assets.mjs`, `npm run assets:build`).
 - Generated & sliced transparent HD pixel-art sprites anchored to `docs/references/`:
