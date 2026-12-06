@@ -48,3 +48,55 @@ body {
   display: block;
   box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
 }
+
+.touch-controls {
+  position: fixed;
+  inset: auto 0 0 0;
+  padding: 12px max(16px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+  display: none;
+  justify-content: space-between;
+  align-items: flex-end;
+  pointer-events: none;
+  z-index: 50;
+}
+
+.touch-cluster {
+  display: flex;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.touch-btn {
+  min-width: 54px;
+  min-height: 54px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 2px solid rgba(255, 242, 178, 0.85);
+  background: rgba(20, 27, 56, 0.72);
+  color: #ffffff;
+  font-family: var(--pixel-font);
+  font-size: 10px;
+  backdrop-filter: blur(4px);
+  touch-action: none;
+  cursor: pointer;
+}
+
+.touch-jump {
+  min-width: 66px;
+  min-height: 66px;
+  background: rgba(44, 138, 75, 0.82);
+}
+
+.touch-boof {
+  background: rgba(217, 138, 28, 0.82);
+}
+
+.touch-dash {
+  background: rgba(29, 148, 210, 0.82);
+}
+
+.touch-btn.is-pressed {
+  transform: scale(0.93);
+  filter: brightness(1.2);
+}

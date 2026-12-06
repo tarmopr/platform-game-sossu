@@ -36,6 +36,6 @@ export class BootScene extends Phaser.Scene {
   }
 
   public create(): void {
-    this.scene.start('PlayScene', { levelIndex: 1 });
+    this.scene.start('TitleScene');
   }
 }

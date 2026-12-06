@@ -4,6 +4,9 @@ import { GAME_HEIGHT, GAME_WIDTH } from './game/config';
 import { BootScene } from './game/scenes/BootScene';
 import { HudScene } from './game/scenes/HudScene';
 import { PlayScene } from './game/scenes/PlayScene';
+import { StoryCardScene } from './game/scenes/StoryCardScene';
+import { TitleScene } from './game/scenes/TitleScene';
+import { VictoryScene } from './game/scenes/VictoryScene';
 
 const config: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
@@ -25,7 +28,7 @@ const config: Phaser.Types.Core.GameConfig = {
       debug: false,
     },
   },
-  scene: [BootScene, PlayScene, HudScene],
+  scene: [BootScene, TitleScene, StoryCardScene, PlayScene, HudScene, VictoryScene],
 };
 
 new Phaser.Game(config);
