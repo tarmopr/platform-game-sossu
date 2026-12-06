@@ -8,6 +8,11 @@ All notable features shipped to **Sõssu's Adventure** are recorded here, organi
 
 ## [Unreleased]
 
+### PR #5 — Levels 2 & 3, Mega Robo-Vac Finale & Save Persistence (`feat/levels-2-3-progression`)
+- Added **World 2 — Submerged in Leaves** (`level2AutumnLeaves.ts`): golden autumn woods, drifting falling leaves, Boof!-rustled loot leaf piles, springy leaf-pile launchers, Mischievous Fence Cats (bark & chase for Zoomies speed boosts), Swooping Crows carrying secret gems, and Spiky Chestnut Rollers (flip with Boof! before stomping).
+- Added **World 3 — Living Room & The Sinking Carpet** (`level3LivingRoom.ts`): sagging/respawning Persian carpet platforms, bouncy sofa cushions, yarn-tossing House Cats, zooming Robo-Vacuums, and the 3-hit **Mega Robo-Vac** finale mini-boss with Boss HP HUD bar and 360° Sheltie celebration spin.
+- Added `SaveStore` (`src/game/systems/SaveStore.ts`) persisting unlocked worlds, high scores, collected Blue Diamonds (`X/9`), and audio mute preference in `localStorage`, plus unit tests (`tests/SaveStore.test.ts`).
+
 ### PR #4 — Level 1: Pine Forest Run, Mockup-Faithful HUD & Critter AI (`feat/level-1-pine-forest`)
 - Added strongly-typed `LevelData` format (`src/game/levels/types.ts`) and handcrafted **World 1 — Pine Forest Run** (`level1PineForest.ts`) anchored to `docs/references/gameplay-mockup.jpg`.
 - Built `HudScene` matching the mockup: framed Sõssu portrait, 8 pixel hearts, golden `BONES` counter, 6-digit zero-padded `SCORE`, 3 secret Blue Diamond slots, `ZOOM` readiness bar, and Pause/Mute controls.
