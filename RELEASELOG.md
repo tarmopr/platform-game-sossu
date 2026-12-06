@@ -8,6 +8,16 @@ All notable features shipped to **Sõssu's Adventure** are recorded here, organi
 
 ## [Unreleased]
 
+### PR #3 — HD Pixel-Art Asset Pipeline (`feat/pixel-art-pipeline`)
+- Added reproducible `sharp`-based sprite extraction & pixel-art asset builder (`scripts/build-assets.mjs`, `npm run assets:build`).
+- Generated & sliced transparent HD pixel-art sprites anchored to `docs/references/`:
+  - **Sõssu** (4 right-facing poses: idle, run, leap, high-pitched barking watchdog stance) + framed HUD portrait cropped from `hero-sossu.jpg`.
+  - **Critters & NPCs:** Grumpy Mushroom, Acorn Squirrel, Cheeky Crow, Mischievous Tabby Cat, Friendly Trail Dog NPC, Robo-Vacuum, Spiky Chestnut Roller, and Mega Robo-Vac mini-boss.
+  - **3 World Parallax Backdrops (`640×360`):** Pine Forest Run, Submerged in Leaves (Autumn Woods), and Living Room & The Sinking Carpet.
+  - **Comic Story Cards:** Cropped *The TV Critic*, *Submerged in Leaves*, and *The Sinking Carpet* panels directly from `vignettes-story.jpg`.
+  - **Tilesets, Collectibles & Props:** Seamless 32×32 Forest/Autumn/Living Room tiles, Sinking Persian Carpet, Bouncy Sofa Cushion, Water tiles, `"Danger"` sign, Leaf Pile, Checkpoint Doghouse, Cozy Goal Bed, Golden Bone, Blue Diamond, and Pixel Hearts.
+- Added typed `IMAGE_ASSETS` manifest (`src/game/assets.ts`), preloader bar in `BootScene`, and asset integrity unit test (`tests/AssetsManifest.test.ts`).
+
 ### PR #2 — Core Engine & Mario-Feel Movement (`feat/core-engine-movement`)
 - Scaffolded the Phaser 3 + TypeScript + Vite + Vitest web application configured for crisp `640×360` pixel-art scaling and GitHub Pages (`./` base).
 - Implemented `MovementController` with Mario-style variable jump height, `100 ms` coyote time, `120 ms` jump buffering, agile Sheltie turnaround, stomp bounce, **Boof!** bark cooldown (automatically switching to a happy **play-bow + `♥`** near friendly dogs), **Zoomies** dash with cat-chase cooldown bonus, and curiosity head-tilt near secrets.
