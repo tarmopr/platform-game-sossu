@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { soundEngine } from '../audio/SoundEngine';
 import {
   GAME_HEIGHT,
   GAME_WIDTH,
@@ -12,6 +13,7 @@ import { GameState } from '../systems/GameState';
 import { InputManager } from '../systems/InputManager';
 import { MovementController } from '../systems/MovementController';
 import { saveStore } from '../systems/SaveStore';
+import { touchControls } from '../ui/TouchControls';
 import { HUD_EVENTS } from './HudScene';
 
 export interface PlaySceneInitData {
@@ -126,6 +128,13 @@ export class PlayScene extends Phaser.Scene {
     this.inputManager = new InputManager(this);
     this.movement.reset();
 
+    // Wire audio & responsive touch controls
+    this.input.once('pointerdown', () => soundEngine.unlock());
+    this.input.keyboard?.once('keydown', () => soundEngine.unlock());
+    soundEngine.playBgm(this.levelData.theme);
+    touchControls.mount((partial) => this.inputManager.setTouchState(partial));
+    touchControls.setGameplayActive(true);
+
     // Parallax scrolling backdrop
     this.bgTile = this.add
       .tileSprite(0, 0, GAME_WIDTH, GAME_HEIGHT, this.levelData.backgroundKey)
@@ -180,6 +189,7 @@ export class PlayScene extends Phaser.Scene {
     this.game.events.on(HUD_EVENTS.TOGGLE_PAUSE, this.togglePause, this);
     this.game.events.on(HUD_EVENTS.TOGGLE_MUTE, this.toggleMute, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      touchControls.setGameplayActive(false);
       this.game.events.off(HUD_EVENTS.TOGGLE_PAUSE, this.togglePause, this);
       this.game.events.off(HUD_EVENTS.TOGGLE_MUTE, this.toggleMute, this);
     });
@@ -255,17 +265,21 @@ export class PlayScene extends Phaser.Scene {
     this.updatePlayerVisuals(dtMs, stepRes, body);
 
     if (stepRes.jumped) {
+      soundEngine.playJump();
       this.spawnDust(this.player.x, this.player.y + 16);
       this.spawnJumpArc(this.player.x, this.player.y + 12, stepRes.facing);
     }
 
     if (stepRes.boofAction === 'boof') {
+      soundEngine.playSheltieBoof();
       this.performBoofWave();
     } else if (stepRes.boofAction === 'play-bow' && nearDogCp) {
+      soundEngine.playDogFriend();
       this.greetFriendlyDog(nearDogCp);
     }
 
     if (stepRes.zoomiesStarted) {
+      soundEngine.playZoomies();
       this.movement.triggerSheltieSpin(220);
       this.spawnDust(this.player.x, this.player.y + 16);
     }
@@ -498,6 +512,7 @@ export class PlayScene extends Phaser.Scene {
     this.physics.add.collider(this.player, this.solidPlatforms);
     this.physics.add.collider(this.player, this.sofaCushions, () => {
       if (body.touching.down) {
+        soundEngine.playStomp();
         this.movement.applyStompBounce(true);
         body.setVelocityY(-495);
         this.spawnDust(this.player.x, this.player.y + 16);
@@ -683,6 +698,7 @@ export class PlayScene extends Phaser.Scene {
   }
 
   private startleCrow(enemy: ActiveEnemy): void {
+    soundEngine.playCrowStartle();
     if (!enemy.lootDropped && enemy.def.dropItem) {
       enemy.lootDropped = true;
       enemy.lootIcon?.destroy();
@@ -708,6 +724,7 @@ export class PlayScene extends Phaser.Scene {
   }
 
   private startleCat(enemy: ActiveEnemy, facing: number): void {
+    soundEngine.playCatStartle();
     enemy.scaredMs = 2000;
     enemy.dir = facing;
     enemy.sprite.setVelocityX(facing * 235);
@@ -767,6 +784,7 @@ export class PlayScene extends Phaser.Scene {
   private activateCheckpoint(cp: ActiveCheckpoint): void {
     if (cp.activated) return;
     cp.activated = true;
+    soundEngine.playCheckpoint();
     this.respawnPoint = { x: cp.x, y: cp.y - 46 };
     cp.house.setTint(0xfff5c2);
     this.spawnSparkles(cp.x, cp.y - 28, 8);
@@ -786,6 +804,7 @@ export class PlayScene extends Phaser.Scene {
 
     // Mega Robo-Vac can only be stomped on its exposed power button while stunned (or cleanly from above)
     if (isStomping) {
+      soundEngine.playStomp();
       const input = this.inputManager.poll();
       const bounceVy = this.movement.applyStompBounce(input.jumpHeld);
       pBody.setVelocityY(bounceVy);
@@ -841,6 +860,7 @@ export class PlayScene extends Phaser.Scene {
 
   private damagePlayer(): void {
     if (this.invulnMs > 0 || this.levelFinished || this.gameOver) return;
+    soundEngine.playHurt();
     this.invulnMs = PHYSICS_CONFIG.invulnerableMs;
     const { isDead } = this.state.takeDamage(1);
 
@@ -861,19 +881,23 @@ export class PlayScene extends Phaser.Scene {
     item.destroy();
 
     if (kind === 'bone') {
+      soundEngine.playBone();
       const { healed } = this.state.addBone();
       this.spawnSparkles(x, y, 4);
       if (healed) {
+        soundEngine.playDogFriend();
         this.showTimedBubble('+1 ♥', this.player.x, this.player.y - 26, 700);
       }
     } else if (kind === 'diamond') {
       const id = String(item.getData('diamondId') ?? `gem-${x}`);
       if (this.state.addDiamond(id)) {
+        soundEngine.playDiamond();
         this.movement.triggerSheltieSpin(480);
         this.spawnSparkles(x, y, 10);
         this.showTimedBubble('DIAMOND +500!', x, y - 20, 850);
       }
     } else if (kind === 'heart') {
+      soundEngine.playDogFriend();
       this.state.heal(1);
       this.spawnSparkles(x, y, 6);
       this.showTimedBubble('+1 ♥', x, y - 18, 650);
@@ -1004,6 +1028,8 @@ export class PlayScene extends Phaser.Scene {
         lp.sprite.y,
       );
       if (lp.def.kind === 'spring' && dist < 30 && pBody.velocity.y >= 0) {
+        soundEngine.playLeafRustle();
+        soundEngine.playJump();
         this.movement.applyStompBounce(true);
         pBody.setVelocityY(-515);
         this.spawnLeafBurst(lp.sprite.x, lp.sprite.y);
@@ -1014,6 +1040,7 @@ export class PlayScene extends Phaser.Scene {
 
   private rustleLeafPile(lp: ActiveLeafPile): void {
     lp.rustled = true;
+    soundEngine.playLeafRustle();
     this.spawnLeafBurst(lp.sprite.x, lp.sprite.y);
     this.tweens.add({
       targets: lp.sprite,
@@ -1053,6 +1080,7 @@ export class PlayScene extends Phaser.Scene {
       Phaser.Geom.Rectangle.Contains(z, this.player.x, this.player.y + 10),
     );
     if (!hitWater && !fellOffBottom) return;
+    soundEngine.playSplash();
 
     // Splash particles
     for (let i = 0; i < 6; i++) {
@@ -1096,6 +1124,7 @@ export class PlayScene extends Phaser.Scene {
     );
     if (dist < 42) {
       this.levelFinished = true;
+      soundEngine.playLevelClear();
       (this.player.body as Phaser.Physics.Arcade.Body).setVelocity(0, 0);
       this.movement.triggerSheltieSpin(900);
       const bonus = this.state.computeClearBonus(this.levelElapsedMs);
@@ -1164,34 +1193,38 @@ export class PlayScene extends Phaser.Scene {
   }
 
   private toggleMute(): void {
-    this.muted = !this.muted;
-    saveStore.setMuted(this.muted);
+    soundEngine.unlock();
+    this.muted = soundEngine.toggleMute();
     this.emitHud(1);
   }
 
   private showPauseOverlay(): void {
     this.overlayContainer?.destroy();
-    const bg = this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, 260, 170, 0x141b38, 0.94);
+    const bg = this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, 268, 210, 0x141b38, 0.94);
     bg.setStrokeStyle(3, 0xe8f0ff);
 
     const title = this.add
-      .text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 54, 'PAUSED', {
+      .text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 74, 'PAUSED', {
         fontFamily: PIXEL_FONT,
         fontSize: '14px',
         color: '#ffe869',
       })
       .setOrigin(0.5);
 
-    const resumeBtn = this.makeMenuButton(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 12, 'RESUME', () =>
+    const resumeBtn = this.makeMenuButton(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 28, 'RESUME', () =>
       this.togglePause(),
     );
-    const restartBtn = this.makeMenuButton(GAME_WIDTH / 2, GAME_HEIGHT / 2 + 24, 'RESTART LEVEL', () => {
+    const restartBtn = this.makeMenuButton(GAME_WIDTH / 2, GAME_HEIGHT / 2 + 12, 'RESTART WORLD', () => {
       this.physics.world.resume();
       this.scene.restart({ levelIndex: this.levelData.index });
     });
+    const titleBtn = this.makeMenuButton(GAME_WIDTH / 2, GAME_HEIGHT / 2 + 52, 'TITLE MENU', () => {
+      this.physics.world.resume();
+      this.scene.start('TitleScene');
+    });
 
     this.overlayContainer = this.add
-      .container(0, 0, [bg, title, resumeBtn, restartBtn])
+      .container(0, 0, [bg, title, resumeBtn, restartBtn, titleBtn])
       .setScrollFactor(0)
       .setDepth(40);
   }
@@ -1201,11 +1234,11 @@ export class PlayScene extends Phaser.Scene {
     this.physics.world.pause();
     this.overlayContainer?.destroy();
 
-    const bg = this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, 280, 175, 0x141b38, 0.95);
+    const bg = this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, 286, 206, 0x141b38, 0.95);
     bg.setStrokeStyle(3, 0xff5e73);
 
     const title = this.add
-      .text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 52, 'NAP TIME! (0 HP)', {
+      .text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 68, 'NAP TIME! (0 HP)', {
         fontFamily: PIXEL_FONT,
         fontSize: '11px',
         color: '#ff9ea8',
@@ -1213,20 +1246,24 @@ export class PlayScene extends Phaser.Scene {
       .setOrigin(0.5);
 
     const subtitle = this.add
-      .text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 22, 'Sõssu needs a quick breather!', {
+      .text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 38, 'Sõssu needs a quick breather!', {
         fontFamily: PIXEL_FONT,
         fontSize: '7px',
         color: '#e8f0ff',
       })
       .setOrigin(0.5);
 
-    const retryBtn = this.makeMenuButton(GAME_WIDTH / 2, GAME_HEIGHT / 2 + 24, 'TRY AGAIN', () => {
+    const retryBtn = this.makeMenuButton(GAME_WIDTH / 2, GAME_HEIGHT / 2 + 6, 'TRY AGAIN', () => {
       this.physics.world.resume();
       this.scene.restart({ levelIndex: this.levelData.index });
     });
+    const titleBtn = this.makeMenuButton(GAME_WIDTH / 2, GAME_HEIGHT / 2 + 46, 'TITLE MENU', () => {
+      this.physics.world.resume();
+      this.scene.start('TitleScene');
+    });
 
     this.overlayContainer = this.add
-      .container(0, 0, [bg, title, subtitle, retryBtn])
+      .container(0, 0, [bg, title, subtitle, retryBtn, titleBtn])
       .setScrollFactor(0)
       .setDepth(40);
   }
@@ -1263,14 +1300,20 @@ export class PlayScene extends Phaser.Scene {
     const nextBtn = this.makeMenuButton(
       GAME_WIDTH / 2,
       GAME_HEIGHT / 2 + 46,
-      hasNext ? 'NEXT WORLD →' : 'PLAY AGAIN',
+      hasNext ? 'NEXT WORLD →' : 'VICTORY NAP ★',
       () => {
-        const nextIdx = hasNext ? this.levelData.index + 1 : 1;
-        this.scene.restart({
-          levelIndex: nextIdx,
-          carryScore: hasNext ? this.state.score : 0,
-          carryBones: hasNext ? this.state.bones : 0,
-        });
+        if (hasNext) {
+          this.scene.start('StoryCardScene', {
+            levelIndex: this.levelData.index + 1,
+            carryScore: this.state.score,
+            carryBones: this.state.bones,
+          });
+        } else {
+          this.scene.start('VictoryScene', {
+            totalScore: this.state.score,
+            totalBones: this.state.bones,
+          });
+        }
       },
     );
 

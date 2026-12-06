@@ -8,6 +8,12 @@ All notable features shipped to **Sõssu's Adventure** are recorded here, organi
 
 ## [Unreleased]
 
+### PR #6 — Title Screen, Comic Story Cards, Web Audio Synthesizer & Touch Controls (`feat/story-audio-touch`)
+- Added animated `TitleScene` featuring scrolling Pine Forest parallax, bouncing Sõssu, **World Select** (Worlds 1–3 with diamond progress), **Controls & Sheltie Guide** modal, and audio mute toggle.
+- Added `StoryCardScene` styled after `docs/references/vignettes-story.jpg` (starry/hearted navy backdrop framing *The TV Critic*, *Submerged in Leaves*, and *The Sinking Carpet*) and `VictoryScene` (*Cozy Nap Achieved!* with final score, bones, `X/9` diamonds, and Sheltie rank).
+- Built zero-dependency Web Audio `SoundEngine` (`src/game/audio/SoundEngine.ts`) featuring Sõssu's bright **high-pitched European Sheltie bark (`"yip-boof!"`)**, friendly dog chimes, cat/crow reactions, bone/diamond fanfares, and looping chiptune BGM tracks for Title, Forest, Autumn, Living Room, and Victory.
+- Built responsive multi-touch overlay (`src/game/ui/TouchControls.ts`) with auto-detection on touch screens and manual toggle in Controls.
+
 ### PR #5 — Levels 2 & 3, Mega Robo-Vac Finale & Save Persistence (`feat/levels-2-3-progression`)
 - Added **World 2 — Submerged in Leaves** (`level2AutumnLeaves.ts`): golden autumn woods, drifting falling leaves, Boof!-rustled loot leaf piles, springy leaf-pile launchers, Mischievous Fence Cats (bark & chase for Zoomies speed boosts), Swooping Crows carrying secret gems, and Spiky Chestnut Rollers (flip with Boof! before stomping).
 - Added **World 3 — Living Room & The Sinking Carpet** (`level3LivingRoom.ts`): sagging/respawning Persian carpet platforms, bouncy sofa cushions, yarn-tossing House Cats, zooming Robo-Vacuums, and the 3-hit **Mega Robo-Vac** finale mini-boss with Boss HP HUD bar and 360° Sheltie celebration spin.
