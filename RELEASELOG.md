@@ -11,7 +11,7 @@ All notable features shipped to **Sossu's Adventure** are recorded here, organiz
 ### Bootstrap — Repository, Specification & GitHub Pages Setup (Initial Commit)
 - Initialized Git repository and public GitHub remote (`tarmopr/platform-game-sossu`).
 - Added original hero, vignette, and gameplay reference art under `docs/references/`.
-- Authored full game design & technical specification in [`docs/SPEC.md`](docs/SPEC.md).
+- Authored full game design & technical specification in [`docs/SPEC.md`](docs/SPEC.md), including Sossu's female European Shetland Sheepdog character profile, social reactions (friendly to dogs, barking/chasing cats, startling crows, policing mischief), and authentic Sheltie breed behaviors.
 - Authored PR-by-PR implementation roadmap in [`docs/PLAN.md`](docs/PLAN.md).
 - Added [`README.md`](README.md), PR template (`.github/pull_request_template.md`), and automated GitHub Pages deployment workflow (`.github/workflows/deploy-pages.yml`).
 

@@ -31,9 +31,9 @@ This plan breaks the build of **Sossu's Adventure** (defined in [`SPEC.md`](SPEC
 - Generate cohesive HD pixel-art sprites and backgrounds referencing `docs/references/hero-sossu.jpg`, `vignettes-story.jpg`, and `gameplay-mockup.jpg`.
 - Add `scripts/process-sprites.mjs` (or Python script) to enforce clean alpha transparency, consistent frame dimensions, and sprite sheet packing.
 - Deliver complete asset pack under `public/assets/`:
-  - Sossu animations + framed HUD portrait
-  - Enemies (Grumpy Mushroom, Forest Squirrel, Autumn Hedgehog, Robo-Vac, Mega Robo-Vac)
-  - Collectibles (Golden Bone, Blue Diamond, Heart Treat) & particles (dust, sparkles, leaves, `"boof!"` bubble)
+  - Sossu (female European Sheltie) animations: idle/alert, curious head-tilt, play-bow, run, jump, fall, high-pitched boof, Zoomies dash, 360° Sheltie spin, hurt + framed HUD portrait
+  - Friendly Dog NPCs + Enemies/Critters (Grumpy Mushroom, Forest Squirrel, Cheeky Crow, Mischievous Cat, Chestnut Roller, Robo-Vac, Mega Robo-Vac)
+  - Collectibles (Golden Bone, Blue Diamond, Heart Treat) & particles (dust, sparkles, hearts, leaves, `"boof!"` / `"yip!"` bubble)
   - Tilesets & parallax backdrops for Pine Forest, Autumn Woods, and Living Room
   - Styled comic story card art panels
 - **Verification:** Visual sprite-sheet inspection page/screenshot check in browser.
@@ -42,18 +42,18 @@ This plan breaks the build of **Sossu's Adventure** (defined in [`SPEC.md`](SPEC
 - Build structured JSON level schema (`src/game/levels/types.ts`) + schema validator test.
 - Handcraft Level 1 (`pine-forest.json`) with opening meadow, water `"Danger"` gaps, elevated secret ledges, 3 hidden Blue Diamonds, golden bone arcs, checkpoints, and flagpole/goal.
 - Implement HUD overlay scene matching `gameplay-mockup.jpg` (portrait frame, 8 hearts, `BONES`, `SCORE`, diamonds, Zoomies indicator, pause/mute buttons).
-- Implement Grumpy Mushroom & Acorn Squirrel AI, stomp combos, Boof! stun/knockback, and i-frame damage/respawn loop.
+- Implement Grumpy Mushroom, Acorn Squirrel, and Cheeky Crow AI + Friendly Trail Dog checkpoint NPC (play-bow & hearts, never barked at), stomp combos, Boof! mischief-interrupt/stun, curiosity head-tilt near secrets, and i-frame damage/respawn loop.
 - **Verification:** Playthrough & screenshot comparison against `docs/references/gameplay-mockup.jpg`.
 
 ### PR #5 — Levels 2 & 3 + Finale
-- Build Level 2 (`autumn-leaves.json`): falling leaf particle emitter, Boof!-rustled leaf piles hiding loot, springy leaf-pile launchers, Autumn Hedgehog rollers (Boof! to flip, then stomp).
-- Build Level 3 (`living-room.json`): retro TV animated prop in background, **Sinking Carpet** platforms that sag and drop after standing too long (and reset), bouncy sofa cushions, Robo-Vacuums, and the 3-hit **Mega Robo-Vac** finale encounter.
+- Build Level 2 (`autumn-leaves.json`): falling leaf particle emitter, Boof!-rustled leaf piles hiding loot, springy leaf-pile launchers, Mischievous Fence Cats (bark & chase for speed bursts), Swooping Crows, and Chestnut Rollers (Boof! to flip, then stomp).
+- Build Level 3 (`living-room.json`): retro TV animated prop in background, **Sinking Carpet** platforms that sag and drop after standing too long (and reset), bouncy sofa cushions, Mischievous House Cats, Robo-Vacuums, and the 3-hit **Mega Robo-Vac** finale encounter with Sossu's 360° Sheltie celebration spin.
 - Add `localStorage` persistence for unlocked levels, high scores, and collected Blue Diamonds (`X/9`).
 - **Verification:** Unit tests for level JSON integrity + browser walkthrough of Levels 2 & 3.
 
 ### PR #6 — Story Cards, Audio & Touch UI
 - Build `TitleScene`, `StoryCardScene` (comic border + starry/hearted header matching `vignettes-story.jpg`), `PauseOverlay`, `GameOverOverlay`, and `VictoryScene`.
-- Build `SoundEngine.ts` (Web Audio procedural SFX + 3 looping chiptune BGM tracks + victory lullaby + mute persistence).
+- Build `SoundEngine.ts` (Web Audio procedural SFX including high-pitched Sheltie `"yip-boof!"`, cat/crow cues, and dog-friend chimes + 3 looping chiptune BGM tracks + victory lullaby + mute persistence).
 - Build responsive multi-touch overlay (`TouchControls.ts`) with auto-detection on touch screens and manual toggle in Controls menu.
 - **Verification:** Verify full game loop Title → Intro Card → Level 1 → Card → Level 2 → Card → Level 3 → Victory in desktop and mobile viewports.
 

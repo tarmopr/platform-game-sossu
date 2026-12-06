@@ -1,6 +1,6 @@
 # Sossu's Adventure
 
-A modern HD pixel-art 2D side-scrolling platformer starring **Sossu**, the tricolour Shetland Sheepdog — built with **Phaser 3 + TypeScript + Vite** and deployed on **GitHub Pages**.
+A modern HD pixel-art 2D side-scrolling platformer starring **Sossu**, an energetic, clever female European Shetland Sheepdog — built with **Phaser 3 + TypeScript + Vite** and deployed on **GitHub Pages**.
 
 - **Play Online (GitHub Pages):** https://tarmopr.github.io/platform-game-sossu/ *(live once PR #2 deploys the game build)*
 - **Game Specification:** [`docs/SPEC.md`](docs/SPEC.md)
@@ -23,7 +23,7 @@ A modern HD pixel-art 2D side-scrolling platformer starring **Sossu**, the trico
   1. **Pine Forest Run** — lush parallax woods, wildflowers, `"Danger"` water gaps, Grumpy Mushrooms & Acorn Squirrels.
   2. **Submerged in Leaves** — golden autumn forest with drifting leaves, Boof!-interactive & springy leaf piles, and chestnut rollers.
   3. **Living Room & The Sinking Carpet** — cozy evening interior with sagging Persian rug platforms, bouncy sofa cushions, Robo-Vacuums, and a Mega Robo-Vac finale.
-- **Responsive Platforming & Abilities:** Mario-style variable jump (with coyote time & jump buffering), enemy stomp combos, **"Boof!"** bark wave stun/rustle attack, **Zoomies** sprint dash, and 9 hidden Blue Diamonds.
+- **Responsive Platforming & Sheltie Abilities:** Mario-style agility jumping (coyote time & jump buffering), enemy stomp combos, **high-pitched "Boof!"** bark to scold mischief-makers, startle crows & chase cats (while greeting friendly dogs with a happy play-bow & hearts!), **Zoomies** sprint dash, curiosity head-tilt secret hints, 360° Sheltie joy spin, and 9 hidden Blue Diamonds.
 - **Comic Story Cards & Retro Audio:** Story panels between levels plus zero-dependency Web Audio SFX & chiptune music with mute toggle.
 - **Play Anywhere:** Keyboard (`Arrows`/`WASD` + `Space` + `Z` + `Shift`), Gamepad, and responsive mobile on-screen touch controls.
 
