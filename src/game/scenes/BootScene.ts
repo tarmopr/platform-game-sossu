@@ -1,9 +1,9 @@
 import Phaser from 'phaser';
 import { IMAGE_ASSETS, SPRITESHEET_ASSETS } from '../assets';
-import { GAME_HEIGHT, GAME_WIDTH, PIXEL_FONT } from '../config';
+import { GAME_HEIGHT, PIXEL_FONT } from '../config';
 
 /**
- * BootScene preloads all 2x HD (1280x720) spritesheets, images, backdrops,
+ * BootScene preloads all 2x HD (720p adaptive widescreen) spritesheets, images, backdrops,
  * and comic story panels, then registers smooth multi-frame animations for
  * Sõssu (stand, sit, sleep, walk, run, jump-up, fall-down, boof) and every critter/NPC.
  */
@@ -13,7 +13,7 @@ export class BootScene extends Phaser.Scene {
   }
 
   public preload(): void {
-    const cx = GAME_WIDTH / 2;
+    const cx = this.scale.width / 2;
     const cy = GAME_HEIGHT / 2;
 
     this.add

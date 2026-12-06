@@ -1,0 +1,34 @@
+{
+  "name": "Sõssu's Adventure",
+  "short_name": "Sõssu",
+  "description": "A modern HD pixel-art 2D side-scrolling platformer starring Sõssu, an energetic European Shetland Sheepdog.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#141b38",
+  "theme_color": "#141b38",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {
+      "src": "./icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

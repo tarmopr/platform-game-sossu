@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { soundEngine } from '../audio/SoundEngine';
-import { GAME_WIDTH, PIXEL_FONT } from '../config';
+import { PIXEL_FONT } from '../config';
 import { getLevelByIndex } from '../levels';
 import { touchControls } from '../ui/TouchControls';
 
@@ -11,12 +11,13 @@ export interface StoryCardInitData {
 }
 
 /**
- * Native 1280x720 HD Comic Story Card transition screen styled after
- * docs/references/vignettes-story.jpg.
+ * Native 720p HD Comic Story Card transition screen styled after
+ * docs/references/vignettes-story.jpg (adapts to ultrawide viewports).
  */
 export class StoryCardScene extends Phaser.Scene {
   private initData!: StoryCardInitData;
   private proceeded = false;
+  private rootContainer!: Phaser.GameObjects.Container;
 
   constructor() {
     super('StoryCardScene');
@@ -36,58 +37,76 @@ export class StoryCardScene extends Phaser.Scene {
     const level = getLevelByIndex(this.initData.levelIndex);
     this.cameras.main.setBackgroundColor('#192447');
 
-    // Decorative hearts & stars framed strictly outside the centered title band
-    for (const hx of [56, 1224]) {
-      this.add.image(hx, 52, 'ui-heart-full');
+    // Center all Story Card elements around x=0 in rootContainer, positioned at scale.width / 2
+    const items: Phaser.GameObjects.GameObject[] = [];
+
+    for (const hx of [-584, 584]) {
+      items.push(this.add.image(hx, 52, 'ui-heart-full'));
     }
-    for (const sx of [124, 1156]) {
-      this.add.image(sx, 52, 'particle-sparkle').setScale(1.2);
+    for (const sx of [-516, 516]) {
+      items.push(this.add.image(sx, 52, 'particle-sparkle').setScale(1.2));
     }
     for (const hy of [200, 324, 448]) {
-      this.add.image(124, hy, hy === 324 ? 'ui-heart-full' : 'particle-sparkle').setAlpha(0.85);
-      this.add.image(1156, hy, hy === 324 ? 'ui-heart-full' : 'particle-sparkle').setAlpha(0.85);
+      items.push(
+        this.add.image(-516, hy, hy === 324 ? 'ui-heart-full' : 'particle-sparkle').setAlpha(0.85),
+      );
+      items.push(
+        this.add.image(516, hy, hy === 324 ? 'ui-heart-full' : 'particle-sparkle').setAlpha(0.85),
+      );
     }
 
-    // Crisp World heading
-    this.add
-      .text(GAME_WIDTH / 2, 52, `WORLD ${level.index} — ${level.title.toUpperCase()}`, {
-        fontFamily: PIXEL_FONT,
-        fontSize: '20px',
-        color: '#ffe869',
-        stroke: '#0d1329',
-        strokeThickness: 7,
-        resolution: 2,
-      })
-      .setOrigin(0.5);
+    items.push(
+      this.add
+        .text(0, 52, `WORLD ${level.index} — ${level.title.toUpperCase()}`, {
+          fontFamily: PIXEL_FONT,
+          fontSize: '20px',
+          color: '#ffe869',
+          stroke: '#0d1329',
+          strokeThickness: 7,
+          resolution: 2,
+        })
+        .setOrigin(0.5),
+    );
 
-    // Framed 400x400 comic art panel
-    this.add
-      .rectangle(GAME_WIDTH / 2, 322, 416, 416, 0x0d1329)
-      .setStrokeStyle(6, 0xe8f0ff);
-    this.add.image(GAME_WIDTH / 2, 322, level.storyCardKey).setDisplaySize(400, 400);
+    items.push(
+      this.add.rectangle(0, 322, 416, 416, 0x0d1329).setStrokeStyle(6, 0xe8f0ff),
+      this.add.image(0, 322, level.storyCardKey).setDisplaySize(400, 400),
+    );
 
-    // Crisp caption below panel
-    this.add
-      .text(GAME_WIDTH / 2, 584, level.storyCaption, {
-        fontFamily: PIXEL_FONT,
-        fontSize: '14px',
-        color: '#f2f7ff',
-        align: 'center',
-        wordWrap: { width: 1060 },
-        lineSpacing: 12,
-        resolution: 2,
-      })
-      .setOrigin(0.5);
+    items.push(
+      this.add
+        .text(0, 584, level.storyCaption, {
+          fontFamily: PIXEL_FONT,
+          fontSize: '14px',
+          color: '#f2f7ff',
+          align: 'center',
+          wordWrap: { width: 1060 },
+          lineSpacing: 12,
+          resolution: 2,
+        })
+        .setOrigin(0.5),
+    );
 
-    // Pulsing continue prompt
     const prompt = this.add
-      .text(GAME_WIDTH / 2, 672, 'PRESS SPACE / CLICK TO START →', {
+      .text(0, 672, 'PRESS SPACE / TAP TO START →', {
         fontFamily: PIXEL_FONT,
         fontSize: '16px',
         color: '#56f09f',
         resolution: 2,
       })
       .setOrigin(0.5);
+    items.push(prompt);
+
+    this.rootContainer = this.add.container(this.scale.width / 2, 0, items);
+
+    const handleResize = (gameSize: Phaser.Structs.Size) => {
+      this.rootContainer.setX(gameSize.width / 2);
+      this.cameras.main?.setViewport(0, 0, gameSize.width, gameSize.height);
+    };
+    this.scale.on(Phaser.Scale.Events.RESIZE, handleResize);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.scale.off(Phaser.Scale.Events.RESIZE, handleResize);
+    });
 
     this.tweens.add({
       targets: prompt,

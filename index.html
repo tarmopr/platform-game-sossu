@@ -7,7 +7,12 @@
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
     />
     <meta name="theme-color" content="#141b38" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Sõssu" />
     <title>Sõssu's Adventure</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" type="image/png" sizes="64x64" href="./favicon-64x64.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
@@ -22,6 +27,20 @@
     <main id="app">
       <div id="game-container" aria-label="Sõssu's Adventure game canvas"></div>
     </main>
+    <div id="rotate-overlay" class="rotate-overlay" role="dialog" aria-modal="true" aria-label="Rotate device to landscape" hidden>
+      <div class="rotate-card">
+        <img class="rotate-avatar" src="./icon-192x192.png" alt="Sõssu" width="84" height="84" />
+        <div class="rotate-phone" aria-hidden="true">📱</div>
+        <h2 class="rotate-title">ROTATE FOR LANDSCAPE</h2>
+        <p class="rotate-subtitle">Sõssu's Adventure fills the screen best sideways!</p>
+        <button id="rotate-fullscreen-btn" type="button" class="rotate-cta">
+          PLAY IN LANDSCAPE FULLSCREEN
+        </button>
+        <button id="rotate-dismiss-btn" type="button" class="rotate-skip">
+          Continue in portrait anyway
+        </button>
+      </div>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

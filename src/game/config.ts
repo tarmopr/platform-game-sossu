@@ -1,4 +1,5 @@
 export const GAME_WIDTH = 1280;
+export const MAX_GAME_WIDTH = 1920; // Adaptive ultrawide mobile support (up to ~24:9) at native 720p height
 export const GAME_HEIGHT = 720;
 export const WORLD_SCALE = 2; // Logical level coordinates (640x360) map 2x to native 1280x720 HD
 export const TILE_SIZE = 32 * WORLD_SCALE; // 64px native crisp HD tiles

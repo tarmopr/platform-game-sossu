@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
-import { GAME_HEIGHT, GAME_WIDTH, PIXEL_FONT } from '../config';
+import { GAME_HEIGHT, PIXEL_FONT } from '../config';
 import { formatScore, type HudSnapshot } from '../systems/GameState';
+import { mobileViewport } from '../ui/MobileViewport';
 
 export interface WorldClearOverlayData {
   bones: number;
@@ -24,25 +25,41 @@ export const HUD_EVENTS = {
   ACTION_NEXT_WORLD: 'hud:action-next-world',
 } as const;
 
+type ActiveOverlayState =
+  | { kind: 'none' }
+  | { kind: 'pause' }
+  | { kind: 'gameover' }
+  | { kind: 'worldclear'; data: WorldClearOverlayData };
+
 /**
- * Native 1280x720 HD HUD & Modal Overlay scene.
+ * Native 720p Adaptive Widescreen HD HUD & Modal Overlay scene.
  * Because HudScene never scrolls (scrollX === 0 always) and always sits on top,
  * all HUD controls and Pause / Game Over ("Nap Time!") / World Clear buttons
- * stay 100% screen-aligned and clickable regardless of camera position in PlayScene.
+ * stay 100% screen-aligned, notch-safe, and clickable across 16:9 and ultrawide phones.
  */
 export class HudScene extends Phaser.Scene {
+  private portrait!: Phaser.GameObjects.Image;
+  private hpLabel!: Phaser.GameObjects.Text;
   private hearts: Phaser.GameObjects.Image[] = [];
   private diamonds: Phaser.GameObjects.Image[] = [];
   private bonesText!: Phaser.GameObjects.Text;
   private scoreText!: Phaser.GameObjects.Text;
   private levelLabel!: Phaser.GameObjects.Text;
+  private zoomLabel!: Phaser.GameObjects.Text;
+  private zoomBg!: Phaser.GameObjects.Rectangle;
   private zoomiesFill!: Phaser.GameObjects.Rectangle;
+  private fsBg?: Phaser.GameObjects.Rectangle;
+  private fsIcon?: Phaser.GameObjects.Graphics;
+  private muteBg!: Phaser.GameObjects.Rectangle;
   private muteBtnText!: Phaser.GameObjects.Text;
+  private pauseBg!: Phaser.GameObjects.Rectangle;
+  private pauseBtnText!: Phaser.GameObjects.Text;
   private bossBarContainer!: Phaser.GameObjects.Container;
   private bossBarFill!: Phaser.GameObjects.Rectangle;
 
   private overlayObjects: Phaser.GameObjects.GameObject[] = [];
   private overlayKeyHandler?: (event: KeyboardEvent) => void;
+  private activeOverlay: ActiveOverlayState = { kind: 'none' };
 
   constructor() {
     super('HudScene');
@@ -50,10 +67,10 @@ export class HudScene extends Phaser.Scene {
 
   public create(): void {
     // Top-left 96x96 framed portrait of Sõssu
-    this.add.image(66, 66, 'ui-portrait-sossu').setDepth(10);
+    this.portrait = this.add.image(66, 66, 'ui-portrait-sossu').setDepth(10);
 
     // HP label + 8 HD pixel hearts
-    this.add
+    this.hpLabel = this.add
       .text(128, 22, 'HP', {
         fontFamily: PIXEL_FONT,
         fontSize: '18px',
@@ -99,7 +116,7 @@ export class HudScene extends Phaser.Scene {
 
     // World label centered cleanly between hearts and diamond slots
     this.levelLabel = this.add
-      .text(712, 24, '', {
+      .text(680, 24, '', {
         fontFamily: PIXEL_FONT,
         fontSize: '14px',
         color: '#fff5cc',
@@ -114,7 +131,7 @@ export class HudScene extends Phaser.Scene {
     this.diamonds = [];
     for (let i = 0; i < 3; i++) {
       const d = this.add
-        .image(GAME_WIDTH - 268 + i * 44, 40, 'item-diamond')
+        .image(0, 40, 'item-diamond')
         .setScale(0.88)
         .setTint(0x283554)
         .setAlpha(0.65)
@@ -123,8 +140,8 @@ export class HudScene extends Phaser.Scene {
     }
 
     // Zoomies readiness bar
-    this.add
-      .text(GAME_WIDTH - 294, 68, 'ZOOM', {
+    this.zoomLabel = this.add
+      .text(0, 68, 'ZOOM', {
         fontFamily: PIXEL_FONT,
         fontSize: '12px',
         color: '#b8f7ff',
@@ -134,23 +151,36 @@ export class HudScene extends Phaser.Scene {
       })
       .setDepth(10);
 
-    this.add
-      .rectangle(GAME_WIDTH - 160, 76, 128, 16, 0x141b38, 0.92)
+    this.zoomBg = this.add
+      .rectangle(0, 76, 128, 16, 0x141b38, 0.92)
       .setStrokeStyle(2, 0xe8f0ff)
       .setDepth(10);
     this.zoomiesFill = this.add
-      .rectangle(GAME_WIDTH - 220, 76, 120, 10, 0x56f09f, 1)
+      .rectangle(0, 76, 120, 10, 0x56f09f, 1)
       .setOrigin(0, 0.5)
       .setDepth(11);
 
+    // Optional Fullscreen button (pixel-drawn 4-corner bracket icon — zero font tofu risk)
+    if (mobileViewport.isFullscreenSupported()) {
+      this.fsBg = this.add
+        .rectangle(0, 40, 44, 40, 0x141b38, 0.88)
+        .setStrokeStyle(3, 0xe8f0ff)
+        .setInteractive({ useHandCursor: true })
+        .setDepth(10);
+      this.fsIcon = this.add.graphics().setDepth(11);
+      this.fsBg.on('pointerdown', () => {
+        void mobileViewport.toggleFullscreen();
+      });
+    }
+
     // Mute & Pause buttons (top-right corner)
-    const muteBg = this.add
-      .rectangle(GAME_WIDTH - 96, 40, 44, 40, 0x141b38, 0.88)
+    this.muteBg = this.add
+      .rectangle(0, 40, 44, 40, 0x141b38, 0.88)
       .setStrokeStyle(3, 0xe8f0ff)
       .setInteractive({ useHandCursor: true })
       .setDepth(10);
     this.muteBtnText = this.add
-      .text(GAME_WIDTH - 96, 40, '♪', {
+      .text(0, 40, '♪', {
         fontFamily: PIXEL_FONT,
         fontSize: '18px',
         color: '#fff2b2',
@@ -158,15 +188,15 @@ export class HudScene extends Phaser.Scene {
       })
       .setOrigin(0.5)
       .setDepth(11);
-    muteBg.on('pointerdown', () => this.game.events.emit(HUD_EVENTS.TOGGLE_MUTE));
+    this.muteBg.on('pointerdown', () => this.game.events.emit(HUD_EVENTS.TOGGLE_MUTE));
 
-    const pauseBg = this.add
-      .rectangle(GAME_WIDTH - 40, 40, 44, 40, 0x141b38, 0.88)
+    this.pauseBg = this.add
+      .rectangle(0, 40, 44, 40, 0x141b38, 0.88)
       .setStrokeStyle(3, 0xe8f0ff)
       .setInteractive({ useHandCursor: true })
       .setDepth(10);
-    this.add
-      .text(GAME_WIDTH - 40, 40, '||', {
+    this.pauseBtnText = this.add
+      .text(0, 40, '||', {
         fontFamily: PIXEL_FONT,
         fontSize: '16px',
         color: '#ffffff',
@@ -174,7 +204,7 @@ export class HudScene extends Phaser.Scene {
       })
       .setOrigin(0.5)
       .setDepth(11);
-    pauseBg.on('pointerdown', () => this.game.events.emit(HUD_EVENTS.TOGGLE_PAUSE));
+    this.pauseBg.on('pointerdown', () => this.game.events.emit(HUD_EVENTS.TOGGLE_PAUSE));
 
     // Boss HP bar
     const barBg = this.add
@@ -194,9 +224,22 @@ export class HudScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
     this.bossBarContainer = this.add
-      .container(GAME_WIDTH / 2, 108, [barBg, this.bossBarFill, bossTitle])
+      .container(this.scale.width / 2, 108, [barBg, this.bossBarFill, bossTitle])
       .setVisible(false)
       .setDepth(15);
+
+    this.layout(this.scale.width);
+
+    const handleResize = (gameSize: Phaser.Structs.Size) => {
+      this.cameras.main?.setViewport(0, 0, gameSize.width, gameSize.height);
+      this.layout(gameSize.width);
+      this.rebuildActiveOverlay();
+    };
+    this.scale.on(Phaser.Scale.Events.RESIZE, handleResize);
+
+    const unsubViewport = mobileViewport.onStateChange(() => {
+      this.layout(this.scale.width);
+    });
 
     // Event bindings
     this.game.events.on(HUD_EVENTS.UPDATE, this.applySnapshot, this);
@@ -207,6 +250,8 @@ export class HudScene extends Phaser.Scene {
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.clearOverlay();
+      this.scale.off(Phaser.Scale.Events.RESIZE, handleResize);
+      unsubViewport();
       this.game.events.off(HUD_EVENTS.UPDATE, this.applySnapshot, this);
       this.game.events.off(HUD_EVENTS.SHOW_PAUSE, this.showPauseOverlay, this);
       this.game.events.off(HUD_EVENTS.SHOW_GAME_OVER, this.showGameOverOverlay, this);
@@ -215,7 +260,114 @@ export class HudScene extends Phaser.Scene {
     });
   }
 
+  private layout(width: number): void {
+    const safe = mobileViewport.getSafeGameInsets();
+    const leftPad = safe.left;
+    const rightEdge = width - safe.right;
+
+    // Left HUD cluster
+    this.portrait.setPosition(66 + leftPad, 66);
+    this.hpLabel.setPosition(128 + leftPad, 22);
+    for (let i = 0; i < this.hearts.length; i++) {
+      this.hearts[i].setPosition(194 + leftPad + i * 32, 32);
+    }
+    this.bonesText.setPosition(128 + leftPad, 56);
+    this.scoreText.setPosition(128 + leftPad, 88);
+
+    // Right HUD cluster
+    this.pauseBg.setPosition(rightEdge - 40, 40);
+    this.pauseBtnText.setPosition(rightEdge - 40, 40);
+
+    this.muteBg.setPosition(rightEdge - 96, 40);
+    this.muteBtnText.setPosition(rightEdge - 96, 40);
+
+    let extraBtnShift = 0;
+    if (this.fsBg && this.fsIcon) {
+      extraBtnShift = 56;
+      const fsX = rightEdge - 152;
+      this.fsBg.setPosition(fsX, 40);
+      this.drawFullscreenIcon(this.fsIcon, fsX, 40, mobileViewport.isFullscreen());
+    }
+
+    for (let i = 0; i < this.diamonds.length; i++) {
+      this.diamonds[i].setPosition(rightEdge - 268 - extraBtnShift + i * 44, 40);
+    }
+
+    this.zoomLabel.setPosition(rightEdge - 294 - extraBtnShift, 68);
+    this.zoomBg.setPosition(rightEdge - 160 - extraBtnShift, 76);
+    this.zoomiesFill.setPosition(rightEdge - 220 - extraBtnShift, 76);
+
+    // Center world title cleanly between hearts and right cluster
+    const leftClusterEnd = 194 + leftPad + 7 * 32 + 24;
+    const rightClusterStart = rightEdge - 294 - extraBtnShift - 16;
+    this.levelLabel.setPosition(Math.round((leftClusterEnd + rightClusterStart) / 2), 24);
+
+    // Boss HP bar centered across full viewport width
+    this.bossBarContainer.setPosition(width / 2, 108);
+  }
+
+  private drawFullscreenIcon(
+    g: Phaser.GameObjects.Graphics,
+    cx: number,
+    cy: number,
+    isFullscreen: boolean,
+  ): void {
+    g.clear();
+    g.lineStyle(3, 0x68f4ff, 1);
+
+    if (!isFullscreen) {
+      // 4 outward brackets (enter fullscreen)
+      const r = 10;
+      const arm = 6;
+      // Top-left
+      g.beginPath();
+      g.moveTo(cx - r, cy - r + arm);
+      g.lineTo(cx - r, cy - r);
+      g.lineTo(cx - r + arm, cy - r);
+      // Top-right
+      g.moveTo(cx + r - arm, cy - r);
+      g.lineTo(cx + r, cy - r);
+      g.lineTo(cx + r, cy - r + arm);
+      // Bottom-left
+      g.moveTo(cx - r, cy + r - arm);
+      g.lineTo(cx - r, cy + r);
+      g.lineTo(cx - r + arm, cy + r);
+      // Bottom-right
+      g.moveTo(cx + r - arm, cy + r);
+      g.lineTo(cx + r, cy + r);
+      g.lineTo(cx + r, cy + r - arm);
+      g.strokePath();
+    } else {
+      // 4 inward corners (exit fullscreen)
+      const o = 4;
+      const arm = 6;
+      g.beginPath();
+      // Top-left corner pointing inward
+      g.moveTo(cx - o - arm, cy - o);
+      g.lineTo(cx - o, cy - o);
+      g.lineTo(cx - o, cy - o - arm);
+      // Top-right
+      g.moveTo(cx + o + arm, cy - o);
+      g.lineTo(cx + o, cy - o);
+      g.lineTo(cx + o, cy - o - arm);
+      // Bottom-left
+      g.moveTo(cx - o - arm, cy + o);
+      g.lineTo(cx - o, cy + o);
+      g.lineTo(cx - o, cy + o + arm);
+      // Bottom-right
+      g.moveTo(cx + o + arm, cy + o);
+      g.lineTo(cx + o, cy + o);
+      g.lineTo(cx + o, cy + o + arm);
+      g.strokePath();
+    }
+  }
+
   private clearOverlay(): void {
+    this.activeOverlay = { kind: 'none' };
+    this.destroyOverlayNodes();
+  }
+
+  private destroyOverlayNodes(): void {
     for (const obj of this.overlayObjects) {
       if (obj.active) obj.destroy();
     }
@@ -226,13 +378,25 @@ export class HudScene extends Phaser.Scene {
     }
   }
 
+  private rebuildActiveOverlay(): void {
+    if (this.activeOverlay.kind === 'pause') {
+      this.showPauseOverlay();
+    } else if (this.activeOverlay.kind === 'gameover') {
+      this.showGameOverOverlay();
+    } else if (this.activeOverlay.kind === 'worldclear') {
+      this.showWorldClearOverlay(this.activeOverlay.data);
+    }
+  }
+
   private showPauseOverlay(): void {
-    this.clearOverlay();
-    const cx = GAME_WIDTH / 2;
+    this.destroyOverlayNodes();
+    this.activeOverlay = { kind: 'pause' };
+    const w = this.scale.width;
+    const cx = w / 2;
     const cy = GAME_HEIGHT / 2;
 
     const dimmer = this.add
-      .rectangle(cx, cy, GAME_WIDTH, GAME_HEIGHT, 0x090e1f, 0.72)
+      .rectangle(cx, cy, w, GAME_HEIGHT, 0x090e1f, 0.72)
       .setInteractive()
       .setDepth(40);
     const bg = this.add
@@ -265,12 +429,14 @@ export class HudScene extends Phaser.Scene {
   }
 
   private showGameOverOverlay(): void {
-    this.clearOverlay();
-    const cx = GAME_WIDTH / 2;
+    this.destroyOverlayNodes();
+    this.activeOverlay = { kind: 'gameover' };
+    const w = this.scale.width;
+    const cx = w / 2;
     const cy = GAME_HEIGHT / 2;
 
     const dimmer = this.add
-      .rectangle(cx, cy, GAME_WIDTH, GAME_HEIGHT, 0x090e1f, 0.78)
+      .rectangle(cx, cy, w, GAME_HEIGHT, 0x090e1f, 0.78)
       .setInteractive()
       .setDepth(40);
     const bg = this.add
@@ -318,12 +484,14 @@ export class HudScene extends Phaser.Scene {
   }
 
   private showWorldClearOverlay(data: WorldClearOverlayData): void {
-    this.clearOverlay();
-    const cx = GAME_WIDTH / 2;
+    this.destroyOverlayNodes();
+    this.activeOverlay = { kind: 'worldclear', data };
+    const w = this.scale.width;
+    const cx = w / 2;
     const cy = GAME_HEIGHT / 2;
 
     const dimmer = this.add
-      .rectangle(cx, cy, GAME_WIDTH, GAME_HEIGHT, 0x090e1f, 0.78)
+      .rectangle(cx, cy, w, GAME_HEIGHT, 0x090e1f, 0.78)
       .setInteractive()
       .setDepth(40);
     const bg = this.add

@@ -908,6 +908,8 @@ async function buildFavicons() {
     { size: 32, file: 'favicon-32x32.png' },
     { size: 64, file: 'favicon-64x64.png' },
     { size: 180, file: 'apple-touch-icon.png' },
+    { size: 192, file: 'icon-192x192.png' },
+    { size: 512, file: 'icon-512x512.png' },
   ];
 
   for (const { size, file } of sizes) {
@@ -936,6 +938,49 @@ async function buildFavicons() {
 
     await fs.writeFile(path.join(ROOT, 'public', file), faceBuf);
   }
+
+  // Android adaptive maskable icon (512x512) with Sõssu centered inside the 76% safe zone
+  const maskSize = 512;
+  const innerSize = Math.round(maskSize * 0.74);
+  const pad = Math.round((maskSize - innerSize) / 2);
+  const innerR = Math.round(innerSize * 0.18);
+  const innerMaskSvg = Buffer.from(
+    `<svg width="${innerSize}" height="${innerSize}" xmlns="http://www.w3.org/2000/svg">
+      <rect x="0" y="0" width="${innerSize}" height="${innerSize}" rx="${innerR}" ry="${innerR}" fill="#ffffff"/>
+    </svg>`,
+  );
+  const innerBorderSvg = Buffer.from(
+    `<svg width="${innerSize}" height="${innerSize}" xmlns="http://www.w3.org/2000/svg">
+      <rect x="4" y="4" width="${innerSize - 8}" height="${innerSize - 8}" rx="${innerR - 2}" ry="${innerR - 2}"
+        fill="none" stroke="#ffe869" stroke-width="8"/>
+    </svg>`,
+  );
+  const innerFace = await sharp(heroPath)
+    .extract({ left: cropLeft, top: cropTop, width: cropSize, height: cropSize })
+    .resize(innerSize, innerSize, { kernel: sharp.kernel.lanczos3 })
+    .composite([
+      { input: innerMaskSvg, blend: 'dest-in' },
+      { input: innerBorderSvg, blend: 'over' },
+    ])
+    .png()
+    .toBuffer();
+
+  const maskableBgSvg = Buffer.from(
+    `<svg width="${maskSize}" height="${maskSize}" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="g" cx="50%" cy="45%" r="65%">
+          <stop offset="0%" stop-color="#25356e"/>
+          <stop offset="100%" stop-color="#141b38"/>
+        </radialGradient>
+      </defs>
+      <rect width="${maskSize}" height="${maskSize}" fill="url(#g)"/>
+    </svg>`,
+  );
+
+  await sharp(maskableBgSvg)
+    .composite([{ input: innerFace, left: pad, top: pad }])
+    .png()
+    .toFile(path.join(ROOT, 'public', 'icon-maskable-512x512.png'));
 }
 
 function smoothstep(edge0, edge1, x) {
