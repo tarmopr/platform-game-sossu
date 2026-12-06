@@ -1,0 +1,41 @@
+name: PR Verification
+
+on:
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check if web app is initialized
+        id: check
+        run: |
+          if [ -f package.json ]; then
+            echo "has_app=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_app=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Node.js
+        if: steps.check.outputs.has_app == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        if: steps.check.outputs.has_app == 'true'
+        run: npm ci
+
+      - name: Run unit tests
+        if: steps.check.outputs.has_app == 'true'
+        run: npm test
+
+      - name: Build production bundle
+        if: steps.check.outputs.has_app == 'true'
+        run: npm run build
