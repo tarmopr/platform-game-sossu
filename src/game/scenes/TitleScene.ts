@@ -175,8 +175,11 @@ export class TitleScene extends Phaser.Scene {
 
   private openWorldSelectModal(): void {
     this.modal?.destroy();
+    const dimmer = this.add
+      .rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x090e1f, 0.82)
+      .setInteractive();
     const bg = this.add
-      .rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, 420, 240, 0x141b38, 0.96)
+      .rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, 420, 240, 0x141b38, 1)
       .setStrokeStyle(3, 0xffe869);
     const title = this.add
       .text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 92, 'SELECT WORLD', {
@@ -186,7 +189,7 @@ export class TitleScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
 
-    const items: Phaser.GameObjects.GameObject[] = [bg, title];
+    const items: Phaser.GameObjects.GameObject[] = [dimmer, bg, title];
     const save = saveStore.get();
 
     LEVELS.forEach((lvl, idx) => {
@@ -224,8 +227,11 @@ export class TitleScene extends Phaser.Scene {
 
   private openControlsModal(): void {
     this.modal?.destroy();
+    const dimmer = this.add
+      .rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x090e1f, 0.82)
+      .setInteractive();
     const bg = this.add
-      .rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, 470, 266, 0x141b38, 0.96)
+      .rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, 480, 266, 0x141b38, 1)
       .setStrokeStyle(3, 0x68f4ff);
     const title = this.add
       .text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 108, "SÕSSU'S CONTROLS & GUIDE", {
@@ -240,10 +246,10 @@ export class TitleScene extends Phaser.Scene {
         GAME_WIDTH / 2,
         GAME_HEIGHT / 2 - 22,
         [
-          'MOVE: Arrows / WASD / Gamepad Stick',
-          'JUMP: Space / W / Up / A  (Hold for higher!)',
-          'BOOF!: Z / J / F / X  (High-pitched Sheltie bark)',
-          'ZOOMIES: Shift / X / K / B  (Sprint dash!)',
+          'MOVE: Arrows / WASD (Gamepad Stick)',
+          'JUMP: Space / W / Up (Gamepad A) — Hold for higher!',
+          'BOOF!: Z / J / F (Gamepad X) — High-pitched bark',
+          'ZOOMIES: Shift / X / K (Gamepad B) — Sprint dash!',
           '',
           'SHELTIE TRAITS:',
           '• Never barks at dogs — greets them with ♥!',
@@ -288,7 +294,7 @@ export class TitleScene extends Phaser.Scene {
     );
 
     this.modal = this.add
-      .container(0, 0, [bg, title, body, touchBtn, closeBtn])
+      .container(0, 0, [dimmer, bg, title, body, touchBtn, closeBtn])
       .setDepth(30);
   }
 

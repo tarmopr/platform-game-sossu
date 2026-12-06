@@ -37,14 +37,16 @@ export class StoryCardScene extends Phaser.Scene {
     const level = getLevelByIndex(this.initData.levelIndex);
     this.cameras.main.setBackgroundColor('#192447');
 
-    // Decorative hearts & stars header matching vignettes-story.jpg
-    const heartXs = [54, 152, 488, 586];
-    for (const hx of heartXs) {
+    // Decorative hearts & stars framed strictly outside the centered title band
+    for (const hx of [28, 612]) {
       this.add.image(hx, 26, 'ui-heart-full').setScale(0.95);
     }
-    const starXs = [104, 240, 400, 536];
-    for (const sx of starXs) {
-      this.add.image(sx, 26, 'particle-sparkle').setScale(1.3);
+    for (const sx of [62, 578]) {
+      this.add.image(sx, 26, 'particle-sparkle').setScale(1.2);
+    }
+    for (const hy of [100, 162, 224]) {
+      this.add.image(62, hy, hy === 162 ? 'ui-heart-full' : 'particle-sparkle').setAlpha(0.85);
+      this.add.image(578, hy, hy === 162 ? 'ui-heart-full' : 'particle-sparkle').setAlpha(0.85);
     }
 
     // World heading

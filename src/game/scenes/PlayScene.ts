@@ -125,6 +125,7 @@ export class PlayScene extends Phaser.Scene {
 
   public create(): void {
     this.physics.world.setBounds(0, 0, this.levelData.width, GAME_HEIGHT + 96);
+    this.input.keyboard?.resetKeys();
     this.inputManager = new InputManager(this);
     this.movement.reset();
 
@@ -379,9 +380,21 @@ export class PlayScene extends Phaser.Scene {
         });
       }
       if (w.dangerSign) {
+        const sx = startX + totalW / 2;
+        const sy = GAME_HEIGHT - 36;
+        this.add.image(sx, sy, 'prop-danger-sign').setDepth(6);
         this.add
-          .image(startX + totalW / 2, GAME_HEIGHT - 36, 'prop-danger-sign')
-          .setDepth(6);
+          .rectangle(sx, sy - 6, 30, 12, 0xf7efe4)
+          .setDepth(6.5);
+        this.add
+          .text(sx, sy - 6, 'Danger', {
+            fontFamily: 'system-ui, sans-serif',
+            fontStyle: 'bold',
+            fontSize: '8px',
+            color: '#c92a22',
+          })
+          .setOrigin(0.5)
+          .setDepth(7);
       }
       this.waterZones.push(
         new Phaser.Geom.Rectangle(startX + 4, GAME_HEIGHT - 26, totalW - 8, 48),
@@ -1164,6 +1177,7 @@ export class PlayScene extends Phaser.Scene {
 
   private emitHud(zoomiesReadyRatio: number): void {
     const boss = this.enemies.find((e) => e.def.type === 'mega-robovac');
+    const inBossArena = Boolean(boss && !boss.dead && this.player.x >= 2320);
     this.game.events.emit(HUD_EVENTS.UPDATE, {
       hp: this.state.hp,
       maxHp: this.state.maxHp,
@@ -1175,8 +1189,8 @@ export class PlayScene extends Phaser.Scene {
       levelTitle: this.levelData.title,
       zoomiesReadyRatio,
       muted: this.muted,
-      bossHp: boss?.dead ? 0 : boss?.hp,
-      bossMaxHp: boss?.maxHp,
+      bossHp: inBossArena ? boss?.hp : 0,
+      bossMaxHp: inBossArena ? boss?.maxHp : 0,
     });
   }
 

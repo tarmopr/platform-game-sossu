@@ -16,11 +16,18 @@ export interface FullInputSnapshot extends MovementInput {
 
 /**
  * Unified input layer combining Keyboard (Arrows/WASD + Space + Z/J/F + Shift/X/K),
- * HTML5 Gamepad API, and optional Touch Controls (wired in PR #6).
+ * HTML5 Gamepad API, and Touch Controls. Uses keydown edge latches so even ultra-fast
+ * single-frame taps (Jump, Boof!, Zoomies, Pause, Mute) are never dropped.
  */
 export class InputManager {
   private cursors: Phaser.Types.Input.Keyboard.CursorKeys | null = null;
   private keys: Record<string, Phaser.Input.Keyboard.Key> = {};
+
+  private latchedJump = false;
+  private latchedBoof = false;
+  private latchedZoomies = false;
+  private latchedPause = false;
+  private latchedMute = false;
 
   private prevJumpHeld = false;
   private prevBoofHeld = false;
@@ -55,6 +62,40 @@ export class InputManager {
         P: kb.addKey(Phaser.Input.Keyboard.KeyCodes.P),
         M: kb.addKey(Phaser.Input.Keyboard.KeyCodes.M),
       };
+
+      const onKeyDown = (event: KeyboardEvent) => {
+        if (event.repeat) return;
+        switch (event.code) {
+          case 'Space':
+          case 'ArrowUp':
+          case 'KeyW':
+            this.latchedJump = true;
+            break;
+          case 'KeyZ':
+          case 'KeyJ':
+          case 'KeyF':
+            this.latchedBoof = true;
+            break;
+          case 'ShiftLeft':
+          case 'ShiftRight':
+          case 'KeyX':
+          case 'KeyK':
+            this.latchedZoomies = true;
+            break;
+          case 'Escape':
+          case 'KeyP':
+            this.latchedPause = true;
+            break;
+          case 'KeyM':
+            this.latchedMute = true;
+            break;
+        }
+      };
+
+      kb.on('keydown', onKeyDown);
+      this.scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+        kb.off('keydown', onKeyDown);
+      });
     }
   }
 
@@ -111,13 +152,19 @@ export class InputManager {
 
     const snapshot: FullInputSnapshot = {
       moveX,
-      jumpHeld,
-      jumpPressed: jumpHeld && !this.prevJumpHeld,
-      boofPressed: boofHeld && !this.prevBoofHeld,
-      zoomiesPressed: zoomiesHeld && !this.prevZoomiesHeld,
-      pausePressed: pauseHeld && !this.prevPauseHeld,
-      mutePressed: muteHeld && !this.prevMuteHeld,
+      jumpHeld: jumpHeld || this.latchedJump,
+      jumpPressed: this.latchedJump || (jumpHeld && !this.prevJumpHeld),
+      boofPressed: this.latchedBoof || (boofHeld && !this.prevBoofHeld),
+      zoomiesPressed: this.latchedZoomies || (zoomiesHeld && !this.prevZoomiesHeld),
+      pausePressed: this.latchedPause || (pauseHeld && !this.prevPauseHeld),
+      mutePressed: this.latchedMute || (muteHeld && !this.prevMuteHeld),
     };
+
+    this.latchedJump = false;
+    this.latchedBoof = false;
+    this.latchedZoomies = false;
+    this.latchedPause = false;
+    this.latchedMute = false;
 
     this.prevJumpHeld = jumpHeld;
     this.prevBoofHeld = boofHeld;
@@ -157,10 +204,10 @@ export class InputManager {
     return {
       left: axisX < -0.35 || Boolean(pad.buttons[14]?.pressed),
       right: axisX > 0.35 || Boolean(pad.buttons[15]?.pressed),
-      jump: Boolean(pad.buttons[0]?.pressed), // A / Cross
-      boof: Boolean(pad.buttons[2]?.pressed), // X / Square
-      zoomies: Boolean(pad.buttons[1]?.pressed) || Boolean(pad.buttons[7]?.pressed), // B or RT
-      pause: Boolean(pad.buttons[9]?.pressed), // Start
+      jump: Boolean(pad.buttons[0]?.pressed),
+      boof: Boolean(pad.buttons[2]?.pressed),
+      zoomies: Boolean(pad.buttons[1]?.pressed) || Boolean(pad.buttons[7]?.pressed),
+      pause: Boolean(pad.buttons[9]?.pressed),
     };
   }
 }
