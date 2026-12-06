@@ -58,16 +58,8 @@ export class TitleScene extends Phaser.Scene {
     });
 
     // Friendly dog friend wagging happily on the right side
-    const friend = this.add.image(1056, GAME_HEIGHT - 100, 'npc-dog');
-    this.tweens.add({
-      targets: friend,
-      y: friend.y - 6,
-      scaleY: 1.04,
-      duration: 520,
-      yoyo: true,
-      repeat: -1,
-      ease: 'Sine.easeInOut',
-    });
+    const friend = this.add.sprite(1056, GAME_HEIGHT - 100, 'npc-dog-sheet');
+    friend.anims.play('npc-dog-wag');
 
     // Crisp HD Title Banner (Estonian Õ!)
     this.add
@@ -133,7 +125,6 @@ export class TitleScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
     muteRect.on('pointerdown', () => {
-      soundEngine.unlock();
       const muted = soundEngine.toggleMute();
       this.muteLabel.setText(muted ? 'SFX: OFF' : 'SFX: ON');
       this.muteLabel.setColor(muted ? '#ff8e9e' : '#56f09f');

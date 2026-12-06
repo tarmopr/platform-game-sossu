@@ -6,6 +6,18 @@ All notable features shipped to **Sõssu's Adventure** are recorded here, organi
 
 ---
 
+## [v1.2.0] — Browser Favicon, Complex Sõssu & Enemy Animations, Bulletproof Jumping/Trampolines & Audio Mute Fix (`feat/v1.2.0-animations-jump-audio-favicon`)
+- **Browser Favicon:** Generated crisp rounded icons of Sõssu's face (`favicon-32x32.png`, `favicon-64x64.png`, `apple-touch-icon.png`) and linked them in `index.html`.
+- **Complex Sõssu Animations (`sossu-states-sheet.png` + `sossu-walk`):**
+  - Added idle progression: standing alert → **sitting neatly** after 4s → **curled up sleeping with floating `Zz` bubbles** after 10s (wakes immediately on any input).
+  - Added distinct **Upward Jump** (angled upward while rising) and **Downward Landing** (angled downward reaching for the ground while descending) poses.
+  - Added a natural 4-paw **Walking** cycle (`sossu-walk`) that transitions smoothly into the full 4-frame **Gallop** (`sossu-run`) as Sõssu accelerates.
+- **Character-Specific 4-Frame Enemy & NPC Animations:** Replaced scale-stretching with genuine 4-frame animated sprite sheets for Grumpy Mushroom (marching feet), Squirrel (wagging tail & hop), Crow (wing-flapping flight), Tabby Cat (prowling legs & swishing tail), Friendly Golden Dog (happy wagging tail), Robo-Vacuum (spinning brushes & scanning LEDs), and Mega Robo-Vac.
+- **Bulletproof Jumping & Trampolines:** Guarded ground-stick velocity so upward jumps and Sofa Cushion / Spring Leaf Pile launches (`-1080 px/s`) are never overwritten, added takeoff separation & `240 ms` spring cooldown (fixing repeated bounce sound loops), and added a `75 ms` minimum jump impulse window so quick taps always jump reliably.
+- **Audio Mute & Duplicate-Music Fix:** Routed all Web Audio output through a `masterGain` node for instant silence on mute, guaranteed single-timer cleanup inside `startBgmLoop()` so re-enabling sound can never play music twice, and added `tests/SoundEngine.test.ts`.
+
+---
+
 ## [v1.1.1] — Fix Scrolled Overlay Buttons, Magenta Sprite Borders & Run-Animation Jitter (`fix/v1.1.1-buttons-despill-anim`)
 - **Fixed Unclickable Overlay Buttons:** Moved Pause, Game Over (*"Nap Time!"* — `TRY AGAIN` / `TITLE MENU`), and World Clear (`NEXT WORLD →` / `VICTORY NAP ★`) modals out of the scrolled `PlayScene` container into screen-fixed `HudScene` with `Enter`/`Space` keyboard shortcuts, so every button works reliably from any point in a level.
 - **Removed Magenta Borders on All Sprites:** Added multi-pass edge despill & enclosed paw-gap magenta cleanup in `scripts/build-assets.mjs`, converting JPEG-blended purple outline pixels into crisp charcoal (`#171a26`) outlines across Sõssu, enemies, and NPCs.

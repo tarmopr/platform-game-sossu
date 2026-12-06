@@ -216,6 +216,7 @@ const TRACK_SONGS: Record<BgmTrack, SongDef> = {
  */
 class SoundEngine {
   private ctx: AudioContext | null = null;
+  private masterGain: GainNode | null = null;
   private muted: boolean = saveStore.get().muted;
   private bgmTimer: ReturnType<typeof setInterval> | null = null;
   private currentTrack: BgmTrack | null = null;
@@ -225,12 +226,18 @@ class SoundEngine {
     return this.muted;
   }
 
+  public hasActiveBgmTimer(): boolean {
+    return this.bgmTimer !== null;
+  }
+
   public setMuted(muted: boolean): void {
     this.muted = muted;
     saveStore.setMuted(muted);
+    this.applyMasterGain();
     if (muted) {
       this.stopBgmTimer();
     } else if (this.currentTrack) {
+      this.unlock();
       this.startBgmLoop(this.currentTrack);
     }
   }
@@ -242,6 +249,7 @@ class SoundEngine {
 
   public unlock(): void {
     const ctx = this.ensureContext();
+    this.applyMasterGain();
     if (ctx && ctx.state === 'suspended') {
       ctx.resume().catch(() => {});
     }
@@ -251,7 +259,7 @@ class SoundEngine {
   }
 
   public playBgm(track: BgmTrack): void {
-    if (this.currentTrack === track && this.bgmTimer) return;
+    if (this.currentTrack === track && (this.bgmTimer || this.muted)) return;
     this.currentTrack = track;
     this.stepIndex = 0;
     this.stopBgmTimer();
@@ -343,9 +351,15 @@ class SoundEngine {
   }
 
   private startBgmLoop(track: BgmTrack): void {
+    // Always clear any existing timer first so duplicate BGM tracks can NEVER play!
+    this.stopBgmTimer();
+    if (this.muted) return;
     const song = TRACK_SONGS[track];
     this.bgmTimer = setInterval(() => {
-      if (this.muted) return;
+      if (this.muted) {
+        this.stopBgmTimer();
+        return;
+      }
       const ctx = this.ensureContext();
       if (!ctx || ctx.state !== 'running') return;
 
@@ -373,6 +387,12 @@ class SoundEngine {
     }
   }
 
+  private applyMasterGain(): void {
+    if (this.masterGain && this.ctx) {
+      this.masterGain.gain.setValueAtTime(this.muted ? 0 : 1, this.ctx.currentTime);
+    }
+  }
+
   private ensureContext(): AudioContext | null {
     if (typeof window === 'undefined') return null;
     if (!this.ctx) {
@@ -383,6 +403,9 @@ class SoundEngine {
       if (!AudioCtor) return null;
       try {
         this.ctx = new AudioCtor();
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.setValueAtTime(this.muted ? 0 : 1, this.ctx.currentTime);
+        this.masterGain.connect(this.ctx.destination);
       } catch {
         return null;
       }
@@ -400,7 +423,7 @@ class SoundEngine {
   ): void {
     if (this.muted) return;
     const ctx = this.ensureContext();
-    if (!ctx || ctx.state !== 'running') return;
+    if (!ctx || !this.masterGain || ctx.state !== 'running') return;
 
     const now = ctx.currentTime + delaySec;
     const osc = ctx.createOscillator();
@@ -416,7 +439,7 @@ class SoundEngine {
     gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
 
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(this.masterGain);
     osc.start(now);
     osc.stop(now + durationSec + 0.02);
   }
@@ -424,7 +447,7 @@ class SoundEngine {
   private noise(durationSec: number, volume: number): void {
     if (this.muted) return;
     const ctx = this.ensureContext();
-    if (!ctx || ctx.state !== 'running') return;
+    if (!ctx || !this.masterGain || ctx.state !== 'running') return;
 
     const sampleCount = Math.max(1, Math.floor(ctx.sampleRate * durationSec));
     const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
@@ -439,7 +462,7 @@ class SoundEngine {
     gain.gain.setValueAtTime(volume, ctx.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + durationSec);
     src.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(this.masterGain);
     src.start();
   }
 }
