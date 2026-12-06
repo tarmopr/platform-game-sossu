@@ -1,0 +1,95 @@
+import { PHYSICS_CONFIG } from '../config';
+
+export interface HudSnapshot {
+  hp: number;
+  maxHp: number;
+  bones: number;
+  score: number;
+  diamondsFound: number;
+  diamondsTotal: number;
+  levelIndex: number;
+  levelTitle: string;
+  zoomiesReadyRatio: number; // 0..1 (1 = ready)
+  muted: boolean;
+  bossHp?: number;
+  bossMaxHp?: number;
+}
+
+/**
+ * Pure, unit-testable run/level state tracking HP, Golden Bones, Score,
+ * secret Blue Diamonds, and stomp combos.
+ */
+export class GameState {
+  public hp: number = PHYSICS_CONFIG.maxHp;
+  public readonly maxHp: number = PHYSICS_CONFIG.maxHp;
+  public bones = 0;
+  public score = 0;
+  public stompCombo = 0;
+  public readonly diamondsCollected = new Set<string>();
+  public readonly diamondsTotal = 3;
+
+  public resetForLevel(carryScore = 0, carryBones = 0): void {
+    this.hp = this.maxHp;
+    this.bones = carryBones;
+    this.score = carryScore;
+    this.stompCombo = 0;
+    this.diamondsCollected.clear();
+  }
+
+  public addBone(): { healed: boolean } {
+    this.bones += 1;
+    this.score += 100;
+    let healed = false;
+    if (this.bones % PHYSICS_CONFIG.bonesPerHeal === 0 && this.hp < this.maxHp) {
+      this.hp = Math.min(this.maxHp, this.hp + 1);
+      healed = true;
+    }
+    return { healed };
+  }
+
+  public addDiamond(id: string): boolean {
+    if (this.diamondsCollected.has(id)) return false;
+    this.diamondsCollected.add(id);
+    this.score += 500;
+    return true;
+  }
+
+  public heal(amount = 1): boolean {
+    if (this.hp >= this.maxHp) return false;
+    this.hp = Math.min(this.maxHp, this.hp + amount);
+    return true;
+  }
+
+  public addStompKill(): number {
+    this.stompCombo += 1;
+    const pts = 200 * this.stompCombo;
+    this.score += pts;
+    return pts;
+  }
+
+  public addBonusScore(points: number): void {
+    this.score += Math.max(0, Math.round(points));
+  }
+
+  public resetCombo(): void {
+    this.stompCombo = 0;
+  }
+
+  public takeDamage(amount = 1): { isDead: boolean } {
+    this.hp = Math.max(0, this.hp - amount);
+    this.stompCombo = 0;
+    return { isDead: this.hp <= 0 };
+  }
+
+  public computeClearBonus(elapsedMs: number): number {
+    const hpBonus = this.hp * 250;
+    const parSeconds = 90;
+    const elapsedSec = Math.floor(elapsedMs / 1000);
+    const timeBonus = Math.max(0, (parSeconds - elapsedSec) * 15);
+    return hpBonus + timeBonus;
+  }
+}
+
+export function formatScore(score: number): string {
+  return String(Math.max(0, Math.floor(score))).padStart(6, '0');
+}

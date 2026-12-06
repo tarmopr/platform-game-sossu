@@ -2,7 +2,8 @@ import Phaser from 'phaser';
 import './styles.css';
 import { GAME_HEIGHT, GAME_WIDTH } from './game/config';
 import { BootScene } from './game/scenes/BootScene';
-import { SandboxScene } from './game/scenes/SandboxScene';
+import { HudScene } from './game/scenes/HudScene';
+import { PlayScene } from './game/scenes/PlayScene';
 
 const config: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
@@ -24,7 +25,7 @@ const config: Phaser.Types.Core.GameConfig = {
       debug: false,
     },
   },
-  scene: [BootScene, SandboxScene],
+  scene: [BootScene, PlayScene, HudScene],
 };
 
 new Phaser.Game(config);
