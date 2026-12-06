@@ -266,8 +266,9 @@ export class MovementController {
       this.idleNearSecretMs = 0;
     }
 
+    // 5s still -> sitting; +10s sitting (15s total) -> sleeping!
     const idleStage: IdleStage =
-      this.idleStillMs >= 10000 ? 'sleep' : this.idleStillMs >= 4000 ? 'sit' : 'stand';
+      this.idleStillMs >= 15000 ? 'sleep' : this.idleStillMs >= 5000 ? 'sit' : 'stand';
 
     const zoomiesCooldownRatio =
       this.zoomiesCooldownMs / PHYSICS_CONFIG.zoomiesCooldownMs;

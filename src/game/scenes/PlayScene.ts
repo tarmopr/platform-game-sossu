@@ -484,8 +484,14 @@ export class PlayScene extends Phaser.Scene {
     for (const b of this.levelData.bones) {
       const bx = b.x * S;
       const by = b.y * S;
-      const bone = this.collectibles.create(bx, by, 'item-bone') as Phaser.Physics.Arcade.Image;
+      const bone = this.collectibles.create(
+        bx,
+        by,
+        'item-bone-sheet',
+        0,
+      ) as Phaser.Physics.Arcade.Sprite;
       bone.setData('kind', 'bone').setDepth(8);
+      bone.anims.play('item-bone-shine');
       this.tweens.add({
         targets: bone,
         y: by - 8,
@@ -499,8 +505,14 @@ export class PlayScene extends Phaser.Scene {
     for (const d of this.levelData.diamonds) {
       const dx = d.x * S;
       const dy = d.y * S;
-      const gem = this.collectibles.create(dx, dy, 'item-diamond') as Phaser.Physics.Arcade.Image;
+      const gem = this.collectibles.create(
+        dx,
+        dy,
+        'item-diamond-sheet',
+        0,
+      ) as Phaser.Physics.Arcade.Sprite;
       gem.setData('kind', 'diamond').setData('diamondId', d.id).setDepth(9);
+      gem.anims.play('item-diamond-shine');
       this.tweens.add({
         targets: gem,
         y: dy - 10,
@@ -517,15 +529,18 @@ export class PlayScene extends Phaser.Scene {
       const heart = this.collectibles.create(
         hx,
         hy,
-        'item-heart-treat',
-      ) as Phaser.Physics.Arcade.Image;
+        'item-heart-treat-sheet',
+        0,
+      ) as Phaser.Physics.Arcade.Sprite;
       heart.setData('kind', 'heart').setDepth(9);
+      heart.anims.play('item-heart-pulse');
       this.tweens.add({
         targets: heart,
-        scale: 1.12,
-        duration: 600,
+        y: hy - 6,
+        duration: 640,
         yoyo: true,
         repeat: -1,
+        ease: 'Sine.easeInOut',
       });
     }
   }
@@ -585,8 +600,8 @@ export class PlayScene extends Phaser.Scene {
 
     const body = this.player.body as Phaser.Physics.Arcade.Body;
     body.setAllowGravity(false);
-    // Cleanly aligns Sõssu's 4 paws flush onto the platform surface!
-    body.setSize(58, 56).setOffset(27, 26);
+    // Cleanly aligns Sõssu's 4 paws (y=114 in 128x116 uniform frame) flush onto every platform!
+    body.setSize(60, 58).setOffset(34, 56);
 
     this.physics.add.collider(this.player, this.solidPlatforms);
     this.physics.add.collider(this.player, this.oneWayPlatforms);
@@ -859,15 +874,21 @@ export class PlayScene extends Phaser.Scene {
     kind: 'bone' | 'diamond' | 'heart',
     diamondId?: string,
   ): void {
-    const key =
+    const spec =
       kind === 'diamond'
-        ? 'item-diamond'
+        ? { key: 'item-diamond-sheet', anim: 'item-diamond-shine' }
         : kind === 'heart'
-          ? 'item-heart-treat'
-          : 'item-bone';
+          ? { key: 'item-heart-treat-sheet', anim: 'item-heart-pulse' }
+          : { key: 'item-bone-sheet', anim: 'item-bone-shine' };
     const targetY = Math.min(GAME_HEIGHT - 128, y + 84);
-    const item = this.collectibles.create(x, targetY, key) as Phaser.Physics.Arcade.Image;
+    const item = this.collectibles.create(
+      x,
+      targetY,
+      spec.key,
+      0,
+    ) as Phaser.Physics.Arcade.Sprite;
     item.setData('kind', kind).setDepth(9);
+    item.anims.play(spec.anim);
     if (diamondId) item.setData('diamondId', diamondId);
     this.spawnSparkles(x, targetY, 6);
   }

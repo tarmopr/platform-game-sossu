@@ -51,15 +51,18 @@ describe('MovementController (Sõssu Mario-feel & Sheltie abilities)', () => {
     expect(Math.abs(cutRes.vy)).toBeLessThan(Math.abs(PHYSICS_CONFIG.jumpVelocity));
   });
 
-  it('transitions smoothly through stand -> sit (4s) -> sleep (10s) when idle and wakes on input', () => {
+  it('transitions smoothly through stand -> sit (5s) -> sleep (+10s sitting = 15s) when idle and wakes on input', () => {
     const mc = new MovementController();
-    let res = mc.step(1000, idleInput, { grounded: true });
+    let res = mc.step(4800, idleInput, { grounded: true });
     expect(res.idleStage).toBe('stand');
 
-    res = mc.step(3200, idleInput, { grounded: true });
+    res = mc.step(400, idleInput, { grounded: true }); // 5.2s total
     expect(res.idleStage).toBe('sit');
 
-    res = mc.step(6000, idleInput, { grounded: true });
+    res = mc.step(9000, idleInput, { grounded: true }); // 14.2s total (still sitting!)
+    expect(res.idleStage).toBe('sit');
+
+    res = mc.step(1000, idleInput, { grounded: true }); // 15.2s total -> sleeping!
     expect(res.idleStage).toBe('sleep');
 
     // Any movement wakes Sõssu immediately

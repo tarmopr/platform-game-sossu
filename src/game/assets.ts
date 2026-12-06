@@ -9,24 +9,36 @@ export interface SpriteSheetEntry extends AssetEntry {
 }
 
 export const SPRITESHEET_ASSETS: readonly SpriteSheetEntry[] = [
-  // Sõssu 12-frame animation roster (Idle/Boof, 4-frame Run/Walk, Sit/Sleep/JumpUp/FallDown)
+  // Sõssu uniform-scale 128x116 animation roster
   {
     key: 'sossu-run-sheet',
     path: 'assets/sprites/sossu-run-sheet.png',
-    frameWidth: 112,
-    frameHeight: 84,
+    frameWidth: 128,
+    frameHeight: 116,
   },
   {
     key: 'sossu-action-sheet',
     path: 'assets/sprites/sossu-action-sheet.png',
-    frameWidth: 112,
-    frameHeight: 84,
+    frameWidth: 128,
+    frameHeight: 116,
   },
   {
     key: 'sossu-states-sheet',
     path: 'assets/sprites/sossu-states-sheet.png',
-    frameWidth: 112,
-    frameHeight: 84,
+    frameWidth: 128,
+    frameHeight: 116,
+  },
+  {
+    key: 'sossu-sit-sheet',
+    path: 'assets/sprites/sossu-sit-sheet.png',
+    frameWidth: 128,
+    frameHeight: 116,
+  },
+  {
+    key: 'sossu-sleep-sheet',
+    path: 'assets/sprites/sossu-sleep-sheet.png',
+    frameWidth: 128,
+    frameHeight: 116,
   },
 
   // Character-specific 4-frame enemy & friendly dog NPC animation sheets
@@ -72,10 +84,29 @@ export const SPRITESHEET_ASSETS: readonly SpriteSheetEntry[] = [
     frameWidth: 136,
     frameHeight: 84,
   },
+
+  // Animated 4-frame collectible sheets
+  {
+    key: 'item-bone-sheet',
+    path: 'assets/items/bone-sheet.png',
+    frameWidth: 48,
+    frameHeight: 40,
+  },
+  {
+    key: 'item-diamond-sheet',
+    path: 'assets/items/diamond-sheet.png',
+    frameWidth: 44,
+    frameHeight: 40,
+  },
+  {
+    key: 'item-heart-treat-sheet',
+    path: 'assets/items/heart-treat-sheet.png',
+    frameWidth: 32,
+    frameHeight: 28,
+  },
 ] as const;
 
 export const IMAGE_ASSETS: readonly AssetEntry[] = [
-  // Chestnut roller (rotates cleanly) + fallback single frames
   { key: 'enemy-chestnut', path: 'assets/sprites/enemy-chestnut.png' },
 
   // Seamless 64x64 HD tiles & special platforms
@@ -88,7 +119,7 @@ export const IMAGE_ASSETS: readonly AssetEntry[] = [
   { key: 'tile-sofa-cushion', path: 'assets/tiles/tile-sofa-cushion.png' },
   { key: 'tile-water', path: 'assets/tiles/tile-water.png' },
 
-  // Collectibles & projectiles (2x HD)
+  // Static collectibles (HUD icons) & projectiles
   { key: 'item-bone', path: 'assets/items/bone.png' },
   { key: 'item-diamond', path: 'assets/items/diamond.png' },
   { key: 'item-heart-treat', path: 'assets/items/heart-treat.png' },
