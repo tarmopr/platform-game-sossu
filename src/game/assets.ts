@@ -3,14 +3,28 @@ export interface AssetEntry {
   path: string;
 }
 
-export const IMAGE_ASSETS: readonly AssetEntry[] = [
-  // Sõssu hero poses
-  { key: 'sossu-idle', path: 'assets/sprites/sossu-idle.png' },
-  { key: 'sossu-run', path: 'assets/sprites/sossu-run.png' },
-  { key: 'sossu-jump', path: 'assets/sprites/sossu-jump.png' },
-  { key: 'sossu-boof', path: 'assets/sprites/sossu-boof.png' },
+export interface SpriteSheetEntry extends AssetEntry {
+  frameWidth: number;
+  frameHeight: number;
+}
 
-  // Enemies, critters & friendly dog NPC
+export const SPRITESHEET_ASSETS: readonly SpriteSheetEntry[] = [
+  {
+    key: 'sossu-run-sheet',
+    path: 'assets/sprites/sossu-run-sheet.png',
+    frameWidth: 112,
+    frameHeight: 84,
+  },
+  {
+    key: 'sossu-action-sheet',
+    path: 'assets/sprites/sossu-action-sheet.png',
+    frameWidth: 112,
+    frameHeight: 84,
+  },
+] as const;
+
+export const IMAGE_ASSETS: readonly AssetEntry[] = [
+  // Enemies, critters & friendly dog NPC (2x HD)
   { key: 'enemy-mushroom', path: 'assets/sprites/enemy-mushroom.png' },
   { key: 'enemy-squirrel', path: 'assets/sprites/enemy-squirrel.png' },
   { key: 'enemy-crow', path: 'assets/sprites/enemy-crow.png' },
@@ -20,7 +34,7 @@ export const IMAGE_ASSETS: readonly AssetEntry[] = [
   { key: 'enemy-chestnut', path: 'assets/sprites/enemy-chestnut.png' },
   { key: 'boss-robovac', path: 'assets/sprites/boss-robovac.png' },
 
-  // Seamless 32x32 tiles & special platforms
+  // Seamless 64x64 HD tiles & special platforms
   { key: 'tile-forest-top', path: 'assets/tiles/tile-forest-top.png' },
   { key: 'tile-forest-dirt', path: 'assets/tiles/tile-forest-dirt.png' },
   { key: 'tile-autumn-top', path: 'assets/tiles/tile-autumn-top.png' },
@@ -30,21 +44,21 @@ export const IMAGE_ASSETS: readonly AssetEntry[] = [
   { key: 'tile-sofa-cushion', path: 'assets/tiles/tile-sofa-cushion.png' },
   { key: 'tile-water', path: 'assets/tiles/tile-water.png' },
 
-  // Collectibles & projectiles
+  // Collectibles & projectiles (2x HD)
   { key: 'item-bone', path: 'assets/items/bone.png' },
   { key: 'item-diamond', path: 'assets/items/diamond.png' },
   { key: 'item-heart-treat', path: 'assets/items/heart-treat.png' },
   { key: 'proj-acorn', path: 'assets/items/acorn.png' },
   { key: 'proj-yarn', path: 'assets/items/yarn-ball.png' },
 
-  // Props
+  // Props (2x HD)
   { key: 'prop-danger-sign', path: 'assets/props/danger-sign.png' },
   { key: 'prop-leaf-pile', path: 'assets/props/leaf-pile.png' },
   { key: 'prop-checkpoint', path: 'assets/props/checkpoint-doghouse.png' },
   { key: 'prop-goal-bed', path: 'assets/props/goal-bed.png' },
   { key: 'prop-wildflower', path: 'assets/props/wildflower.png' },
 
-  // UI & Particles
+  // UI & Particles (2x HD)
   { key: 'ui-portrait-sossu', path: 'assets/ui/portrait-sossu.png' },
   { key: 'ui-heart-full', path: 'assets/ui/heart-full.png' },
   { key: 'ui-heart-empty', path: 'assets/ui/heart-empty.png' },
@@ -53,12 +67,12 @@ export const IMAGE_ASSETS: readonly AssetEntry[] = [
   { key: 'particle-leaf', path: 'assets/ui/particle-leaf.png' },
   { key: 'particle-splash', path: 'assets/ui/particle-splash.png' },
 
-  // Parallax Backgrounds (640x360)
+  // Seamless 720p HD Parallax Backgrounds (2560x720)
   { key: 'bg-forest', path: 'assets/bg/bg-forest.png' },
   { key: 'bg-autumn', path: 'assets/bg/bg-autumn.png' },
   { key: 'bg-living-room', path: 'assets/bg/bg-living-room.png' },
 
-  // Comic Story Cards
+  // Crisp 400x400 Comic Story Cards
   { key: 'card-sinking-carpet', path: 'assets/story/card-sinking-carpet.png' },
   { key: 'card-submerged-leaves', path: 'assets/story/card-submerged-leaves.png' },
   { key: 'card-tv-critic', path: 'assets/story/card-tv-critic.png' },

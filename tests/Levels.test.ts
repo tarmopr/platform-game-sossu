@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { PHYSICS_CONFIG, WORLD_SCALE } from '../src/game/config';
 import { LEVELS } from '../src/game/levels';
 
-describe('Level definitions schema & balance integrity', () => {
+describe('Level definitions schema, balance & jump reachability', () => {
   it('ensures all 3 worlds have valid bounds, spawn, goal, checkpoint, and 3 unique diamonds each (9 total)', () => {
     expect(LEVELS.length).toBe(3);
     const allDiamonds = new Set<string>();
@@ -14,7 +15,6 @@ describe('Level definitions schema & balance integrity', () => {
       expect(lvl.goal.x).toBeLessThan(lvl.width);
       expect(lvl.checkpoints.length).toBeGreaterThanOrEqual(1);
 
-      // Count direct diamonds + diamonds hidden in leaf piles or carried by crows
       const diamondIds = new Set<string>();
       for (const d of lvl.diamonds) diamondIds.add(d.id);
       for (const lp of lvl.leafPiles) {
@@ -33,5 +33,37 @@ describe('Level definitions schema & balance integrity', () => {
       }
     }
     expect(allDiamonds.size).toBe(9);
+  });
+
+  it('verifies every elevated platform is comfortably reachable via Sõssu jump + double jump', () => {
+    const singleJumpNativePx =
+      (PHYSICS_CONFIG.jumpVelocity * PHYSICS_CONFIG.jumpVelocity) /
+      (2 * PHYSICS_CONFIG.gravityY);
+    const doubleJumpNativePx =
+      (PHYSICS_CONFIG.doubleJumpVelocity * PHYSICS_CONFIG.doubleJumpVelocity) /
+      (2 * PHYSICS_CONFIG.gravityY);
+    const maxLogicalJumpReach = (singleJumpNativePx + doubleJumpNativePx) / WORLD_SCALE;
+
+    // Every floating platform must be within double-jump reach of some lower platform or spring
+    for (const lvl of LEVELS) {
+      for (const plat of lvl.platforms) {
+        if (plat.kind !== 'floating') continue;
+        const hasReachableBase = lvl.platforms.some((other) => {
+          if (other === plat) return false;
+          const dy = other.y - plat.y;
+          if (dy < 0 || dy > maxLogicalJumpReach) return false;
+          const horizGap = Math.max(
+            0,
+            plat.x - (other.x + other.widthTiles * 32),
+            other.x - (plat.x + plat.widthTiles * 32),
+          );
+          return horizGap <= 210;
+        });
+        expect(
+          hasReachableBase,
+          `Platform at (${plat.x}, ${plat.y}) in ${lvl.id} should be reachable`,
+        ).toBe(true);
+      }
+    }
   });
 });

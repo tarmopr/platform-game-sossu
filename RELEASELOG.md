@@ -6,6 +6,15 @@ All notable features shipped to **Sõssu's Adventure** are recorded here, organi
 
 ---
 
+## [v1.1.0] — HD Graphics, Smooth Animations, Double Jump, One-Way Platforms & Long Soundtracks (`feat/hd-graphics-animations-v1.1`)
+- **True Native `1280×720` HD Rendering & Razor-Sharp Text:** Upgraded canvas resolution 4× from `640×360` to native `1280×720`, rebuilt all sprites, tiles (`64×64`), portraits (`96×96`), comic panels (`400×400`), and seamless mirrored backgrounds (`2560×720`) at 2× HD, and upgraded all HUD, Title, Story Card, Pause, and Controls text to crisp `13px–52px` (`resolution: 2`).
+- **Proper 4-Paw Standing Pose & Smooth Non-Flickering Animations:** Generated unified side-profile 4-frame Run Cycle (`sossu-run-sheet.png`) and 4-frame Idle/Jump/Bark (`sossu-action-sheet.png`) sprite sheets for Sõssu with proper Phaser animations (`sossu-idle`, `sossu-run`, `sossu-jump`, `sossu-fall`, `sossu-boof`) — eliminating pose flickering and half-standing alignment. Added smooth organic movement animations for all enemies and friendly dog NPCs (mushroom squash-waddle, squirrel hop, crow wing-flap, cat prowl, chestnut continuous spin, Robo-Vac hum).
+- **Higher Jump & Playful Mid-Air Double Jump:** Tuned single jump height (~3.2 tiles) and added a mid-air Sheltie Double Jump (resets on landing, stomp, or trampoline/cushion bounce) with paw-puff ring effect and dedicated SFX, backed by automated platform-reachability tests.
+- **One-Way Jump-Through Floating Platforms & Carpets:** Enabled top-only collision on all floating platforms and sinking Persian carpets so Sõssu can jump smoothly UP through platforms from underneath — including from bouncy sofa cushions and springy leaf piles directly beneath upper shelves.
+- **Long Multi-Section Chiptune Soundtracks:** Expanded every BGM track (`title`, `forest`, `autumn`, `living`, `victory`) from 16-step (~3s) loops into rich 64–96 step (~16–20s) multi-section compositions with melody, harmony, walking bass, and soft percussion.
+
+---
+
 ## [v1.0.0] — Initial Public Release
 
 ### PR #7 — Browser QA, Visual Polish & v1.0.0 Release (`feat/qa-polish-v1`)

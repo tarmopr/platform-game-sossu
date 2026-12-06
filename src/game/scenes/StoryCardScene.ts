@@ -11,9 +11,8 @@ export interface StoryCardInitData {
 }
 
 /**
- * Comic Story Card transition screen styled after docs/references/vignettes-story.jpg:
- * Deep-navy starry/hearted backdrop framing the user's pixel comic panels
- * ("The TV Critic", "Submerged in Leaves", "The Sinking Carpet") before each world.
+ * Native 1280x720 HD Comic Story Card transition screen styled after
+ * docs/references/vignettes-story.jpg.
  */
 export class StoryCardScene extends Phaser.Scene {
   private initData!: StoryCardInitData;
@@ -38,52 +37,55 @@ export class StoryCardScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor('#192447');
 
     // Decorative hearts & stars framed strictly outside the centered title band
-    for (const hx of [28, 612]) {
-      this.add.image(hx, 26, 'ui-heart-full').setScale(0.95);
+    for (const hx of [56, 1224]) {
+      this.add.image(hx, 52, 'ui-heart-full');
     }
-    for (const sx of [62, 578]) {
-      this.add.image(sx, 26, 'particle-sparkle').setScale(1.2);
+    for (const sx of [124, 1156]) {
+      this.add.image(sx, 52, 'particle-sparkle').setScale(1.2);
     }
-    for (const hy of [100, 162, 224]) {
-      this.add.image(62, hy, hy === 162 ? 'ui-heart-full' : 'particle-sparkle').setAlpha(0.85);
-      this.add.image(578, hy, hy === 162 ? 'ui-heart-full' : 'particle-sparkle').setAlpha(0.85);
+    for (const hy of [200, 324, 448]) {
+      this.add.image(124, hy, hy === 324 ? 'ui-heart-full' : 'particle-sparkle').setAlpha(0.85);
+      this.add.image(1156, hy, hy === 324 ? 'ui-heart-full' : 'particle-sparkle').setAlpha(0.85);
     }
 
-    // World heading
+    // Crisp World heading
     this.add
-      .text(GAME_WIDTH / 2, 26, `WORLD ${level.index} — ${level.title.toUpperCase()}`, {
+      .text(GAME_WIDTH / 2, 52, `WORLD ${level.index} — ${level.title.toUpperCase()}`, {
         fontFamily: PIXEL_FONT,
-        fontSize: '10px',
+        fontSize: '20px',
         color: '#ffe869',
         stroke: '#0d1329',
-        strokeThickness: 4,
+        strokeThickness: 7,
+        resolution: 2,
       })
       .setOrigin(0.5);
 
-    // Framed comic art panel
+    // Framed 400x400 comic art panel
     this.add
-      .rectangle(GAME_WIDTH / 2, 162, 214, 214, 0x0d1329)
-      .setStrokeStyle(3, 0xe8f0ff);
-    this.add.image(GAME_WIDTH / 2, 162, level.storyCardKey).setDisplaySize(204, 204);
+      .rectangle(GAME_WIDTH / 2, 322, 416, 416, 0x0d1329)
+      .setStrokeStyle(6, 0xe8f0ff);
+    this.add.image(GAME_WIDTH / 2, 322, level.storyCardKey).setDisplaySize(400, 400);
 
-    // Caption below panel
+    // Crisp caption below panel
     this.add
-      .text(GAME_WIDTH / 2, 292, level.storyCaption, {
+      .text(GAME_WIDTH / 2, 584, level.storyCaption, {
         fontFamily: PIXEL_FONT,
-        fontSize: '7px',
+        fontSize: '14px',
         color: '#f2f7ff',
         align: 'center',
-        wordWrap: { width: 540 },
-        lineSpacing: 6,
+        wordWrap: { width: 1060 },
+        lineSpacing: 12,
+        resolution: 2,
       })
       .setOrigin(0.5);
 
     // Pulsing continue prompt
     const prompt = this.add
-      .text(GAME_WIDTH / 2, 336, 'PRESS SPACE / CLICK TO START →', {
+      .text(GAME_WIDTH / 2, 672, 'PRESS SPACE / CLICK TO START →', {
         fontFamily: PIXEL_FONT,
-        fontSize: '8px',
+        fontSize: '16px',
         color: '#56f09f',
+        resolution: 2,
       })
       .setOrigin(0.5);
 
