@@ -280,6 +280,7 @@ async function buildHorizontalSpriteSheet({
   frameW,
   frameH,
   outPath,
+  fixedScale = null,
 }) {
   const { data, info } = await sharp(srcPath)
     .ensureAlpha()
@@ -353,6 +354,7 @@ async function buildHorizontalSpriteSheet({
       targetW: frameW,
       targetH: frameH,
       bottomAlign: true,
+      fixedScale,
     });
     frames.push({ input: frameBuf, left: i * frameW, top: 0 });
   }
@@ -479,6 +481,32 @@ class PixelCanvas {
   }
 }
 
+async function saveCanvasStrip2x(canvases, outPath) {
+  const fw = canvases[0].width * 2;
+  const fh = canvases[0].height * 2;
+  const composites = [];
+  for (let i = 0; i < canvases.length; i++) {
+    const buf = await sharp(canvases[i].buf, {
+      raw: { width: canvases[i].width, height: canvases[i].height, channels: 4 },
+    })
+      .resize(fw, fh, { kernel: sharp.kernel.nearest })
+      .png()
+      .toBuffer();
+    composites.push({ input: buf, left: i * fw, top: 0 });
+  }
+  await sharp({
+    create: {
+      width: fw * canvases.length,
+      height: fh,
+      channels: 4,
+      background: { r: 0, g: 0, b: 0, alpha: 0 },
+    },
+  })
+    .composite(composites)
+    .png()
+    .toFile(outPath);
+}
+
 function paintDirtTexture(c, startY, palette) {
   c.rect(0, startY, 32, 32 - startY, palette.base);
   const stones = [
@@ -580,43 +608,82 @@ async function generateProceduralPixelAssets() {
   }
   await water.save2x(path.join(OUT_DIR, 'tiles', 'tile-water.png'));
 
-  // Golden Bone (24x20 -> 48x40)
-  const bone = new PixelCanvas(24, 20);
-  bone.circle(6, 7, 3.2, 0xffd23f);
-  bone.circle(6, 13, 3.2, 0xffd23f);
-  bone.circle(18, 7, 3.2, 0xffd23f);
-  bone.circle(18, 13, 3.2, 0xffd23f);
-  bone.rect(6, 7, 12, 6, 0xffd23f);
-  bone.rect(7, 8, 10, 2, 0xfff6b8);
-  bone.rect(7, 11, 10, 2, 0xd98a1c);
-  bone.outline(0x2b1708);
-  await bone.save2x(path.join(OUT_DIR, 'items', 'bone.png'));
+  // Golden Bone (24x20 -> 48x40 static + 4-frame sparkling sheet!)
+  const makeBoneCanvas = (f) => {
+    const b = new PixelCanvas(24, 20);
+    b.circle(6, 7, 3.2, 0xffd23f);
+    b.circle(6, 13, 3.2, 0xffd23f);
+    b.circle(18, 7, 3.2, 0xffd23f);
+    b.circle(18, 13, 3.2, 0xffd23f);
+    b.rect(6, 7, 12, 6, 0xffd23f);
+    b.rect(7, 8, 10, 2, 0xfff6b8);
+    b.rect(7, 11, 10, 2, 0xd98a1c);
+    // Animated diagonal golden shine sweep across bone
+    const shineX = 5 + f * 4;
+    b.rect(shineX, 7, 2, 5, 0xffffff);
+    b.outline(0x2b1708);
+    // Twinkling corner sparkle pixel stars
+    if (f === 0 || f === 2) {
+      b.rect(2, 2, 1, 3, 0xfff8c9);
+      b.rect(1, 3, 3, 1, 0xfff8c9);
+    } else {
+      b.rect(20, 15, 1, 3, 0xfff8c9);
+      b.rect(19, 16, 3, 1, 0xfff8c9);
+    }
+    return b;
+  };
+  await makeBoneCanvas(0).save2x(path.join(OUT_DIR, 'items', 'bone.png'));
+  await saveCanvasStrip2x(
+    [0, 1, 2, 3].map(makeBoneCanvas),
+    path.join(OUT_DIR, 'items', 'bone-sheet.png'),
+  );
 
-  // Blue Diamond (22x20 -> 44x40)
-  const gem = new PixelCanvas(22, 20);
-  for (let y = 3; y <= 7; y++) {
-    const pad = 7 - y;
-    gem.rect(3 + pad, y, 16 - pad * 2, 1, 0x68f4ff);
-  }
-  for (let y = 8; y <= 16; y++) {
-    const pad = y - 8;
-    gem.rect(3 + pad, y, Math.max(2, 16 - pad * 2), 1, 0x1db4f0);
-  }
-  gem.rect(7, 4, 8, 3, 0xd6ffff);
-  gem.rect(9, 8, 4, 6, 0x4ae3ff);
-  gem.outline(0x102240);
-  await gem.save2x(path.join(OUT_DIR, 'items', 'diamond.png'));
+  // Blue Diamond (22x20 -> 44x40 static + 4-frame sparkling sheet!)
+  const makeDiamondCanvas = (f) => {
+    const g = new PixelCanvas(22, 20);
+    const bodyHi = f === 1 ? 0x9cfaff : 0x68f4ff;
+    const bodyLo = f === 2 ? 0x33ccff : 0x1db4f0;
+    for (let y = 3; y <= 7; y++) {
+      const pad = 7 - y;
+      g.rect(3 + pad, y, 16 - pad * 2, 1, bodyHi);
+    }
+    for (let y = 8; y <= 16; y++) {
+      const pad = y - 8;
+      g.rect(3 + pad, y, Math.max(2, 16 - pad * 2), 1, bodyLo);
+    }
+    g.rect(7, 4, 8, 3, 0xd6ffff);
+    g.rect(9, 8, 4, 6, 0x4ae3ff);
+    // Sweeping white specular gleam
+    const gx = 5 + f * 3;
+    g.rect(gx, 4, 2, 6, 0xffffff);
+    g.outline(0x102240);
+    // Alternating corner glints
+    if (f % 2 === 0) {
+      g.rect(18, 2, 1, 3, 0xffffff);
+      g.rect(17, 3, 3, 1, 0xffffff);
+    } else {
+      g.rect(3, 14, 1, 3, 0xd6ffff);
+      g.rect(2, 15, 3, 1, 0xd6ffff);
+    }
+    return g;
+  };
+  await makeDiamondCanvas(0).save2x(path.join(OUT_DIR, 'items', 'diamond.png'));
+  await saveCanvasStrip2x(
+    [0, 1, 2, 3].map(makeDiamondCanvas),
+    path.join(OUT_DIR, 'items', 'diamond-sheet.png'),
+  );
 
-  // Pixel Hearts (16x14 -> 32x28)
-  const makeHeart = (fill, hi, dark) => {
+  // Pixel Hearts (16x14 -> 32x28) + 4-frame beating Heart Treat sheet!
+  const makeHeart = (fill, hi, dark, pulse = 0) => {
     const h = new PixelCanvas(16, 14);
-    h.circle(5, 5, 3.2, fill);
-    h.circle(11, 5, 3.2, fill);
+    const r = 3.1 + pulse * 0.35;
+    h.circle(5, 5, r, fill);
+    h.circle(11, 5, r, fill);
     for (let y = 6; y <= 12; y++) {
-      const span = Math.max(1, 12 - (y - 6) * 2);
+      const span = Math.max(1, 12 + pulse - (y - 6) * 2);
       h.rect(8 - Math.floor(span / 2), y, span, 1, fill);
     }
-    h.rect(4, 3, 2, 2, hi);
+    h.rect(4, 3, 2 + pulse, 2, hi);
     h.rect(8, 9, 2, 2, dark);
     h.outline(0x1a1423);
     return h;
@@ -624,6 +691,15 @@ async function generateProceduralPixelAssets() {
   await makeHeart(0xe63244, 0xff9ea8, 0xa8162a).save2x(path.join(OUT_DIR, 'ui', 'heart-full.png'));
   await makeHeart(0x6b585c, 0x8f7a7e, 0x4a3b3f).save2x(path.join(OUT_DIR, 'ui', 'heart-empty.png'));
   await makeHeart(0xff4d79, 0xffc7d6, 0xc9224e).save2x(path.join(OUT_DIR, 'items', 'heart-treat.png'));
+  await saveCanvasStrip2x(
+    [
+      makeHeart(0xff4d79, 0xffc7d6, 0xc9224e, 0),
+      makeHeart(0xff638b, 0xffffff, 0xc9224e, 1),
+      makeHeart(0xff4d79, 0xffc7d6, 0xc9224e, 0),
+      makeHeart(0xf03e6b, 0xffc7d6, 0xa8163d, 0),
+    ],
+    path.join(OUT_DIR, 'items', 'heart-treat-sheet.png'),
+  );
 
   // Acorn & Yarn Ball projectiles
   const acorn = new PixelCanvas(14, 14);
@@ -1085,38 +1161,124 @@ async function buildEnemyAnimationSheets() {
   });
 }
 
+async function buildSossuSitAndSleepSheets() {
+  const spritesDir = path.join(OUT_DIR, 'sprites');
+  const statesPath = path.join(spritesDir, 'sossu-states-sheet.png');
+  const fw = 128;
+  const fh = 116;
+
+  // Extract frame 0 (Sit) and frame 1 (Sleep) cleanly as base PNGs in memory
+  const sitBasePath = path.join(spritesDir, '_tmp-sossu-sit.png');
+  const sleepBasePath = path.join(spritesDir, '_tmp-sossu-sleep.png');
+
+  await sharp(statesPath).extract({ left: 0, top: 0, width: fw, height: fh }).png().toFile(sitBasePath);
+  await sharp(statesPath).extract({ left: fw, top: 0, width: fw, height: fh }).png().toFile(sleepBasePath);
+
+  // 1. Sõssu Sitting 4-frame animation: happy wagging tail + gentle breathing + panting pink tongue!
+  await buildInverseAnimSheet({
+    basePngPath: sitBasePath,
+    frameW: fw,
+    frameH: fh,
+    outPath: path.join(spritesDir, 'sossu-sit-sheet.png'),
+    sampleSourceCoord: (dx, dy, w, h, f) => {
+      const phase = (f * Math.PI) / 2;
+      // Wagging white-tipped tail sits on the left side (dx < 36% width)
+      const tailMask = (1 - smoothstep(w * 0.24, w * 0.36, dx)) * smoothstep(h * 0.45, h * 0.68, dy);
+      // Gentle chest/head breathing on upper right
+      const chestMask = smoothstep(w * 0.42, w * 0.62, dx) * (1 - smoothstep(h * 0.72, h * 0.9, dy));
+      const wagX = tailMask * Math.sin(phase) * 5.2;
+      const wagY = tailMask * Math.abs(Math.sin(phase)) * 3.8;
+      const breathY = chestMask * Math.sin(phase) * 1.4;
+      return [dx - wagX, dy + wagY - breathY];
+    },
+    overlayFrame: (dst, w, h, f) => {
+      // Cute happy panting pink tongue peeking below her smiling muzzle on inhale/pant frames!
+      if (f === 1 || f === 2) {
+        // Locate rightmost muzzle edge dynamically so tongue sits right under her smile
+        let muzzleX = 0;
+        let muzzleY = Math.round(h * 0.56);
+        for (let y = Math.round(h * 0.42); y < Math.round(h * 0.66); y++) {
+          for (let x = Math.round(w * 0.65); x < w - 2; x++) {
+            if (dst[(y * w + x) * 4 + 3] > 200 && x > muzzleX) {
+              muzzleX = x;
+              muzzleY = y;
+            }
+          }
+        }
+        const tx = muzzleX - 8;
+        const ty = muzzleY + (f === 2 ? 6 : 4);
+        paintDot(dst, w, h, tx, ty, 3.4, 0x171a26);
+        paintDot(dst, w, h, tx, ty, 2.3, 0xff6b8b);
+        paintDot(dst, w, h, tx + 0.4, ty - 0.4, 1.0, 0xffb3c6);
+      }
+    },
+  });
+
+  // 2. Sõssu Sleeping 4-frame animation: gentle peaceful breathing in & out!
+  await buildInverseAnimSheet({
+    basePngPath: sleepBasePath,
+    frameW: fw,
+    frameH: fh,
+    outPath: path.join(spritesDir, 'sossu-sleep-sheet.png'),
+    sampleSourceCoord: (dx, dy, w, h, f) => {
+      // Inhale smoothly on f=1, peak f=2, exhale f=3, rest f=0
+      const breathAmount = [0, 1.8, 3.2, 1.5][f];
+      // Fluffy charcoal back & ribcage rises gently while paws/belly stay anchored on ground
+      const backMask =
+        (1 - smoothstep(h * 0.72, h * 0.94, dy)) *
+        smoothstep(w * 0.14, w * 0.34, dx) *
+        (1 - smoothstep(w * 0.62, w * 0.84, dx));
+      const tailBreathMask =
+        (1 - smoothstep(w * 0.32, w * 0.52, dx)) * smoothstep(h * 0.66, h * 0.86, dy);
+      return [dx, dy + backMask * breathAmount + tailBreathMask * (breathAmount * 0.35)];
+    },
+  });
+
+  await fs.rm(sitBasePath, { force: true });
+  await fs.rm(sleepBasePath, { force: true });
+}
+
 async function processGeneratedSheets() {
-  // 1. Sõssu unified 4-frame Run Cycle spritesheet (4 x 112x84 = 448x84)
+  // UNIFORM scale factor (0.35) & generous 128x116 frame across ALL 12 Sõssu poses
+  // so her head & body stay the EXACT same size across stand, walk, run, sit, sleep, jump & land!
+  const SOSSU_W = 128;
+  const SOSSU_H = 116;
+  const SOSSU_SCALE = 0.35;
+
+  // 1. Sõssu unified 4-frame Run Cycle spritesheet (4 x 128x116)
   await buildHorizontalSpriteSheet({
     srcPath: path.join(RAW_DIR, 'sossu-run-strip-raw.jpg'),
     expectedFrames: 4,
-    frameW: 112,
-    frameH: 84,
+    frameW: SOSSU_W,
+    frameH: SOSSU_H,
     outPath: path.join(OUT_DIR, 'sprites', 'sossu-run-sheet.png'),
+    fixedScale: SOSSU_SCALE,
   });
 
-  // 2. Sõssu unified 4-frame Idle & Action spritesheet (4 x 112x84 = 448x84)
+  // 2. Sõssu unified 4-frame Idle & Action spritesheet (4 x 128x116)
   await buildHorizontalSpriteSheet({
     srcPath: path.join(RAW_DIR, 'sossu-action-strip-raw.jpg'),
     expectedFrames: 4,
-    frameW: 112,
-    frameH: 84,
+    frameW: SOSSU_W,
+    frameH: SOSSU_H,
     outPath: path.join(OUT_DIR, 'sprites', 'sossu-action-sheet.png'),
+    fixedScale: SOSSU_SCALE,
   });
 
   // 3. Sõssu unified 4-frame States & Aerial spritesheet (Sit, Sleep, Upward Jump, Downward Land)
   await buildHorizontalSpriteSheet({
     srcPath: path.join(RAW_DIR, 'sossu-states-strip-raw.jpg'),
     expectedFrames: 4,
-    frameW: 112,
-    frameH: 84,
+    frameW: SOSSU_W,
+    frameH: SOSSU_H,
     outPath: path.join(OUT_DIR, 'sprites', 'sossu-states-sheet.png'),
+    fixedScale: SOSSU_SCALE,
   });
 
-  // 3. 2x HD Critters & NPCs from 3x2 sheet (normalized facing LEFT)
+  // 4. 2x HD Critters & NPCs from 3x2 sheet (ALL normalized to face LEFT by default!)
   const crittersRaw = path.join(RAW_DIR, 'critters-sheet-raw.jpg');
   const critterCells = [
-    { col: 0, row: 0, file: 'enemy-mushroom.png', w: 68, h: 68, flip: false },
+    { col: 0, row: 0, file: 'enemy-mushroom.png', w: 68, h: 68, flip: true },
     { col: 1, row: 0, file: 'enemy-squirrel.png', w: 80, h: 76, flip: false },
     { col: 2, row: 0, file: 'enemy-crow.png', w: 80, h: 72, flip: false },
     { col: 0, row: 1, file: 'enemy-cat.png', w: 88, h: 76, flip: true },
@@ -1174,8 +1336,9 @@ async function main() {
   await buildReferenceCrops();
   await buildFavicons();
   await processGeneratedSheets();
+  await buildSossuSitAndSleepSheets();
   await buildEnemyAnimationSheets();
-  console.log('✓ All Sõssu 2x HD pixel-art assets, favicons & multi-frame anim sheets built!');
+  console.log('✓ All Sõssu uniform-scale HD assets, animated collectibles & sit/sleep sheets built!');
 }
 
 main().catch((err) => {

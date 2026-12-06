@@ -58,13 +58,15 @@ export class BootScene extends Phaser.Scene {
     });
 
     this.ensureAnim('sossu-sit', {
-      frames: [{ key: 'sossu-states-sheet', frame: 0 }],
-      frameRate: 1,
+      frames: this.anims.generateFrameNumbers('sossu-sit-sheet', { start: 0, end: 3 }),
+      frameRate: 4.5,
+      repeat: -1,
     });
 
     this.ensureAnim('sossu-sleep', {
-      frames: [{ key: 'sossu-states-sheet', frame: 1 }],
-      frameRate: 1,
+      frames: this.anims.generateFrameNumbers('sossu-sleep-sheet', { start: 0, end: 3 }),
+      frameRate: 2.0,
+      repeat: -1,
     });
 
     // Natural 4-paw walking cycle when starting to move
@@ -142,6 +144,25 @@ export class BootScene extends Phaser.Scene {
     this.ensureAnim('boss-robovac-glide', {
       frames: this.anims.generateFrameNumbers('boss-robovac-sheet', { start: 0, end: 3 }),
       frameRate: 9,
+      repeat: -1,
+    });
+
+    // --- Sparkling Animated Collectibles ---
+    this.ensureAnim('item-bone-shine', {
+      frames: this.anims.generateFrameNumbers('item-bone-sheet', { start: 0, end: 3 }),
+      frameRate: 6,
+      repeat: -1,
+    });
+
+    this.ensureAnim('item-diamond-shine', {
+      frames: this.anims.generateFrameNumbers('item-diamond-sheet', { start: 0, end: 3 }),
+      frameRate: 6.5,
+      repeat: -1,
+    });
+
+    this.ensureAnim('item-heart-pulse', {
+      frames: this.anims.generateFrameNumbers('item-heart-treat-sheet', { start: 0, end: 3 }),
+      frameRate: 5,
       repeat: -1,
     });
   }

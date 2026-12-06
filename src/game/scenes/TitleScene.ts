@@ -42,11 +42,12 @@ export class TitleScene extends Phaser.Scene {
 
     // Smoothly animated Sõssu running joyfully on the title meadow!
     const sossu = this.add
-      .sprite(260, GAME_HEIGHT - 102, 'sossu-run-sheet')
-      .setScale(1.15);
+      .sprite(260, GAME_HEIGHT - 120, 'sossu-run-sheet')
+      .setScale(1.1);
     sossu.anims.play('sossu-run');
 
-    const bone = this.add.image(386, GAME_HEIGHT - 146, 'item-bone').setScale(1.1);
+    const bone = this.add.sprite(390, GAME_HEIGHT - 146, 'item-bone-sheet').setScale(1.1);
+    bone.anims.play('item-bone-shine');
     this.tweens.add({
       targets: bone,
       y: bone.y - 12,

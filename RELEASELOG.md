@@ -6,6 +6,15 @@ All notable features shipped to **Sõssu's Adventure** are recorded here, organi
 
 ---
 
+## [v1.2.1] — Uniform Sõssu Scale, Animated Sitting & Sleeping, Mushroom Facing & Sparkling Collectibles (`feat/v1.2.1-consistent-size-sit-sleep-collectibles`)
+- **Consistent Sõssu Character Size:** Normalized all 12 Sõssu poses (`sossu-action-sheet`, `sossu-run-sheet`, `sossu-states-sheet`, `sossu-sit-sheet`, `sossu-sleep-sheet`) to a single uniform scale (`0.35`) inside a roomy `128×116` frame so standing frames, walking, running, sitting, sleeping, upward jump, and downward landing maintain Sõssu's exact same body size.
+- **Animated Sitting & Sleeping:** Added 4-frame `sossu-sit-sheet.png` (wagging white-tipped tail + breathing with happy panting pink tongue out) and 4-frame `sossu-sleep-sheet.png` (gentle inhale/exhale ribcage breathing + floating `Zz`).
+- **Updated Idle Progression Timers:** `5 s` without movement → sitting; `+10 s` sitting (`15 s` total) → sleeping.
+- **Fixed Grumpy Mushroom Facing Direction:** Normalized the base Grumpy Mushroom sprite to look left so its gaze always matches its walking direction (looks left when moving left, right when moving right).
+- **Animated Collectibles:** Added 4-frame sparkling/pulsing sprite-sheet animations for Golden Bones (`item-bone-sheet`), Blue Diamonds (`item-diamond-sheet`), and Heart Treats (`item-heart-treat-sheet`).
+
+---
+
 ## [v1.2.0] — Browser Favicon, Complex Sõssu & Enemy Animations, Bulletproof Jumping/Trampolines & Audio Mute Fix (`feat/v1.2.0-animations-jump-audio-favicon`)
 - **Browser Favicon:** Generated crisp rounded icons of Sõssu's face (`favicon-32x32.png`, `favicon-64x64.png`, `apple-touch-icon.png`) and linked them in `index.html`.
 - **Complex Sõssu Animations (`sossu-states-sheet.png` + `sossu-walk`):**
