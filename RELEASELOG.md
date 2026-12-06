@@ -6,6 +6,13 @@ All notable features shipped to **Sõssu's Adventure** are recorded here, organi
 
 ---
 
+## [v1.1.1] — Fix Scrolled Overlay Buttons, Magenta Sprite Borders & Run-Animation Jitter (`fix/v1.1.1-buttons-despill-anim`)
+- **Fixed Unclickable Overlay Buttons:** Moved Pause, Game Over (*"Nap Time!"* — `TRY AGAIN` / `TITLE MENU`), and World Clear (`NEXT WORLD →` / `VICTORY NAP ★`) modals out of the scrolled `PlayScene` container into screen-fixed `HudScene` with `Enter`/`Space` keyboard shortcuts, so every button works reliably from any point in a level.
+- **Removed Magenta Borders on All Sprites:** Added multi-pass edge despill & enclosed paw-gap magenta cleanup in `scripts/build-assets.mjs`, converting JPEG-blended purple outline pixels into crisp charcoal (`#171a26`) outlines across Sõssu, enemies, and NPCs.
+- **Eliminated Run-Animation Jitter:** Fixed alternating ground-contact loss (`blocked.down`) by applying a steady downward ground-stick velocity when grounded, adding a `90 ms` airborne animation grace window, and tuning Sõssu's 4-frame run cycle to a smooth `8 fps`.
+
+---
+
 ## [v1.1.0] — HD Graphics, Smooth Animations, Double Jump, One-Way Platforms & Long Soundtracks (`feat/hd-graphics-animations-v1.1`)
 - **True Native `1280×720` HD Rendering & Razor-Sharp Text:** Upgraded canvas resolution 4× from `640×360` to native `1280×720`, rebuilt all sprites, tiles (`64×64`), portraits (`96×96`), comic panels (`400×400`), and seamless mirrored backgrounds (`2560×720`) at 2× HD, and upgraded all HUD, Title, Story Card, Pause, and Controls text to crisp `13px–52px` (`resolution: 2`).
 - **Proper 4-Paw Standing Pose & Smooth Non-Flickering Animations:** Generated unified side-profile 4-frame Run Cycle (`sossu-run-sheet.png`) and 4-frame Idle/Jump/Bark (`sossu-action-sheet.png`) sprite sheets for Sõssu with proper Phaser animations (`sossu-idle`, `sossu-run`, `sossu-jump`, `sossu-fall`, `sossu-boof`) — eliminating pose flickering and half-standing alignment. Added smooth organic movement animations for all enemies and friendly dog NPCs (mushroom squash-waddle, squirrel hop, crow wing-flap, cat prowl, chestnut continuous spin, Robo-Vac hum).
