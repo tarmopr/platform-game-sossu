@@ -24,6 +24,7 @@ export interface MovementStepResult {
   vy: number;
   facing: Facing;
   jumped: boolean;
+  doubleJumped: boolean;
   jumpCut: boolean;
   boofAction: BoofAction;
   zoomiesStarted: boolean;
@@ -36,8 +37,9 @@ export interface MovementStepResult {
 /**
  * Pure, deterministic movement state machine for Sõssu.
  * Handles Mario-style jumping (coyote time, jump buffer, variable height),
- * agile Sheltie turnaround, high-pitched Boof! (auto-suppressed to play-bow
- * around friendly dogs), Zoomies dash, curiosity head-tilt, and 360° Sheltie spin.
+ * playful mid-air Double Jump, agile Sheltie turnaround, high-pitched Boof!
+ * (auto-suppressed to play-bow around friendly dogs), Zoomies dash,
+ * curiosity head-tilt, and 360° Sheltie spin.
  */
 export class MovementController {
   public vx = 0;
@@ -46,6 +48,7 @@ export class MovementController {
 
   private coyoteTimerMs = 0;
   private jumpBufferTimerMs = 0;
+  private airJumpsRemaining = 1;
   private boofCooldownMs = 0;
   private boofActiveMs = 0;
   private zoomiesActiveMs = 0;
@@ -60,6 +63,7 @@ export class MovementController {
     this.facing = 1;
     this.coyoteTimerMs = 0;
     this.jumpBufferTimerMs = 0;
+    this.airJumpsRemaining = 1;
     this.boofCooldownMs = 0;
     this.boofActiveMs = 0;
     this.zoomiesActiveMs = 0;
@@ -84,7 +88,17 @@ export class MovementController {
       : PHYSICS_CONFIG.stompBounceVelocity;
     this.coyoteTimerMs = 0;
     this.jumpBufferTimerMs = 0;
+    this.airJumpsRemaining = 1; // Refreshes double jump on stomp / bounce!
     this.canCutJump = jumpHeld;
+    return this.vy;
+  }
+
+  public applySpringBounce(): number {
+    this.vy = PHYSICS_CONFIG.springBounceVelocity;
+    this.coyoteTimerMs = 0;
+    this.jumpBufferTimerMs = 0;
+    this.airJumpsRemaining = 1; // Refreshes double jump on trampoline/cushion launch!
+    this.canCutJump = false;
     return this.vy;
   }
 
@@ -103,9 +117,10 @@ export class MovementController {
   ): MovementStepResult {
     const dtSec = Math.max(0, dtMs) / 1000;
 
-    // 1. Update timers
+    // 1. Update timers & refresh air jumps when grounded
     if (context.grounded) {
       this.coyoteTimerMs = PHYSICS_CONFIG.coyoteTimeMs;
+      this.airJumpsRemaining = 1;
       if (this.vy >= 0) {
         this.canCutJump = false;
       }
@@ -149,9 +164,8 @@ export class MovementController {
       this.zoomiesActiveMs = PHYSICS_CONFIG.zoomiesDurationMs;
       this.zoomiesCooldownMs = PHYSICS_CONFIG.zoomiesCooldownMs;
       this.vx = this.facing * PHYSICS_CONFIG.zoomiesSpeed;
-      // Keep jump arc flat & snappy during mid-air zoomies
       if (!context.grounded && this.vy > 0) {
-        this.vy = Math.min(this.vy, 30);
+        this.vy = Math.min(this.vy, 60);
       }
       zoomiesStarted = true;
     }
@@ -182,14 +196,22 @@ export class MovementController {
       }
     }
 
-    // 6. Jump (with coyote time + jump buffer)
+    // 6. Primary Jump (with coyote time + jump buffer) OR Mid-Air Double Jump!
     let jumped = false;
+    let doubleJumped = false;
     if (this.jumpBufferTimerMs > 0 && this.coyoteTimerMs > 0) {
       this.vy = PHYSICS_CONFIG.jumpVelocity;
       this.coyoteTimerMs = 0;
       this.jumpBufferTimerMs = 0;
       this.canCutJump = true;
       jumped = true;
+    } else if (input.jumpPressed && !context.grounded && this.airJumpsRemaining > 0) {
+      this.vy = PHYSICS_CONFIG.doubleJumpVelocity;
+      this.airJumpsRemaining -= 1;
+      this.jumpBufferTimerMs = 0;
+      this.canCutJump = true;
+      jumped = true;
+      doubleJumped = true;
     }
 
     // 7. Variable jump height cut when releasing jump early
@@ -213,7 +235,7 @@ export class MovementController {
 
     // 9. Curiosity head-tilt near hidden ledges / secrets
     const isIdleOnGround =
-      context.grounded && Math.abs(this.vx) < 12 && !jumped && this.zoomiesActiveMs <= 0;
+      context.grounded && Math.abs(this.vx) < 24 && !jumped && this.zoomiesActiveMs <= 0;
     if (isIdleOnGround && context.nearSecret) {
       this.idleNearSecretMs += dtMs;
     } else {
@@ -228,6 +250,7 @@ export class MovementController {
       vy: this.vy,
       facing: this.facing,
       jumped,
+      doubleJumped,
       jumpCut,
       boofAction,
       zoomiesStarted,

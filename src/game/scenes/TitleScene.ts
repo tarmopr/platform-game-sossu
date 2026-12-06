@@ -7,8 +7,8 @@ import { saveStore } from '../systems/SaveStore';
 import { touchControls } from '../ui/TouchControls';
 
 /**
- * Animated Title Screen for Sõssu's Adventure featuring scrolling Pine Forest parallax,
- * bouncing Sõssu hero sprite, World Select, Controls & Sheltie Guide modal, and Audio toggle.
+ * Native 1280x720 HD Title Screen with razor-sharp typography, smooth animated
+ * Sõssu gallop/idle preview, World Select, and crisp Controls & Sheltie Guide modal.
  */
 export class TitleScene extends Phaser.Scene {
   private bgTile!: Phaser.GameObjects.TileSprite;
@@ -29,106 +29,107 @@ export class TitleScene extends Phaser.Scene {
     this.input.keyboard?.once('keydown', () => soundEngine.unlock());
     soundEngine.playBgm('title');
 
-    // Parallax forest backdrop + grassy foreground strip
+    // Seamless 2560x720 HD parallax forest backdrop + crisp 64x64 grass strip
     this.bgTile = this.add
       .tileSprite(0, 0, GAME_WIDTH, GAME_HEIGHT, 'bg-forest')
       .setOrigin(0, 0);
 
     for (let x = 0; x < GAME_WIDTH + TILE_SIZE; x += TILE_SIZE) {
-      this.add.image(x + 16, GAME_HEIGHT - 16, 'tile-forest-top');
+      this.add.image(x + TILE_SIZE / 2, GAME_HEIGHT - TILE_SIZE / 2, 'tile-forest-top');
     }
-    this.add.image(96, GAME_HEIGHT - 38, 'prop-wildflower');
-    this.add.image(520, GAME_HEIGHT - 38, 'prop-wildflower');
+    this.add.image(186, GAME_HEIGHT - 74, 'prop-wildflower');
+    this.add.image(1040, GAME_HEIGHT - 74, 'prop-wildflower');
 
-    // Animated Sõssu hero & floating bone on the title meadow
-    const sossu = this.add.image(132, GAME_HEIGHT - 54, 'sossu-jump').setScale(1.25);
-    this.tweens.add({
-      targets: sossu,
-      y: sossu.y - 10,
-      duration: 620,
-      yoyo: true,
-      repeat: -1,
-      ease: 'Sine.easeInOut',
-    });
+    // Smoothly animated Sõssu running joyfully on the title meadow!
+    const sossu = this.add
+      .sprite(260, GAME_HEIGHT - 102, 'sossu-run-sheet')
+      .setScale(1.15);
+    sossu.anims.play('sossu-run');
 
-    const bone = this.add.image(196, GAME_HEIGHT - 74, 'item-bone').setScale(1.15);
+    const bone = this.add.image(386, GAME_HEIGHT - 146, 'item-bone').setScale(1.1);
     this.tweens.add({
       targets: bone,
-      y: bone.y - 6,
-      angle: 12,
+      y: bone.y - 12,
+      angle: 10,
       duration: 720,
       yoyo: true,
       repeat: -1,
       ease: 'Sine.easeInOut',
     });
 
-    // Friendly dog friend waving on the right side
-    const friend = this.add.image(528, GAME_HEIGHT - 50, 'npc-dog');
+    // Friendly dog friend wagging happily on the right side
+    const friend = this.add.image(1056, GAME_HEIGHT - 100, 'npc-dog');
     this.tweens.add({
       targets: friend,
-      y: friend.y - 4,
-      duration: 540,
+      y: friend.y - 6,
+      scaleY: 1.04,
+      duration: 520,
       yoyo: true,
       repeat: -1,
+      ease: 'Sine.easeInOut',
     });
 
-    // Title Banner (crisp Estonian Õ!)
+    // Crisp HD Title Banner (Estonian Õ!)
     this.add
-      .text(GAME_WIDTH / 2, 54, "SÕSSU'S", {
+      .text(GAME_WIDTH / 2, 108, "SÕSSU'S", {
         fontFamily: PIXEL_FONT,
-        fontSize: '26px',
+        fontSize: '52px',
         color: '#ffe869',
         stroke: '#141b38',
-        strokeThickness: 7,
+        strokeThickness: 12,
+        resolution: 2,
       })
       .setOrigin(0.5);
 
     this.add
-      .text(GAME_WIDTH / 2, 92, 'ADVENTURE', {
+      .text(GAME_WIDTH / 2, 184, 'ADVENTURE', {
         fontFamily: PIXEL_FONT,
-        fontSize: '20px',
+        fontSize: '40px',
         color: '#ffffff',
         stroke: '#141b38',
-        strokeThickness: 6,
+        strokeThickness: 10,
+        resolution: 2,
       })
       .setOrigin(0.5);
 
     this.add
-      .text(GAME_WIDTH / 2, 118, 'A Shetland Sheepdog Platformer', {
+      .text(GAME_WIDTH / 2, 236, 'A European Shetland Sheepdog Platformer', {
         fontFamily: PIXEL_FONT,
-        fontSize: '7px',
+        fontSize: '14px',
         color: '#d8f4ff',
         stroke: '#141b38',
-        strokeThickness: 3,
+        strokeThickness: 5,
+        resolution: 2,
       })
       .setOrigin(0.5);
 
     // Save summary badge
     const save = saveStore.get();
-    this.add
-      .text(
-        14,
-        14,
-        `BEST: ${formatScore(save.bestScore)}  ◆ ${save.diamondsFoundIds.length}/9`,
-        {
-          fontFamily: PIXEL_FONT,
-          fontSize: '7px',
-          color: '#fff2b2',
-          stroke: '#141b38',
-          strokeThickness: 3,
-        },
-      );
+    this.add.text(
+      28,
+      26,
+      `BEST: ${formatScore(save.bestScore)}   ◆ ${save.diamondsFoundIds.length}/9`,
+      {
+        fontFamily: PIXEL_FONT,
+        fontSize: '14px',
+        color: '#fff2b2',
+        stroke: '#141b38',
+        strokeThickness: 5,
+        resolution: 2,
+      },
+    );
 
     // Mute toggle button (top right)
     const muteRect = this.add
-      .rectangle(GAME_WIDTH - 46, 20, 74, 22, 0x141b38, 0.88)
-      .setStrokeStyle(2, 0xe8f0ff)
+      .rectangle(GAME_WIDTH - 96, 40, 152, 44, 0x141b38, 0.9)
+      .setStrokeStyle(3, 0xe8f0ff)
       .setInteractive({ useHandCursor: true });
     this.muteLabel = this.add
-      .text(GAME_WIDTH - 46, 20, soundEngine.isMuted() ? 'SFX: OFF' : 'SFX: ON', {
+      .text(GAME_WIDTH - 96, 40, soundEngine.isMuted() ? 'SFX: OFF' : 'SFX: ON', {
         fontFamily: PIXEL_FONT,
-        fontSize: '7px',
+        fontSize: '14px',
         color: soundEngine.isMuted() ? '#ff8e9e' : '#56f09f',
+        resolution: 2,
       })
       .setOrigin(0.5);
     muteRect.on('pointerdown', () => {
@@ -139,7 +140,7 @@ export class TitleScene extends Phaser.Scene {
     });
 
     // Main Menu Buttons
-    this.makeButton(GAME_WIDTH / 2, 166, 'PLAY ADVENTURE', 0x2c8a4b, () => {
+    this.makeButton(GAME_WIDTH / 2, 332, 'PLAY ADVENTURE', 0x2c8a4b, () => {
       soundEngine.unlock();
       soundEngine.playSheltieBoof();
       this.scene.start('StoryCardScene', {
@@ -149,17 +150,16 @@ export class TitleScene extends Phaser.Scene {
       });
     });
 
-    this.makeButton(GAME_WIDTH / 2, 206, 'WORLD SELECT', 0x243466, () => {
+    this.makeButton(GAME_WIDTH / 2, 412, 'WORLD SELECT', 0x243466, () => {
       soundEngine.unlock();
       this.openWorldSelectModal();
     });
 
-    this.makeButton(GAME_WIDTH / 2, 246, 'CONTROLS & GUIDE', 0x243466, () => {
+    this.makeButton(GAME_WIDTH / 2, 492, 'CONTROLS & GUIDE', 0x243466, () => {
       soundEngine.unlock();
       this.openControlsModal();
     });
 
-    // Press Enter / Space shortcut to start immediately
     this.input.keyboard?.on('keydown-ENTER', () => {
       if (!this.modal) {
         soundEngine.unlock();
@@ -170,22 +170,23 @@ export class TitleScene extends Phaser.Scene {
   }
 
   public update(_time: number, delta: number): void {
-    this.bgTile.tilePositionX += (delta / 1000) * 18;
+    this.bgTile.tilePositionX += (delta / 1000) * 42;
   }
 
   private openWorldSelectModal(): void {
     this.modal?.destroy();
     const dimmer = this.add
-      .rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x090e1f, 0.82)
+      .rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x090e1f, 0.84)
       .setInteractive();
     const bg = this.add
-      .rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, 420, 240, 0x141b38, 1)
-      .setStrokeStyle(3, 0xffe869);
+      .rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, 840, 480, 0x141b38, 1)
+      .setStrokeStyle(5, 0xffe869);
     const title = this.add
-      .text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 92, 'SELECT WORLD', {
+      .text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 184, 'SELECT WORLD', {
         fontFamily: PIXEL_FONT,
-        fontSize: '12px',
+        fontSize: '24px',
         color: '#ffe869',
+        resolution: 2,
       })
       .setOrigin(0.5);
 
@@ -193,12 +194,12 @@ export class TitleScene extends Phaser.Scene {
     const save = saveStore.get();
 
     LEVELS.forEach((lvl, idx) => {
-      const y = GAME_HEIGHT / 2 - 42 + idx * 46;
+      const y = GAME_HEIGHT / 2 - 84 + idx * 92;
       const diamondsInWorld = save.diamondsFoundIds.filter((id) =>
         id.startsWith(`l${lvl.index}-`),
       ).length;
-      const label = `W${lvl.index}: ${lvl.title.toUpperCase()}  ◆${diamondsInWorld}/3`;
-      const btn = this.makeWideButton(GAME_WIDTH / 2, y, 360, label, 0x243466, () => {
+      const label = `W${lvl.index}: ${lvl.title.toUpperCase()}   ◆ ${diamondsInWorld}/3`;
+      const btn = this.makeWideButton(GAME_WIDTH / 2, y, 720, label, 0x243466, () => {
         soundEngine.playSheltieBoof();
         this.scene.start('StoryCardScene', {
           levelIndex: lvl.index,
@@ -211,8 +212,8 @@ export class TitleScene extends Phaser.Scene {
 
     const closeBtn = this.makeWideButton(
       GAME_WIDTH / 2,
-      GAME_HEIGHT / 2 + 94,
-      140,
+      GAME_HEIGHT / 2 + 188,
+      260,
       'BACK',
       0x5c2b3d,
       () => {
@@ -228,50 +229,53 @@ export class TitleScene extends Phaser.Scene {
   private openControlsModal(): void {
     this.modal?.destroy();
     const dimmer = this.add
-      .rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x090e1f, 0.82)
+      .rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x090e1f, 0.84)
       .setInteractive();
     const bg = this.add
-      .rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, 480, 266, 0x141b38, 1)
-      .setStrokeStyle(3, 0x68f4ff);
+      .rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, 980, 560, 0x141b38, 1)
+      .setStrokeStyle(5, 0x68f4ff);
     const title = this.add
-      .text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 108, "SÕSSU'S CONTROLS & GUIDE", {
+      .text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 224, "SÕSSU'S CONTROLS & GUIDE", {
         fontFamily: PIXEL_FONT,
-        fontSize: '10px',
+        fontSize: '22px',
         color: '#68f4ff',
+        resolution: 2,
       })
       .setOrigin(0.5);
 
     const body = this.add
       .text(
         GAME_WIDTH / 2,
-        GAME_HEIGHT / 2 - 22,
+        GAME_HEIGHT / 2 - 24,
         [
-          'MOVE: Arrows / WASD (Gamepad Stick)',
-          'JUMP: Space / W / Up (Gamepad A) — Hold for higher!',
-          'BOOF!: Z / J / F (Gamepad X) — High-pitched bark',
-          'ZOOMIES: Shift / X / K (Gamepad B) — Sprint dash!',
+          'MOVE:     Arrows / WASD  (Gamepad Stick)',
+          'JUMP:     Space / W / Up (Gamepad A) — Double Jump in mid-air!',
+          'BOOF!:    Z / J / F      (Gamepad X) — High-pitched Sheltie bark',
+          'ZOOMIES:  Shift / X / K  (Gamepad B) — Sprint dash across gaps',
           '',
-          'SHELTIE TRAITS:',
-          '• Never barks at dogs — greets them with ♥!',
-          '• Bark at cats & crows to chase / drop loot!',
-          '• Bark at mischief & rollers to yell "behave!"',
-          '• Pause near secrets for Sõssu\'s "?" head-tilt!',
+          'SHELTIE TRAITS & TIPS:',
+          '• Jump UP right through floating platforms & shelves from below!',
+          '• Never barks at dogs — greets dog friends with ♥ hearts!',
+          '• Bark at cats & crows to chase them or drop shiny loot!',
+          '• Bark at mischief-makers & rollers to scold them ("behave!")',
+          '• Pause near hidden secrets to see Sõssu\'s curious "?" head-tilt!',
         ].join('\n'),
         {
           fontFamily: PIXEL_FONT,
-          fontSize: '6.5px',
-          color: '#f0f5ff',
+          fontSize: '13px',
+          color: '#f2f7ff',
           align: 'left',
-          lineSpacing: 6,
+          lineSpacing: 13,
+          resolution: 2,
         },
       )
       .setOrigin(0.5);
 
     const touchForced = saveStore.get().touchControlsForced;
     const touchBtn = this.makeWideButton(
-      GAME_WIDTH / 2 - 90,
-      GAME_HEIGHT / 2 + 102,
-      195,
+      GAME_WIDTH / 2 - 180,
+      GAME_HEIGHT / 2 + 216,
+      360,
       `TOUCH UI: ${touchForced ? 'ON' : 'AUTO'}`,
       0x243466,
       () => {
@@ -282,9 +286,9 @@ export class TitleScene extends Phaser.Scene {
     );
 
     const closeBtn = this.makeWideButton(
-      GAME_WIDTH / 2 + 115,
-      GAME_HEIGHT / 2 + 102,
-      120,
+      GAME_WIDTH / 2 + 220,
+      GAME_HEIGHT / 2 + 216,
+      240,
       'CLOSE',
       0x5c2b3d,
       () => {
@@ -305,7 +309,7 @@ export class TitleScene extends Phaser.Scene {
     fill: number,
     onClick: () => void,
   ): Phaser.GameObjects.Container {
-    return this.makeWideButton(x, y, 224, label, fill, onClick);
+    return this.makeWideButton(x, y, 448, label, fill, onClick);
   }
 
   private makeWideButton(
@@ -317,14 +321,15 @@ export class TitleScene extends Phaser.Scene {
     onClick: () => void,
   ): Phaser.GameObjects.Container {
     const rect = this.add
-      .rectangle(0, 0, w, 30, fill)
-      .setStrokeStyle(2, 0xfff2b2)
+      .rectangle(0, 0, w, 60, fill)
+      .setStrokeStyle(4, 0xfff2b2)
       .setInteractive({ useHandCursor: true });
     const txt = this.add
       .text(0, 0, label, {
         fontFamily: PIXEL_FONT,
-        fontSize: '8px',
+        fontSize: '16px',
         color: '#ffffff',
+        resolution: 2,
       })
       .setOrigin(0.5);
 

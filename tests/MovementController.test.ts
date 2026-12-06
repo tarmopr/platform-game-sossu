@@ -46,10 +46,51 @@ describe('MovementController (Sõssu Mario-feel & Sheltie abilities)', () => {
     expect(Math.abs(cutRes.vy)).toBeLessThan(Math.abs(PHYSICS_CONFIG.jumpVelocity));
   });
 
-  it('honors coyote time within 100ms after leaving a ledge and expires after', () => {
+  it('supports playful mid-air Double Jump and resets it on landing or stomp bounce', () => {
+    const mc = new MovementController();
+    const first = mc.step(
+      16,
+      { ...idleInput, jumpPressed: true, jumpHeld: true },
+      { grounded: true },
+    );
+    expect(first.jumped).toBe(true);
+    expect(first.doubleJumped).toBe(false);
+
+    // Mid-air second jump!
+    const second = mc.step(
+      16,
+      { ...idleInput, jumpPressed: true, jumpHeld: true },
+      { grounded: false },
+    );
+    expect(second.jumped).toBe(true);
+    expect(second.doubleJumped).toBe(true);
+    expect(second.vy).toBeCloseTo(
+      PHYSICS_CONFIG.doubleJumpVelocity + PHYSICS_CONFIG.gravityY * 0.016,
+      1,
+    );
+
+    // No triple jump in mid-air
+    const third = mc.step(
+      16,
+      { ...idleInput, jumpPressed: true, jumpHeld: true },
+      { grounded: false },
+    );
+    expect(third.jumped).toBe(false);
+
+    // Stomp bounce refreshes double jump
+    mc.applyStompBounce(false);
+    const afterStomp = mc.step(
+      16,
+      { ...idleInput, jumpPressed: true, jumpHeld: true },
+      { grounded: false },
+    );
+    expect(afterStomp.doubleJumped).toBe(true);
+  });
+
+  it('honors coyote time within window after leaving a ledge and expires after', () => {
     const mc = new MovementController();
     mc.step(16, idleInput, { grounded: true });
-    // Airborne for 80ms (still inside 100ms coyote window)
+    // Airborne for 80ms (still inside coyote window)
     mc.step(80, idleInput, { grounded: false });
     const coyoteJump = mc.step(
       16,
@@ -57,22 +98,24 @@ describe('MovementController (Sõssu Mario-feel & Sheltie abilities)', () => {
       { grounded: false },
     );
     expect(coyoteJump.jumped).toBe(true);
+    expect(coyoteJump.doubleJumped).toBe(false);
 
-    // Separate controller: airborne for 130ms -> coyote expired
+    // Separate controller: airborne for 150ms -> coyote expired, uses double jump instead
     const mc2 = new MovementController();
     mc2.step(16, idleInput, { grounded: true });
-    mc2.step(130, idleInput, { grounded: false });
-    const lateJump = mc2.step(
+    mc2.step(150, idleInput, { grounded: false });
+    const airJump = mc2.step(
       16,
       { ...idleInput, jumpPressed: true, jumpHeld: true },
       { grounded: false },
     );
-    expect(lateJump.jumped).toBe(false);
+    expect(airJump.doubleJumped).toBe(true);
   });
 
-  it('executes buffered jump immediately upon landing within 120ms', () => {
+  it('executes buffered jump immediately upon landing within 130ms', () => {
     const mc = new MovementController();
-    // Press jump while still airborne
+    // Exhaust air jump first so pre-land jump buffers for landing
+    mc.step(16, { ...idleInput, jumpPressed: true, jumpHeld: true }, { grounded: false });
     const preLand = mc.step(
       16,
       { ...idleInput, jumpPressed: true, jumpHeld: true },
@@ -83,6 +126,7 @@ describe('MovementController (Sõssu Mario-feel & Sheltie abilities)', () => {
     // Land 60ms later -> buffered jump fires immediately
     const landRes = mc.step(60, { ...idleInput, jumpHeld: true }, { grounded: true });
     expect(landRes.jumped).toBe(true);
+    expect(landRes.doubleJumped).toBe(false);
   });
 
   it('triggers Boof! with cooldown and converts to play-bow near friendly dogs', () => {

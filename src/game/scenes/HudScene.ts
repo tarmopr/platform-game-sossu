@@ -9,9 +9,9 @@ export const HUD_EVENTS = {
 } as const;
 
 /**
- * Dedicated HUD overlay scene faithfully styled after docs/references/gameplay-mockup.jpg:
- * Top-left framed Sõssu portrait, HP + 8 pixel hearts, golden BONES counter, 6-digit SCORE;
- * Top-right 3 Blue Diamond slots, Zoomies readiness bar, Pause & Mute controls.
+ * Native 1280x720 HD HUD overlay faithfully styled after docs/references/gameplay-mockup.jpg:
+ * Top-left 96x96 framed Sõssu portrait, crisp 18px HP/BONES/SCORE, 8 HD pixel hearts;
+ * Top-right 3 Blue Diamond slots, Zoomies readiness bar, and Pause/Mute buttons.
  */
 export class HudScene extends Phaser.Scene {
   private hearts: Phaser.GameObjects.Image[] = [];
@@ -29,24 +29,25 @@ export class HudScene extends Phaser.Scene {
   }
 
   public create(): void {
-    // Top-left framed portrait of Sõssu (matching gameplay-mockup.jpg!)
-    this.add.image(34, 34, 'ui-portrait-sossu').setDepth(10);
+    // Top-left 96x96 framed portrait of Sõssu
+    this.add.image(66, 66, 'ui-portrait-sossu').setDepth(10);
 
-    // HP label + 8 pixel hearts
+    // HP label + 8 HD pixel hearts
     this.add
-      .text(64, 11, 'HP', {
+      .text(128, 22, 'HP', {
         fontFamily: PIXEL_FONT,
-        fontSize: '9px',
+        fontSize: '18px',
         color: '#ffffff',
         stroke: '#141b38',
-        strokeThickness: 4,
+        strokeThickness: 6,
+        resolution: 2,
       })
       .setDepth(10);
 
     this.hearts = [];
     for (let i = 0; i < 8; i++) {
       const h = this.add
-        .image(96 + i * 16, 16, 'ui-heart-full')
+        .image(194 + i * 32, 32, 'ui-heart-full')
         .setScale(0.92)
         .setDepth(10);
       this.hearts.push(h);
@@ -54,119 +55,126 @@ export class HudScene extends Phaser.Scene {
 
     // BONES counter (golden yellow matching mockup)
     this.bonesText = this.add
-      .text(64, 28, 'BONES: 0', {
+      .text(128, 56, 'BONES: 0', {
         fontFamily: PIXEL_FONT,
-        fontSize: '9px',
+        fontSize: '18px',
         color: '#ffd84d',
         stroke: '#141b38',
-        strokeThickness: 4,
+        strokeThickness: 6,
+        resolution: 2,
       })
       .setDepth(10);
 
     // SCORE counter (6-digit zero-padded matching mockup)
     this.scoreText = this.add
-      .text(64, 44, 'SCORE: 000000', {
+      .text(128, 88, 'SCORE: 000000', {
         fontFamily: PIXEL_FONT,
-        fontSize: '9px',
+        fontSize: '18px',
         color: '#ffffff',
         stroke: '#141b38',
-        strokeThickness: 4,
+        strokeThickness: 6,
+        resolution: 2,
       })
+      .setDepth(10);
+
+    // World label centered cleanly between hearts and diamond slots
+    this.levelLabel = this.add
+      .text(712, 24, '', {
+        fontFamily: PIXEL_FONT,
+        fontSize: '14px',
+        color: '#fff5cc',
+        stroke: '#141b38',
+        strokeThickness: 5,
+        resolution: 2,
+      })
+      .setOrigin(0.5, 0)
       .setDepth(10);
 
     // Top-right: 3 Blue Diamond slots
     this.diamonds = [];
     for (let i = 0; i < 3; i++) {
       const d = this.add
-        .image(GAME_WIDTH - 134 + i * 22, 20, 'item-diamond')
-        .setScale(0.85)
+        .image(GAME_WIDTH - 268 + i * 44, 40, 'item-diamond')
+        .setScale(0.88)
         .setTint(0x283554)
         .setAlpha(0.65)
         .setDepth(10);
       this.diamonds.push(d);
     }
 
-    // Compact Zoomies readiness bar
+    // Zoomies readiness bar
     this.add
-      .text(GAME_WIDTH - 144, 34, 'ZOOM', {
+      .text(GAME_WIDTH - 294, 68, 'ZOOM', {
         fontFamily: PIXEL_FONT,
-        fontSize: '6px',
+        fontSize: '12px',
         color: '#b8f7ff',
         stroke: '#141b38',
-        strokeThickness: 3,
+        strokeThickness: 4,
+        resolution: 2,
       })
       .setDepth(10);
 
     this.add
-      .rectangle(GAME_WIDTH - 80, 38, 62, 8, 0x141b38, 0.9)
-      .setStrokeStyle(1, 0xe8f0ff)
+      .rectangle(GAME_WIDTH - 160, 76, 128, 16, 0x141b38, 0.92)
+      .setStrokeStyle(2, 0xe8f0ff)
       .setDepth(10);
     this.zoomiesFill = this.add
-      .rectangle(GAME_WIDTH - 109, 38, 58, 4, 0x56f09f, 1)
+      .rectangle(GAME_WIDTH - 220, 76, 120, 10, 0x56f09f, 1)
       .setOrigin(0, 0.5)
       .setDepth(11);
 
-    // Pause & Mute buttons (top-right corner)
+    // Mute & Pause buttons (top-right corner)
     const muteBg = this.add
-      .rectangle(GAME_WIDTH - 48, 20, 22, 20, 0x141b38, 0.85)
-      .setStrokeStyle(2, 0xe8f0ff)
+      .rectangle(GAME_WIDTH - 96, 40, 44, 40, 0x141b38, 0.88)
+      .setStrokeStyle(3, 0xe8f0ff)
       .setInteractive({ useHandCursor: true })
       .setDepth(10);
     this.muteBtnText = this.add
-      .text(GAME_WIDTH - 48, 20, '♪', {
+      .text(GAME_WIDTH - 96, 40, '♪', {
         fontFamily: PIXEL_FONT,
-        fontSize: '9px',
+        fontSize: '18px',
         color: '#fff2b2',
+        resolution: 2,
       })
       .setOrigin(0.5)
       .setDepth(11);
     muteBg.on('pointerdown', () => this.game.events.emit(HUD_EVENTS.TOGGLE_MUTE));
 
     const pauseBg = this.add
-      .rectangle(GAME_WIDTH - 20, 20, 22, 20, 0x141b38, 0.85)
-      .setStrokeStyle(2, 0xe8f0ff)
+      .rectangle(GAME_WIDTH - 40, 40, 44, 40, 0x141b38, 0.88)
+      .setStrokeStyle(3, 0xe8f0ff)
       .setInteractive({ useHandCursor: true })
       .setDepth(10);
     this.add
-      .text(GAME_WIDTH - 20, 20, '||', {
+      .text(GAME_WIDTH - 40, 40, '||', {
         fontFamily: PIXEL_FONT,
-        fontSize: '8px',
+        fontSize: '16px',
         color: '#ffffff',
+        resolution: 2,
       })
       .setOrigin(0.5)
       .setDepth(11);
     pauseBg.on('pointerdown', () => this.game.events.emit(HUD_EVENTS.TOGGLE_PAUSE));
 
-    // Level subtitle centered cleanly in the open band between hearts and diamonds
-    this.levelLabel = this.add
-      .text(356, 13, '', {
-        fontFamily: PIXEL_FONT,
-        fontSize: '6.5px',
-        color: '#fff5cc',
-        stroke: '#141b38',
-        strokeThickness: 3,
-      })
-      .setOrigin(0.5, 0)
-      .setDepth(10);
-
-    // Boss HP bar (hidden unless Level 3 Mega Robo-Vac is active)
+    // Boss HP bar (hidden until Sõssu enters Level 3 Finale Arena)
     const barBg = this.add
-      .rectangle(0, 0, 180, 12, 0x141b38, 0.92)
-      .setStrokeStyle(2, 0xff5e73);
+      .rectangle(0, 0, 360, 24, 0x141b38, 0.94)
+      .setStrokeStyle(3, 0xff5e73);
     this.bossBarFill = this.add
-      .rectangle(-86, 0, 172, 6, 0xff3b4d, 1)
+      .rectangle(-172, 0, 344, 14, 0xff3b4d, 1)
       .setOrigin(0, 0.5);
     const bossTitle = this.add
-      .text(0, -14, 'MEGA ROBO-VAC', {
+      .text(0, -28, 'MEGA ROBO-VAC', {
         fontFamily: PIXEL_FONT,
-        fontSize: '7px',
+        fontSize: '14px',
         color: '#ff9ea8',
         stroke: '#141b38',
-        strokeThickness: 3,
+        strokeThickness: 5,
+        resolution: 2,
       })
       .setOrigin(0.5);
     this.bossBarContainer = this.add
-      .container(GAME_WIDTH / 2, 54, [barBg, this.bossBarFill, bossTitle])
+      .container(GAME_WIDTH / 2, 108, [barBg, this.bossBarFill, bossTitle])
       .setVisible(false)
       .setDepth(15);
 
@@ -194,7 +202,7 @@ export class HudScene extends Phaser.Scene {
     }
 
     const ratio = Phaser.Math.Clamp(snap.zoomiesReadyRatio, 0, 1);
-    this.zoomiesFill.width = Math.round(58 * ratio);
+    this.zoomiesFill.width = Math.round(120 * ratio);
     this.zoomiesFill.fillColor = ratio >= 1 ? 0x56f09f : 0xf6c453;
 
     this.muteBtnText.setText(snap.muted ? '✕' : '♪');
@@ -203,7 +211,7 @@ export class HudScene extends Phaser.Scene {
     if (snap.bossMaxHp && snap.bossMaxHp > 0 && (snap.bossHp ?? 0) > 0) {
       this.bossBarContainer.setVisible(true);
       this.bossBarFill.width = Math.round(
-        172 * Phaser.Math.Clamp((snap.bossHp ?? 0) / snap.bossMaxHp, 0, 1),
+        344 * Phaser.Math.Clamp((snap.bossHp ?? 0) / snap.bossMaxHp, 0, 1),
       );
     } else {
       this.bossBarContainer.setVisible(false);
