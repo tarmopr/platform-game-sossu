@@ -1,0 +1,247 @@
+import { PHYSICS_CONFIG } from '../config';
+
+export type Facing = -1 | 1;
+
+export type BoofAction = 'none' | 'boof' | 'play-bow';
+
+export interface MovementInput {
+  moveX: number; // -1, 0, or 1
+  jumpPressed: boolean; // edge trigger
+  jumpHeld: boolean;
+  boofPressed: boolean; // edge trigger
+  zoomiesPressed: boolean; // edge trigger
+}
+
+export interface MovementContext {
+  grounded: boolean;
+  nearFriendlyDog?: boolean;
+  nearSecret?: boolean;
+  chasingCat?: boolean;
+}
+
+export interface MovementStepResult {
+  vx: number;
+  vy: number;
+  facing: Facing;
+  jumped: boolean;
+  jumpCut: boolean;
+  boofAction: BoofAction;
+  zoomiesStarted: boolean;
+  isZoomiesActive: boolean;
+  isCurious: boolean;
+  isSpinning: boolean;
+  zoomiesCooldownRatio: number; // 0 = ready, 1 = just used
+}
+
+/**
+ * Pure, deterministic movement state machine for Sõssu.
+ * Handles Mario-style jumping (coyote time, jump buffer, variable height),
+ * agile Sheltie turnaround, high-pitched Boof! (auto-suppressed to play-bow
+ * around friendly dogs), Zoomies dash, curiosity head-tilt, and 360° Sheltie spin.
+ */
+export class MovementController {
+  public vx = 0;
+  public vy = 0;
+  public facing: Facing = 1;
+
+  private coyoteTimerMs = 0;
+  private jumpBufferTimerMs = 0;
+  private boofCooldownMs = 0;
+  private boofActiveMs = 0;
+  private zoomiesActiveMs = 0;
+  private zoomiesCooldownMs = 0;
+  private idleNearSecretMs = 0;
+  private spinTimerMs = 0;
+  private canCutJump = false;
+
+  public reset(): void {
+    this.vx = 0;
+    this.vy = 0;
+    this.facing = 1;
+    this.coyoteTimerMs = 0;
+    this.jumpBufferTimerMs = 0;
+    this.boofCooldownMs = 0;
+    this.boofActiveMs = 0;
+    this.zoomiesActiveMs = 0;
+    this.zoomiesCooldownMs = 0;
+    this.idleNearSecretMs = 0;
+    this.spinTimerMs = 0;
+    this.canCutJump = false;
+  }
+
+  public syncVelocity(vx: number, vy: number): void {
+    this.vx = vx;
+    this.vy = vy;
+  }
+
+  public triggerSheltieSpin(durationMs: number = PHYSICS_CONFIG.spinDurationMs): void {
+    this.spinTimerMs = Math.max(this.spinTimerMs, durationMs);
+  }
+
+  public applyStompBounce(jumpHeld: boolean): number {
+    this.vy = jumpHeld
+      ? PHYSICS_CONFIG.stompHighBounceVelocity
+      : PHYSICS_CONFIG.stompBounceVelocity;
+    this.coyoteTimerMs = 0;
+    this.jumpBufferTimerMs = 0;
+    this.canCutJump = jumpHeld;
+    return this.vy;
+  }
+
+  public isBoofActive(): boolean {
+    return this.boofActiveMs > 0;
+  }
+
+  public isZoomiesReady(): boolean {
+    return this.zoomiesCooldownMs <= 0 && this.zoomiesActiveMs <= 0;
+  }
+
+  public step(
+    dtMs: number,
+    input: MovementInput,
+    context: MovementContext,
+  ): MovementStepResult {
+    const dtSec = Math.max(0, dtMs) / 1000;
+
+    // 1. Update timers
+    if (context.grounded) {
+      this.coyoteTimerMs = PHYSICS_CONFIG.coyoteTimeMs;
+      if (this.vy >= 0) {
+        this.canCutJump = false;
+      }
+    } else {
+      this.coyoteTimerMs = Math.max(0, this.coyoteTimerMs - dtMs);
+    }
+
+    if (input.jumpPressed) {
+      this.jumpBufferTimerMs = PHYSICS_CONFIG.jumpBufferMs;
+    } else {
+      this.jumpBufferTimerMs = Math.max(0, this.jumpBufferTimerMs - dtMs);
+    }
+
+    const cooldownScale = context.chasingCat
+      ? 1 / PHYSICS_CONFIG.catChaseCooldownFactor
+      : 1;
+
+    this.boofCooldownMs = Math.max(0, this.boofCooldownMs - dtMs);
+    this.boofActiveMs = Math.max(0, this.boofActiveMs - dtMs);
+    this.zoomiesCooldownMs = Math.max(0, this.zoomiesCooldownMs - dtMs * cooldownScale);
+    this.spinTimerMs = Math.max(0, this.spinTimerMs - dtMs);
+
+    // 2. Facing direction
+    if (input.moveX < -0.1) {
+      this.facing = -1;
+    } else if (input.moveX > 0.1) {
+      this.facing = 1;
+    }
+
+    // 3. Boof! (or happy play-bow around friendly dogs — Sõssu never barks at dogs!)
+    let boofAction: BoofAction = 'none';
+    if (input.boofPressed && this.boofCooldownMs <= 0) {
+      this.boofCooldownMs = PHYSICS_CONFIG.boofCooldownMs;
+      this.boofActiveMs = PHYSICS_CONFIG.boofDurationMs;
+      boofAction = context.nearFriendlyDog ? 'play-bow' : 'boof';
+    }
+
+    // 4. Zoomies dash
+    let zoomiesStarted = false;
+    if (input.zoomiesPressed && this.isZoomiesReady()) {
+      this.zoomiesActiveMs = PHYSICS_CONFIG.zoomiesDurationMs;
+      this.zoomiesCooldownMs = PHYSICS_CONFIG.zoomiesCooldownMs;
+      this.vx = this.facing * PHYSICS_CONFIG.zoomiesSpeed;
+      // Keep jump arc flat & snappy during mid-air zoomies
+      if (!context.grounded && this.vy > 0) {
+        this.vy = Math.min(this.vy, 30);
+      }
+      zoomiesStarted = true;
+    }
+
+    // 5. Horizontal velocity
+    if (this.zoomiesActiveMs > 0) {
+      this.zoomiesActiveMs = Math.max(0, this.zoomiesActiveMs - dtMs);
+      this.vx = this.facing * PHYSICS_CONFIG.zoomiesSpeed;
+    } else {
+      const targetMaxSpeed = context.chasingCat
+        ? PHYSICS_CONFIG.catChaseBonusSpeed
+        : PHYSICS_CONFIG.runSpeed;
+      const targetVx = input.moveX * targetMaxSpeed;
+
+      if (Math.abs(input.moveX) > 0.05) {
+        const reversing =
+          this.vx !== 0 && Math.sign(this.vx) !== Math.sign(targetVx);
+        const baseAccel = context.grounded
+          ? PHYSICS_CONFIG.groundAccel *
+            (reversing ? PHYSICS_CONFIG.turnaroundMultiplier : 1)
+          : PHYSICS_CONFIG.airAccel;
+        this.vx = moveToward(this.vx, targetVx, baseAccel * dtSec);
+      } else {
+        const decel = context.grounded
+          ? PHYSICS_CONFIG.groundDecel
+          : PHYSICS_CONFIG.airDecel;
+        this.vx = moveToward(this.vx, 0, decel * dtSec);
+      }
+    }
+
+    // 6. Jump (with coyote time + jump buffer)
+    let jumped = false;
+    if (this.jumpBufferTimerMs > 0 && this.coyoteTimerMs > 0) {
+      this.vy = PHYSICS_CONFIG.jumpVelocity;
+      this.coyoteTimerMs = 0;
+      this.jumpBufferTimerMs = 0;
+      this.canCutJump = true;
+      jumped = true;
+    }
+
+    // 7. Variable jump height cut when releasing jump early
+    let jumpCut = false;
+    if (!input.jumpHeld && this.canCutJump && this.vy < 0) {
+      this.vy *= PHYSICS_CONFIG.jumpCutMultiplier;
+      this.canCutJump = false;
+      jumpCut = true;
+    }
+
+    // 8. Gravity (lightened briefly during active Zoomies)
+    if (!context.grounded) {
+      const gravityFactor = this.zoomiesActiveMs > 0 ? 0.25 : 1;
+      this.vy = Math.min(
+        PHYSICS_CONFIG.maxFallSpeed,
+        this.vy + PHYSICS_CONFIG.gravityY * gravityFactor * dtSec,
+      );
+    } else if (this.vy > 0) {
+      this.vy = 0;
+    }
+
+    // 9. Curiosity head-tilt near hidden ledges / secrets
+    const isIdleOnGround =
+      context.grounded && Math.abs(this.vx) < 12 && !jumped && this.zoomiesActiveMs <= 0;
+    if (isIdleOnGround && context.nearSecret) {
+      this.idleNearSecretMs += dtMs;
+    } else {
+      this.idleNearSecretMs = 0;
+    }
+
+    const zoomiesCooldownRatio =
+      this.zoomiesCooldownMs / PHYSICS_CONFIG.zoomiesCooldownMs;
+
+    return {
+      vx: this.vx,
+      vy: this.vy,
+      facing: this.facing,
+      jumped,
+      jumpCut,
+      boofAction,
+      zoomiesStarted,
+      isZoomiesActive: this.zoomiesActiveMs > 0,
+      isCurious: this.idleNearSecretMs >= PHYSICS_CONFIG.curiosityDelayMs,
+      isSpinning: this.spinTimerMs > 0,
+      zoomiesCooldownRatio: Math.max(0, Math.min(1, zoomiesCooldownRatio)),
+    };
+  }
+}
+
+function moveToward(current: number, target: number, maxDelta: number): number {
+  if (Math.abs(target - current) <= maxDelta) {
+    return target;
+  }
+  return current + Math.sign(target - current) * maxDelta;
+}
