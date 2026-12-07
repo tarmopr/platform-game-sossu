@@ -7,6 +7,7 @@ A modern 16-bit SNES pixel-art 2D side-scrolling platformer starring **Sõssu**,
 - **Play Online (GitHub Pages):** https://tarmopr.github.io/platform-game-sossu/
 - **Official Illustrated Art Book (Interactive Web Edition):** https://tarmopr.github.io/platform-game-sossu/artbook.html *(also accessible directly via the **ART BOOK** button on the in-game Title Screen!)*
 - **Official Illustrated Art Book (GitHub Edition):** [`docs/ARTBOOK.md`](docs/ARTBOOK.md) — full heroine character bible, likes & dislikes, all 6 world postcards & parallax backdrops, 20-level chronicle, cast & bosses, and making-of archive
+- **Game Development Vocabulary & Playtester's Guide (Beginner & Kid-Friendly):** [`docs/GAME_DEV_VOCABULARY.md`](docs/GAME_DEV_VOCABULARY.md) — quick feedback cheat sheet, illustrated diagrams built from *Sõssu's Adventure*, full A–Z glossary, and how games grow through playtesting & iteration
 - **Game Specification:** [`docs/SPEC.md`](docs/SPEC.md)
 - **Implementation Plan:** [`docs/PLAN.md`](docs/PLAN.md)
 - **Release Log:** [`RELEASELOG.md`](RELEASELOG.md)
