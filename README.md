@@ -1,31 +1,42 @@
 # Sõssu's Adventure
 
-A modern HD pixel-art 2D side-scrolling platformer starring **Sõssu**, an energetic, clever female European Shetland Sheepdog — built with **Phaser 3 + TypeScript + Vite** and deployed on **GitHub Pages**.
+### *"Small Paws. Big Zoomies."*
+
+A modern 16-bit SNES pixel-art 2D side-scrolling platformer starring **Sõssu**, an energetic, clever female European Tricolour Shetland Sheepdog — built with **Phaser 3 + TypeScript + Vite** and deployed on **GitHub Pages**.
 
 - **Play Online (GitHub Pages):** https://tarmopr.github.io/platform-game-sossu/
+- **Official Illustrated Art Book (Interactive Web Edition):** https://tarmopr.github.io/platform-game-sossu/artbook.html *(also accessible directly via the **ART BOOK** button on the in-game Title Screen!)*
+- **Official Illustrated Art Book (GitHub Edition):** [`docs/ARTBOOK.md`](docs/ARTBOOK.md) — full heroine character bible, likes & dislikes, all 6 world postcards & parallax backdrops, 20-level chronicle, cast & bosses, and making-of archive
 - **Game Specification:** [`docs/SPEC.md`](docs/SPEC.md)
 - **Implementation Plan:** [`docs/PLAN.md`](docs/PLAN.md)
 - **Release Log:** [`RELEASELOG.md`](RELEASELOG.md)
 
 ---
 
-## Visual Inspiration
+## Visual Showcase & Official Art Book
 
-| Hero Reference | Story Vignettes | Gameplay Target |
-| :---: | :---: | :---: |
-| ![Sõssu Hero](docs/references/hero-sossu.jpg) | ![Story Vignettes](docs/references/vignettes-story.jpg) | ![Gameplay Mockup](docs/references/gameplay-mockup.jpg) |
+![Sõssu's Adventure Hero Title Key Art](public/assets/bg/title-hero.png)
+
+> **Explore the full artwork, character backstory, likes & dislikes, showcase sprite plates, and all six worlds in the [Official Illustrated Art Book (`docs/ARTBOOK.md`)](docs/ARTBOOK.md) or browse the [Interactive Web Art Book](https://tarmopr.github.io/platform-game-sossu/artbook.html) right inside the game!**
+
+| Sõssu Character & Animation Sheet | Friends & Woodland Roster |
+| :---: | :---: |
+| [![Sõssu Character Sheet](docs/artbook/plate-sossu-showcase.png)](docs/ARTBOOK.md) | [![Friends and Critters Roster](docs/artbook/plate-friends-and-critters.png)](docs/ARTBOOK.md) |
 
 ---
 
-## Planned v1.0 Highlights
+## Game Highlights
 
-- **3 Handcrafted Worlds:**
-  1. **Pine Forest Run** — lush parallax woods, wildflowers, `"Danger"` water gaps, Grumpy Mushrooms & Acorn Squirrels.
-  2. **Submerged in Leaves** — golden autumn forest with drifting leaves, Boof!-interactive & springy leaf piles, and chestnut rollers.
-  3. **Living Room & The Sinking Carpet** — cozy evening interior with sagging Persian rug platforms, bouncy sofa cushions, Robo-Vacuums, and a Mega Robo-Vac finale.
-- **Responsive Platforming & Sheltie Abilities:** Mario-style agility jumping (coyote time & jump buffering), enemy stomp combos, **high-pitched "Boof!"** bark to scold mischief-makers, startle crows & chase cats (while greeting friendly dogs with a happy play-bow & hearts!), **Zoomies** sprint dash, curiosity head-tilt secret hints, 360° Sheltie joy spin, and 9 hidden Blue Diamonds.
-- **Comic Story Cards & Retro Audio:** Story panels between levels plus zero-dependency Web Audio SFX & chiptune music with mute toggle.
-- **Play Anywhere:** Keyboard (`Arrows`/`WASD` + `Space` + `Z` + `Shift`), Gamepad, and responsive mobile on-screen touch controls.
+- **Full 20-Level Four-Season Campaign Across 5 Chapters (`1-1` through `5-4`) & 6 Hand-Crafted 16-Bit Biomes:**
+  1. **Sunny Pine Forest** — sunlit Nordic spruces, wildflowers, `"DANGER"` streams, Grumpy Shrooms, Acorn Squirrels & loot-carrying Crows.
+  2. **Golden Summer Courtyard** — warm stone patio, party string lights, red garden shed, and sky-high **Blue Backyard Trampolines**.
+  3. **Golden Autumn Woods** — *Submerged in Leaves*, interactive/springy leaf piles, mischievous fence cats, and spiky Chestnut Rollers.
+  4. **Twilight Pine Bog (*Estonian Raba*)** — misty lavender-peach dusk reflections, weathered wooden duckboards, wild blueberry bushes, and drifting glowing **fireflies**.
+  5. **Cozy Nordic Living Room** — sagging Persian carpets, bouncy velvet sofa cushions, yarn-tossing shelf cats, gliding Robo-Vacs, and the **Mega Robo-Vac** boss.
+  6. **Christmas Snowdrift** — Bayer-dithered Aurora Borealis, Sõssu's fluttering knit winter scarf, glacier ice bridges, peppermint candy canes, gift crates, Winter Husky friend, and 3-phase boss **King Frosty-Bump**.
+- **Authentic European Sheltie Personality & Abilities:** Agility double-jumping (`100 ms` coyote time, `120 ms` jump buffering), **high-pitched `"BOOF!"`** watchdog bark (scolds mischief-makers, startles crows, chases cats, stuns Mega Robo-Vac — while *never* barking at fellow dogs, greeting puppies with floating `♥` hearts!), **Zoomies Smash Dash** with `35%` cooldown refund per smash, 3-stage cozy idle (`Proud Sit` → `Royal Crossed-Paws Lounge` → `Curled Sleep`), 360° Sheltie joy spin, and **60 hidden Blue Diamonds**.
+- **Rotating 6-Slide Title Gallery, Story Postcards & Original Chiptunes:** Smooth cross-fading Title Screen gallery, Golden Summer Courtyard Victory Postcard, interactive in-game **Art Book**, and 8 zero-dependency Web Audio chiptune themes.
+- **Play Anywhere:** Full keyboard navigation across every menu and stage (`Arrows`/`WASD` + `Enter`/`Space` + `Esc`), Gamepad, and installable landscape Mobile PWA touch controls.
 
 ---
 
@@ -34,9 +45,10 @@ A modern HD pixel-art 2D side-scrolling platformer starring **Sõssu**, an energ
 | Action | Keyboard | Gamepad | Mobile |
 | :--- | :--- | :--- | :--- |
 | Move | `←` / `→` or `A` / `D` | D-Pad / Left Stick | On-screen Left / Right |
-| Jump | `Space` / `↑` / `W` | `A` | **JUMP** button |
+| Jump / Double Jump | `Space` / `↑` / `W` | `A` | **JUMP** button |
 | Boof! (Bark Wave) | `Z` / `J` / `F` | `X` | **BOOF** button |
-| Zoomies (Dash) | `Shift` / `X` / `K` | `B` / `RT` | **DASH** button |
+| Zoomies (Smash Dash) | `Shift` / `X` / `K` | `B` / `RT` | **DASH** button |
+| Menus & Art Book | `Arrows` / `WASD` + `Enter` / `Space` + `Esc` | — | Tap / Touch |
 | Pause / Mute | `Esc` or `P` / `M` | `Start` | Top-right icons |
 
 ---

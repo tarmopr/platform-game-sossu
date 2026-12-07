@@ -1,7 +1,8 @@
-const CACHE_NAME = 'sossu-adventure-v2.1.1';
+const CACHE_NAME = 'sossu-adventure-v2.2.0';
 const CORE_SHELL = [
   './',
   './index.html',
+  './artbook.html',
   './manifest.webmanifest',
   './favicon-64x64.png',
   './icon-192x192.png',
