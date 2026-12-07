@@ -449,7 +449,9 @@ async function extractMagentaCell({ srcPath, left, top, width, height }) {
 }
 
 /**
- * Places a trimmed PNG into a clean 128x116 bottom-aligned frame at an exact scale.
+ * Places a trimmed PNG into a clean 128x116 bottom-aligned frame at an exact scale
+ * using Lanczos3 area downsampling + crisp hard alpha silhouette cutoff (ZERO jagged "half-pixel"
+ * drops or blurry fringe — identical crispness to enemy-cat, enemy-squirrel & npc-dog!).
  */
 async function placeInFrame({ png, width, height, scale, frameW = 128, frameH = 116, yOffset = 0, angle = 0 }) {
   let work = sharp(png);
@@ -460,12 +462,24 @@ async function placeInFrame({ png, width, height, scale, frameW = 128, frameH = 
   const rw = Math.min(frameW - 4, Math.max(1, Math.round(rotMeta.info.width * scale)));
   const rh = Math.min(frameH - 4, Math.max(1, Math.round(rotMeta.info.height * scale)));
   const resized = await sharp(rotMeta.data)
-    .resize(rw, rh, { fit: 'inside', kernel: sharp.kernel.nearest })
-    .png()
+    .resize(rw, rh, { fit: 'inside', kernel: sharp.kernel.lanczos3 })
+    .ensureAlpha()
+    .raw()
     .toBuffer({ resolveWithObject: true });
 
+  // Clean hard alpha silhouette cutoff (keeps rich shaded pixel interior intact with razor-sharp edges!)
+  const rBuf = Buffer.from(resized.data);
   const actualW = resized.info.width;
   const actualH = resized.info.height;
+  for (let i = 0; i < rBuf.length; i += 4) {
+    rBuf[i + 3] = rBuf[i + 3] >= 132 ? 255 : 0;
+  }
+  const crispPng = await sharp(rBuf, {
+    raw: { width: actualW, height: actualH, channels: 4 },
+  })
+    .png()
+    .toBuffer();
+
   const left = Math.round((frameW - actualW) / 2);
   const top = Math.max(2, Math.min(frameH - actualH - 2, frameH - actualH - 2 + yOffset));
 
@@ -477,7 +491,7 @@ async function placeInFrame({ png, width, height, scale, frameW = 128, frameH = 
       background: { r: 0, g: 0, b: 0, alpha: 0 },
     },
   })
-    .composite([{ input: resized.data, left, top }])
+    .composite([{ input: crispPng, left, top }])
     .png()
     .toBuffer();
 }
@@ -522,10 +536,10 @@ async function buildAuthenticRealSossuSprites({ RAW_DIR, OUT_DIR }) {
   const runTuck = await extractMagentaCell({ srcPath: runSheet, left: 680, top: 40, width: 686, height: 340 });
   const runTouch = await extractMagentaCell({ srcPath: runSheet, left: 10, top: 390, width: 650, height: 360 });
 
-  // Unified sleek Real-Sõssu proportions across EVERY single pose (matching her nimble running/jumping size!):
-  // Stand/Pant/Sit/Lounge/Sleep/Run/Jump/Land all share identical head & body volume!
-  const CHAR_SCALE = 0.218;
-  const RUN_SCALE = 0.218;
+  // Unified sleek Real-Sõssu proportions authored at TRUE 1:1 sprite scale (setScale(1.0) in PlayScene!)
+  // Matches the exact sleek size (0.218 * 1.08 ≈ 0.236) with ZERO fractional sprite scaling distortion!
+  const CHAR_SCALE = 0.236;
+  const RUN_SCALE = 0.236;
 
   // 1. Real-Sõssu 4-frame Run / Gallop Sheet
   const fRun0 = await placeInFrame({ ...runLeap, scale: RUN_SCALE, yOffset: -2 });
@@ -537,7 +551,7 @@ async function buildAuthenticRealSossuSprites({ RAW_DIR, OUT_DIR }) {
   // 2. Real-Sõssu 4-frame Action Sheet (Alert Stand, Happy Pant, Zoomies Dash, Boof Bark!)
   const fStand = await placeInFrame({ ...alertStand, scale: CHAR_SCALE });
   const fPant = await placeInFrame({ ...happyPant, scale: CHAR_SCALE });
-  const fZoom = await placeInFrame({ ...zoomiesDash, scale: 0.214, yOffset: -3 });
+  const fZoom = await placeInFrame({ ...zoomiesDash, scale: 0.232, yOffset: -3 });
   const fBoof = await placeInFrame({ ...happyPant, scale: CHAR_SCALE, angle: 7, yOffset: 1 });
   await stitchHorizontal([fStand, fPant, fZoom, fBoof], FW, FH, path.join(spritesDir, 'sossu-action-sheet.png'));
 
@@ -626,7 +640,7 @@ async function buildAuthenticRealSossuSprites({ RAW_DIR, OUT_DIR }) {
     png: trimmedSleep,
     width: sSpanX + 1,
     height: sSpanY + 1,
-    scale: 0.8,
+    scale: 0.86,
   });
 
   // 4. Real-Sõssu States Sheet (Proud Sit, Authentic Curled Sleep, Upward Jump, Downward Land)
@@ -677,11 +691,21 @@ async function buildAuthenticRealSossuSprites({ RAW_DIR, OUT_DIR }) {
     },
     overlayFrame: (dst, w, h, f) => {
       if (f === 1 || f === 2) {
-        // Locate Sõssu's snout strictly in the upper head band (48%..62% height in sleek scale!)
+        // Locate Sõssu's snout strictly relative to the top of her head (topY + 14..22px)!
+        let headTopY = h;
+        for (let y = 0; y < h; y++) {
+          for (let x = Math.round(w * 0.45); x < w - 2; x++) {
+            if (dst[(y * w + x) * 4 + 3] > 200) {
+              headTopY = y;
+              break;
+            }
+          }
+          if (headTopY < h) break;
+        }
         let noseX = 0;
-        let noseY = Math.round(h * 0.56);
-        for (let y = Math.round(h * 0.48); y < Math.round(h * 0.62); y++) {
-          for (let x = Math.round(w * 0.54); x < w - 2; x++) {
+        let noseY = headTopY + 18;
+        for (let y = headTopY + 12; y <= Math.min(h - 1, headTopY + 23); y++) {
+          for (let x = Math.round(w * 0.52); x < w - 2; x++) {
             if (dst[(y * w + x) * 4 + 3] > 200 && x > noseX) {
               noseX = x;
               noseY = y;
@@ -689,7 +713,7 @@ async function buildAuthenticRealSossuSprites({ RAW_DIR, OUT_DIR }) {
           }
         }
         const tx = noseX - 3;
-        const ty = noseY + (f === 2 ? 3.5 : 2.5);
+        const ty = noseY + (f === 2 ? 3.2 : 2.2);
         paintDotRaw(dst, w, h, tx, ty, 2.4, 0x171a26);
         paintDotRaw(dst, w, h, tx, ty, 1.6, 0xff6b8b);
         paintDotRaw(dst, w, h, tx + 0.3, ty - 0.3, 0.7, 0xffb3c6);
@@ -728,95 +752,25 @@ async function buildNewTitleAndStoryCards({ RAW_DIR, OUT_DIR }) {
     .png()
     .toFile(path.join(OUT_DIR, 'bg', 'title-hero.png'));
 
-  // 2. Widescreen 16:9 HD Pixel-Art Story Cards (560x315 — crisp uniform pixel grid across ALL worlds!)
+  // 2. Widescreen 16:9 HD Pixel-Art Story Cards (560x315 — 100% IDENTICAL high-craft pipeline across ALL worlds!)
   const storyCards = [
-    ['card-forest-log-raw.jpg', 'card-pine-forest.png', false],
-    ['card-pink-heart-raw.jpg', 'card-living-room.png', true], // Extra crisp pixel-art quantization!
-    ['card-winter-raw.jpg', 'card-winter-christmas.png', false],
-    ['card-courtyard-raw.jpg', 'card-courtyard.png', false],
-    ['card-nordic-bog-raw.jpg', 'card-nordic-bog.png', false],
+    ['card-forest-log-raw.jpg', 'card-pine-forest.png'],
+    ['card-autumn-raw.jpg', 'card-autumn-world.png'],
+    ['card-living-room-raw.jpg', 'card-living-room.png'],
+    ['card-winter-raw.jpg', 'card-winter-christmas.png'],
+    ['card-courtyard-raw.jpg', 'card-courtyard.png'],
+    ['card-nordic-bog-raw.jpg', 'card-nordic-bog.png'],
   ];
-  for (const [src, dst, heavyPixelize] of storyCards) {
-    if (heavyPixelize) {
-      // Quantize World 3 card onto a crisp 16-bit 186x105 pixel grid -> nearest-neighbor 3x to 560x315!
-      const smallQuant = await sharp(path.join(RAW_DIR, src))
-        .resize(186, 105, { fit: 'cover', position: 'center', kernel: sharp.kernel.lanczos3 })
-        .modulate({ saturation: 1.12 })
-        .png({ palette: true, colours: 44, dither: 0.18 })
-        .toBuffer();
-      await sharp(smallQuant)
-        .resize(560, 315, { kernel: sharp.kernel.nearest })
-        .png()
-        .toFile(path.join(OUT_DIR, 'story', dst));
-    } else {
-      const smallCrisp = await sharp(path.join(RAW_DIR, src))
-        .resize(280, 158, { fit: 'cover', position: 'center', kernel: sharp.kernel.lanczos3 })
-        .png()
-        .toBuffer();
-      await sharp(smallCrisp)
-        .resize(560, 315, { kernel: sharp.kernel.nearest })
-        .png()
-        .toFile(path.join(OUT_DIR, 'story', dst));
-    }
+  for (const [src, dst] of storyCards) {
+    const smallCrisp = await sharp(path.join(RAW_DIR, src))
+      .resize(280, 158, { fit: 'cover', position: 'center', kernel: sharp.kernel.lanczos3 })
+      .png()
+      .toBuffer();
+    await sharp(smallCrisp)
+      .resize(560, 315, { kernel: sharp.kernel.nearest })
+      .png()
+      .toFile(path.join(OUT_DIR, 'story', dst));
   }
-
-  // 2b. Consistent 16:9 Widescreen Pixel-Art World 2 Story Card (card-autumn-world.png, 560x315)!
-  // Composes our crisp autumn forest backdrop + golden grass + swirling leaf piles + Real-Sõssu + Tabby Cat!
-  const autumnBgSmall = await sharp(path.join(OUT_DIR, 'bg', 'bg-autumn.png'))
-    .extract({ left: 0, top: 0, width: 1280, height: 720 })
-    .resize(280, 158, { kernel: sharp.kernel.nearest })
-    .png()
-    .toBuffer();
-  const autumnTile = await sharp(path.join(OUT_DIR, 'tiles', 'tile-autumn-top.png'))
-    .resize(28, 28, { kernel: sharp.kernel.nearest })
-    .png()
-    .toBuffer();
-  const leafPileImg = await sharp(path.join(OUT_DIR, 'props', 'leaf-pile.png'))
-    .resize(62, 34, { kernel: sharp.kernel.nearest })
-    .png()
-    .toBuffer();
-  const sossuHappy = await sharp(path.join(OUT_DIR, 'sprites', 'sossu-action-sheet.png'))
-    .extract({ left: 128, top: 0, width: 128, height: 116 })
-    .resize(110, 100, { kernel: sharp.kernel.nearest })
-    .png()
-    .toBuffer();
-  const tabbyCat = await sharp(path.join(OUT_DIR, 'sprites', 'enemy-cat-sheet.png'))
-    .extract({ left: 0, top: 0, width: 88, height: 76 })
-    .resize(52, 45, { kernel: sharp.kernel.nearest })
-    .png()
-    .toBuffer();
-  const leafSmall = await sharp(path.join(OUT_DIR, 'ui', 'particle-leaf.png'))
-    .resize(12, 12, { kernel: sharp.kernel.nearest })
-    .png()
-    .toBuffer();
-  const boneSmall = await sharp(path.join(OUT_DIR, 'items', 'bone-sheet.png'))
-    .extract({ left: 0, top: 0, width: 48, height: 40 })
-    .resize(24, 20, { kernel: sharp.kernel.nearest })
-    .png()
-    .toBuffer();
-
-  const w2Comps = [];
-  for (let x = 0; x < 280; x += 28) {
-    w2Comps.push({ input: autumnTile, left: x, top: 132 });
-  }
-  w2Comps.push(
-    { input: leafPileImg, left: 66, top: 106 },
-    { input: leafPileImg, left: 116, top: 108 },
-    { input: sossuHappy, left: 74, top: 38 },
-    { input: leafPileImg, left: 90, top: 112 },
-    { input: tabbyCat, left: 204, top: 90 },
-    { input: boneSmall, left: 172, top: 56 },
-    { input: leafSmall, left: 42, top: 34 },
-    { input: leafSmall, left: 162, top: 24 },
-    { input: leafSmall, left: 226, top: 44 },
-    { input: leafSmall, left: 118, top: 18 },
-    { input: leafSmall, left: 24, top: 76 },
-  );
-  const w2Small = await sharp(autumnBgSmall).composite(w2Comps).png().toBuffer();
-  await sharp(w2Small)
-    .resize(560, 315, { kernel: sharp.kernel.nearest })
-    .png()
-    .toFile(path.join(OUT_DIR, 'story', 'card-autumn-world.png'));
 
   // 3. Upgrade Sõssu's 96x96 HUD Portrait using her authentic real-photo pixel art face!
   const courtyardPath = path.join(RAW_DIR, 'card-courtyard-raw.jpg');
@@ -1472,12 +1426,11 @@ export async function buildV2Assets(dirs) {
   await buildNewTitleAndStoryCards(dirs);
   await buildWinterTilesPropsAndItems(dirs);
   await buildWinterCrittersAndBoss(dirs);
-  // Master 16-bit SNES unified art upgrades (Worlds 3 & 4 backdrops, W2/W3 story cards,
+  // Master 16-bit SNES unified art upgrades (Worlds 3 & 4 backdrops,
   // all tiles, props, projectiles & Tier-A bosses/enemies/NPCs!)
   await buildMasterWinterBackdrop(dirs);
   await buildMasterLivingRoomBackdrop(dirs);
   await buildUpgradedTiles(dirs);
   await buildUpgradedPropsAndItems(dirs);
   await buildUpgradedSpritesAndBosses(dirs);
-  await buildUnifiedStoryCards(dirs);
 }
