@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { soundEngine } from '../audio/SoundEngine';
 import { GAME_HEIGHT, PIXEL_FONT } from '../config';
 import { formatScore, type HudSnapshot } from '../systems/GameState';
 import { mobileViewport } from '../ui/MobileViewport';
@@ -60,6 +61,12 @@ export class HudScene extends Phaser.Scene {
   private bossTitleText!: Phaser.GameObjects.Text;
 
   private overlayObjects: Phaser.GameObjects.GameObject[] = [];
+  private overlayButtons: Array<{
+    rect: Phaser.GameObjects.Rectangle;
+    cursor: Phaser.GameObjects.Text;
+    onClick: () => void;
+  }> = [];
+  private overlayFocusIndex = 0;
   private overlayKeyHandler?: (event: KeyboardEvent) => void;
   private activeOverlay: ActiveOverlayState = { kind: 'none' };
 
@@ -387,10 +394,58 @@ export class HudScene extends Phaser.Scene {
       if (obj.active) obj.destroy();
     }
     this.overlayObjects = [];
+    this.overlayButtons = [];
+    this.overlayFocusIndex = 0;
     if (this.overlayKeyHandler) {
       this.input.keyboard?.off('keydown', this.overlayKeyHandler);
       this.overlayKeyHandler = undefined;
     }
+  }
+
+  private applyOverlayFocus(index: number): void {
+    if (this.overlayButtons.length === 0) return;
+    this.overlayFocusIndex =
+      ((index % this.overlayButtons.length) + this.overlayButtons.length) %
+      this.overlayButtons.length;
+    this.overlayButtons.forEach((btn, i) => {
+      const focused = i === this.overlayFocusIndex;
+      btn.rect.setStrokeStyle(focused ? 5 : 3, focused ? 0xffe869 : 0x9cb3e0);
+      btn.rect.setScale(focused ? 1.03 : 1);
+      btn.cursor.setVisible(focused);
+    });
+  }
+
+  private bindOverlayKeyboard(onEscape?: () => void): void {
+    this.applyOverlayFocus(0);
+    this.overlayKeyHandler = (event: KeyboardEvent) => {
+      const code = event.code;
+      if (code === 'ArrowUp' || code === 'KeyW' || code === 'ArrowLeft' || code === 'KeyA') {
+        event.preventDefault();
+        if (this.overlayButtons.length > 1) {
+          this.applyOverlayFocus(this.overlayFocusIndex - 1);
+          soundEngine.playMenuMove();
+        }
+      } else if (
+        code === 'ArrowDown' ||
+        code === 'KeyS' ||
+        code === 'ArrowRight' ||
+        code === 'KeyD' ||
+        code === 'Tab'
+      ) {
+        event.preventDefault();
+        if (this.overlayButtons.length > 1) {
+          this.applyOverlayFocus(this.overlayFocusIndex + 1);
+          soundEngine.playMenuMove();
+        }
+      } else if (code === 'Enter' || code === 'Space') {
+        event.preventDefault();
+        this.overlayButtons[this.overlayFocusIndex]?.onClick();
+      } else if (code === 'Escape' && onEscape) {
+        event.preventDefault();
+        onEscape();
+      }
+    };
+    this.input.keyboard?.on('keydown', this.overlayKeyHandler);
   }
 
   private rebuildActiveOverlay(): void {
@@ -441,6 +496,18 @@ export class HudScene extends Phaser.Scene {
       this.clearOverlay();
       this.game.events.emit(HUD_EVENTS.ACTION_TITLE);
     });
+    const hint = this.add
+      .text(cx, cy + 174, '↑/↓ SELECT   ENTER CONFIRM   ESC RESUME', {
+        fontFamily: PIXEL_FONT,
+        fontSize: '10px',
+        color: '#9cb3e0',
+        resolution: 2,
+      })
+      .setOrigin(0.5)
+      .setDepth(42);
+    this.overlayObjects.push(hint);
+    // Note: Escape is handled by PlayScene.togglePause() so we don't double-toggle!
+    this.bindOverlayKeyboard();
   }
 
   private showGameOverOverlay(): void {
@@ -490,12 +557,7 @@ export class HudScene extends Phaser.Scene {
 
     this.addOverlayButton(cx, cy + 12, 'TRY AGAIN', 0x2c8a4b, doRetry);
     this.addOverlayButton(cx, cy + 92, 'TITLE MENU', 0x5c2b3d, doTitle);
-
-    this.overlayKeyHandler = (event: KeyboardEvent) => {
-      if (event.code === 'Enter' || event.code === 'Space') doRetry();
-      else if (event.code === 'Escape') doTitle();
-    };
-    this.input.keyboard?.on('keydown', this.overlayKeyHandler);
+    this.bindOverlayKeyboard(doTitle);
   }
 
   private showWorldClearOverlay(data: WorldClearOverlayData): void {
@@ -557,11 +619,7 @@ export class HudScene extends Phaser.Scene {
       0x2c8a4b,
       doNext,
     );
-
-    this.overlayKeyHandler = (event: KeyboardEvent) => {
-      if (event.code === 'Enter' || event.code === 'Space') doNext();
-    };
-    this.input.keyboard?.on('keydown', this.overlayKeyHandler);
+    this.bindOverlayKeyboard();
   }
 
   private addOverlayButton(
@@ -571,11 +629,22 @@ export class HudScene extends Phaser.Scene {
     fill: number,
     onClick: () => void,
   ): void {
+    const idx = this.overlayButtons.length;
     const rect = this.add
       .rectangle(x, y, 364, 58, fill)
-      .setStrokeStyle(4, 0xfff2b2)
+      .setStrokeStyle(3, 0x9cb3e0)
       .setInteractive({ useHandCursor: true })
       .setDepth(43);
+    const cursor = this.add
+      .text(x - 164, y, '▶', {
+        fontFamily: PIXEL_FONT,
+        fontSize: '15px',
+        color: '#ffe869',
+        resolution: 2,
+      })
+      .setOrigin(0, 0.5)
+      .setVisible(false)
+      .setDepth(44);
     const txt = this.add
       .text(x, y, label, {
         fontFamily: PIXEL_FONT,
@@ -586,10 +655,10 @@ export class HudScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setDepth(44);
 
-    rect.on('pointerover', () => rect.setScale(1.03));
-    rect.on('pointerout', () => rect.setScale(1));
+    rect.on('pointerover', () => this.applyOverlayFocus(idx));
     rect.on('pointerdown', () => onClick());
-    this.overlayObjects.push(rect, txt);
+    this.overlayButtons.push({ rect, cursor, onClick });
+    this.overlayObjects.push(rect, cursor, txt);
   }
 
   private applySnapshot(snap: HudSnapshot): void {

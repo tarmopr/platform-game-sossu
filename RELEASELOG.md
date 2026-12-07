@@ -6,6 +6,14 @@ All notable features shipped to **Sõssu's Adventure** are recorded here, organi
 
 ---
 
+## [v2.1.1] — Full Keyboard Navigation Across Title, Level Select, Controls & Overlays (`feat/v2.1.1-full-keyboard-menu-navigation`)
+- **Full Title Screen Keyboard Navigation (`TitleScene.ts`):** Navigate `PLAY ADVENTURE`, `LEVEL SELECT (20)`, and `CONTROLS & GUIDE` with `↑`/`↓` or `W`/`S` (golden highlight + animated `▶` cursor), confirm with `Enter`/`Space`, manually cycle rotating title backdrops with `←`/`→` or `A`/`D`, and toggle audio mute with `M`.
+- **5-Chapter Level Select Keyboard Navigation (`TitleScene.ts`):** Switch chapters (`CH 1: PINE` .. `CH 5: FINAL`) with `←`/`→` or `A`/`D`, step through all 4 levels and `BACK` with `↑`/`↓` or `W`/`S` (auto-updating the live 16:9 postcard preview on every step), launch stages with `Enter`/`Space`, and return with `Esc`/`Backspace`.
+- **Controls & Guide Modal Keyboard Navigation (`TitleScene.ts`):** Toggle between `TOUCH UI: AUTO/ON` and `CLOSE` using arrow keys, `WASD`, or `Tab`, confirm with `Enter`/`Space`, and close with `Esc`/`Backspace`.
+- **In-Game Overlays & Victory Screen Keyboard Navigation (`HudScene.ts`, `VictoryScene.ts`):** Navigate Pause (`RESUME`, `RESTART WORLD`, `TITLE MENU`), Game Over (`TRY AGAIN`, `TITLE MENU`), World Clear (`NEXT WORLD →` / `VICTORY NAP ★`), and Victory Screen (`PLAY AGAIN`, `TITLE MENU`) with arrow keys/`WASD` + `Enter`/`Space`, paired with retro UI move/confirm SFX (`SoundEngine.ts`) and synchronized mouse-hover focus.
+
+---
+
 ## [v2.1.0] — "Small Paws. Big Zoomies.", Rotating Title Backdrops, Victory Postcard & Full 20-Level Campaign (`feat/v2.1.0-20-level-campaign-courtyard-bog-title`)
 - **New Catchphrase & Dynamic Rotating Title Screen Backdrops (`TitleScene.ts`):** Updated the Title Screen tagline to `"Small Paws. Big Zoomies."` and added smooth cross-fading full-screen 16-bit backdrops cycling across `title-hero`, `Summer Courtyard`, `Twilight Pine Bog`, `Autumn Woods`, `Cozy Living Room`, and `Christmas Snowdrift` with interactive indicator dots.
 - **Commemorative Golden Courtyard Victory Postcard (`VictoryScene.ts`):** Upgraded the Grand Victory screen with the widescreen Golden Summer Courtyard postcard (`card-courtyard.png`) and full 60-diamond Sheltie ranking.

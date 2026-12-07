@@ -18,6 +18,13 @@ export interface VictoryInitData {
 export class VictoryScene extends Phaser.Scene {
   private initData!: VictoryInitData;
   private rootContainer!: Phaser.GameObjects.Container;
+  private focusButtons: Array<{
+    rect: Phaser.GameObjects.Rectangle;
+    cursor: Phaser.GameObjects.Text;
+    onClick: () => void;
+  }> = [];
+  private focusIndex = 0;
+  private keyHandler?: (event: KeyboardEvent) => void;
 
   constructor() {
     super('VictoryScene');
@@ -118,16 +125,49 @@ export class VictoryScene extends Phaser.Scene {
         .setOrigin(0.5),
     );
 
+    this.focusButtons = [];
+    this.focusIndex = 0;
+
+    const doPlayAgain = () => {
+      this.scene.start('StoryCardScene', { levelIndex: 1, carryScore: 0, carryBones: 0 });
+    };
+    const doTitle = () => {
+      this.scene.start('TitleScene');
+    };
+
     items.push(
-      ...this.makeBtn(168, 616, 'PLAY AGAIN', 0x2c8a4b, () => {
-        this.scene.start('StoryCardScene', { levelIndex: 1, carryScore: 0, carryBones: 0 });
-      }),
-      ...this.makeBtn(456, 616, 'TITLE MENU', 0x243466, () => {
-        this.scene.start('TitleScene');
-      }),
+      ...this.makeBtn(168, 616, 'PLAY AGAIN', 0x2c8a4b, doPlayAgain),
+      ...this.makeBtn(456, 616, 'TITLE MENU', 0x243466, doTitle),
     );
 
     this.rootContainer = this.add.container(this.scale.width / 2, 0, items);
+    this.applyFocus(0);
+
+    this.keyHandler = (event: KeyboardEvent) => {
+      const code = event.code;
+      if (
+        code === 'ArrowLeft' ||
+        code === 'ArrowRight' ||
+        code === 'ArrowUp' ||
+        code === 'ArrowDown' ||
+        code === 'KeyA' ||
+        code === 'KeyD' ||
+        code === 'KeyW' ||
+        code === 'KeyS' ||
+        code === 'Tab'
+      ) {
+        event.preventDefault();
+        this.applyFocus((this.focusIndex + 1) % this.focusButtons.length);
+        soundEngine.playMenuMove();
+      } else if (code === 'Enter' || code === 'Space') {
+        event.preventDefault();
+        this.focusButtons[this.focusIndex]?.onClick();
+      } else if (code === 'Escape') {
+        event.preventDefault();
+        doTitle();
+      }
+    };
+    this.input.keyboard?.on('keydown', this.keyHandler);
 
     const handleResize = (gameSize: Phaser.Structs.Size) => {
       this.rootContainer.setX(gameSize.width / 2);
@@ -135,7 +175,21 @@ export class VictoryScene extends Phaser.Scene {
     };
     this.scale.on(Phaser.Scale.Events.RESIZE, handleResize);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      if (this.keyHandler) {
+        this.input.keyboard?.off('keydown', this.keyHandler);
+        this.keyHandler = undefined;
+      }
       this.scale.off(Phaser.Scale.Events.RESIZE, handleResize);
+    });
+  }
+
+  private applyFocus(idx: number): void {
+    this.focusIndex = idx;
+    this.focusButtons.forEach((btn, i) => {
+      const focused = i === idx;
+      btn.rect.setStrokeStyle(focused ? 5 : 3, focused ? 0xffe869 : 0x9cb3e0);
+      btn.rect.setScale(focused ? 1.03 : 1);
+      btn.cursor.setVisible(focused);
     });
   }
 
@@ -146,10 +200,20 @@ export class VictoryScene extends Phaser.Scene {
     fill: number,
     onClick: () => void,
   ): Phaser.GameObjects.GameObject[] {
+    const idx = this.focusButtons.length;
     const r = this.add
       .rectangle(x, y, 260, 58, fill)
-      .setStrokeStyle(4, 0xfff2b2)
+      .setStrokeStyle(3, 0x9cb3e0)
       .setInteractive({ useHandCursor: true });
+    const cursor = this.add
+      .text(x - 114, y, '▶', {
+        fontFamily: PIXEL_FONT,
+        fontSize: '14px',
+        color: '#ffe869',
+        resolution: 2,
+      })
+      .setOrigin(0, 0.5)
+      .setVisible(false);
     const t = this.add
       .text(x, y, label, {
         fontFamily: PIXEL_FONT,
@@ -158,9 +222,9 @@ export class VictoryScene extends Phaser.Scene {
         resolution: 2,
       })
       .setOrigin(0.5);
-    r.on('pointerover', () => r.setScale(1.03));
-    r.on('pointerout', () => r.setScale(1));
+    r.on('pointerover', () => this.applyFocus(idx));
     r.on('pointerdown', onClick);
-    return [r, t];
+    this.focusButtons.push({ rect: r, cursor, onClick });
+    return [r, cursor, t];
   }
 }
