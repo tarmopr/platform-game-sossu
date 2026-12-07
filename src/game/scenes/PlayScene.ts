@@ -643,7 +643,12 @@ export class PlayScene extends Phaser.Scene {
         'item-diamond-sheet',
         0,
       ) as Phaser.Physics.Arcade.Sprite;
-      gem.setScale(0.82).setData('kind', 'diamond').setData('diamondId', d.id).setDepth(9);
+      gem
+        .setScale(0.82)
+        .setData('kind', 'diamond')
+        .setData('diamondId', d.id)
+        .setData('originY', dy)
+        .setDepth(9);
       gem.anims.play('item-diamond-shine');
       this.tweens.add({
         targets: gem,
@@ -771,10 +776,10 @@ export class PlayScene extends Phaser.Scene {
   }
 
   private buildPlayer(): void {
-    // Sleek, harmonious Hero Scale (1.08x) matching Sõssu's agile running/jumping proportions across every state!
+    // Crisp 1:1 Hero Scale (1.0x) matching Sõssu's agile proportions with zero fractional pixel aliasing!
     this.player = this.physics.add
       .sprite(this.levelData.spawn.x * S, this.levelData.spawn.y * S, 'sossu-action-sheet', 0)
-      .setScale(1.08)
+      .setScale(1.0)
       .setDepth(12);
     this.player.setCollideWorldBounds(true);
     this.player.anims.play('sossu-idle');
@@ -793,9 +798,9 @@ export class PlayScene extends Phaser.Scene {
 
     const body = this.player.body as Phaser.Physics.Arcade.Body;
     body.setAllowGravity(false);
-    // Cleanly aligns Sõssu's 4 paws (y=114 in 128x116 uniform frame) flush onto every platform,
-    // with sleek width (48px) so she falls naturally into missed bottom gaps!
-    body.setSize(48, 44).setOffset(40, 70);
+    // Cleanly aligns Sõssu's 4 paws (y=114 in 128x116 1:1 frame) flush onto every platform,
+    // with sleek width (52px) so she falls naturally into missed bottom gaps!
+    body.setSize(52, 48).setOffset(38, 66);
 
     this.physics.add.collider(this.player, this.solidPlatforms);
     this.physics.add.collider(this.player, this.oneWayPlatforms);
@@ -1046,17 +1051,16 @@ export class PlayScene extends Phaser.Scene {
       this.player.setAlpha(1);
     }
 
-    // 360° Sheltie spin or curious head-tilt
+    // 360° Sheltie spin or calm "?" curiosity bubble (NEVER tilt Sõssu's body while standing/sitting/sleeping!)
     if (stepRes.isSpinning) {
       this.player.setAngle((this.time.now * 1.1) % 360);
-    } else if (stepRes.isCurious) {
-      this.player.setAngle(stepRes.facing * 8);
-      if (!this.bubbleText.getData('locked')) {
-        this.showBubble('?', this.player.x, this.player.y - 54);
-      }
     } else {
       this.player.setAngle(0);
-      if (!this.bubbleText.getData('locked')) {
+      if (stepRes.isCurious && stepRes.idleStage === 'stand') {
+        if (!this.bubbleText.getData('locked')) {
+          this.showBubble('?', this.player.x, this.player.y - 54);
+        }
+      } else if (!this.bubbleText.getData('locked')) {
         this.bubbleText.setVisible(false);
       }
     }
@@ -1748,7 +1752,8 @@ export class PlayScene extends Phaser.Scene {
     for (const child of this.collectibles.getChildren()) {
       const img = child as Phaser.Physics.Arcade.Image;
       if (img.getData('kind') === 'diamond') {
-        if (Phaser.Math.Distance.Between(this.player.x, this.player.y, img.x, img.y) < 230) {
+        const baseY = (img.getData('originY') as number | undefined) ?? img.y;
+        if (Phaser.Math.Distance.Between(this.player.x, this.player.y, img.x, baseY) < 230) {
           return true;
         }
       }

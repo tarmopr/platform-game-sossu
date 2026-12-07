@@ -6,6 +6,13 @@ All notable features shipped to **Sõssu's Adventure** are recorded here, organi
 
 ---
 
+## [v2.0.3] — Crisp 1:1 Hero Pixel Art, Steady Sitting Animation & Hand-Crafted World 2 & 3 Story Cards (`fix/v2.0.3-hero-crispness-sit-tilt-and-story-cards`)
+- **Crisp 1:1 Hero Sprite Rendering (Zero Half-Pixel Aliasing):** Replaced non-integer `nearest` downscaling in `placeInFrame()` with clean `lanczos3` downsampling + crisp hard alpha silhouette cutoff across all Sõssu spritesheets (`CHAR_SCALE = RUN_SCALE = 0.236`), and set `this.player.setScale(1.0)` with aligned hitbox (`52×48`) so Sõssu renders at clean 1:1 sprite pixels matching all woodland critters and tiles while keeping her sleek proportions.
+- **Fixed Weird Sitting Tilt Back-and-Forth in World 1:** Stored each diamond's fixed base `originY` so bobbing collectible tweens no longer flicker `isNearSecret()` on and off, kept Sõssu firmly level (`0°`) whenever standing, sitting, lounging, or sleeping, and limited the `"?"` curiosity indicator to upright standing only.
+- **Museum-Grade Hand-Crafted 16-Bit Story Cards for Worlds 2 & 3:** Replaced World 2 (`card-autumn-world.png`) and World 3 (`card-living-room.png`) story cards with genuine hand-crafted 16-bit SNES pixel-art storybook illustrations matching Worlds 1 & 4 — inspired by Sõssu's real Estonian autumn meadow and cozy home heart-cushion photos.
+
+---
+
 ## [v2.0.2] — Unified 16-Bit SNES Pixel-Art Overhaul: World 3 & 4 Backdrops, Story Cards, Bosses, Tiles & Props (`feat/v2.0.2-unified-16bit-art-polish`)
 - **Hand-Crafted 16-Bit World 3 Living Room Backdrop (`bg-living-room.png`):** Rebuilt from scratch on a crisp `320×180` (`4×` nearest) 16-bit SNES pixel grid with exposed walnut ceiling beams, fairy-light garlands, warm botanical-stripe wallpaper, tall mullioned Nordic dusk windows with floral curtains looking out onto twilight pine mountains, stocked oak bookcases with trailing ivy, a terracotta brick hearth with crackling pixel flames, framed World 1 & World 2 miniature paintings, brass floor lamps, retro TV console, seamless grand tufted olive-teal sofa, oak wainscoting, honey-oak planks, and woven runner rug — eliminating empty walls and blurry non-pixel glows.
 - **Hand-Crafted 16-Bit World 4 Christmas Snowdrift Backdrop (`bg-winter.png`):** Replaced flat geometric triangles with sculpted snow-capped alpine peaks, silky Bayer-dithered emerald & violet Aurora Borealis curtains, twinkling stars & crescent moon, multi-tier snow-laden pine forests, cozy snow-roofed red Nordic timber cottages with glowing windows & smoking chimneys, fairy-lit wooden fences, decorated Christmas spruces, and pillowy moonlit snowdrifts.
