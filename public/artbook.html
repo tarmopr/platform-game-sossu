@@ -652,9 +652,10 @@
         border-radius: 14px;
         background: #0d132a;
         color: var(--text);
+        width: min(94vw, 1240px);
         max-width: min(94vw, 1240px);
-        max-height: 92dvh;
-        width: auto;
+        max-height: 95dvh;
+        margin: auto;
         box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78);
       }
 
@@ -716,18 +717,21 @@
       }
 
       .lightbox-stage {
-        padding: 14px;
+        padding: 12px 14px;
         display: flex;
         align-items: center;
         justify-content: center;
-        overflow: auto;
+        overflow: hidden;
         background: #080c1c;
+        min-height: 220px;
       }
 
       .lightbox-stage img {
-        max-height: 72dvh;
+        width: 100%;
+        height: auto;
         max-width: 100%;
-        width: auto;
+        max-height: 78dvh;
+        object-fit: contain;
         border-radius: 8px;
       }
 
@@ -955,8 +959,8 @@
             </div>
           </div>
           <div class="world-media">
-            <button type="button" class="art-btn" data-gallery data-pixel="1" data-title="Pine Forest — 16:9 Story Postcard" data-desc="Sõssu gazing proudly across misty alpine valleys from a mossy forest log.">
-              <img class="pixel-art" src="./assets/story/card-pine-forest.png" alt="Pine Forest Story Postcard" />
+            <button type="button" class="art-btn" data-gallery data-pixel="1" data-full-src="./artbook/postcard-pine-forest-hd.png" data-title="Pine Forest — 16:9 Story Postcard" data-desc="Sõssu gazing proudly across misty alpine valleys from a mossy forest log.">
+              <img class="pixel-art" src="./artbook/postcard-pine-forest-hd.png" alt="Pine Forest Story Postcard" />
               <span class="art-caption"><span><strong>STORY POSTCARD</strong> · Mossy Log Overlook</span><span class="zoom-hint">⤢</span></span>
             </button>
             <button type="button" class="art-btn" data-gallery data-pixel="1" data-title="Pine Forest — Seamless Parallax Backdrop" data-desc="Lush sunlit pine silhouettes, drifting clouds, distant peaks, and meadow wildflowers.">
@@ -986,8 +990,8 @@
             </div>
           </div>
           <div class="world-media">
-            <button type="button" class="art-btn" data-gallery data-pixel="1" data-title="Summer Courtyard — Story & Grand Victory Postcard" data-desc="Sõssu relaxing royally with crossed paws on warm patio stones beside her Golden Puppy friend, blue backyard trampoline, and gleaming Blue Diamond.">
-              <img class="pixel-art" src="./assets/story/card-courtyard.png" alt="Summer Courtyard Story Postcard" />
+            <button type="button" class="art-btn" data-gallery data-pixel="1" data-full-src="./assets/bg/title-slide-courtyard.png" data-title="Summer Courtyard — Story & Grand Victory Postcard" data-desc="Sõssu relaxing royally with crossed paws on warm patio stones beside her Golden Puppy friend, blue backyard trampoline, and gleaming Blue Diamond.">
+              <img class="pixel-art" src="./assets/bg/title-slide-courtyard.png" alt="Summer Courtyard Story Postcard" />
               <span class="art-caption"><span><strong>POSTCARD &amp; VICTORY ART</strong> · Golden Courtyard</span><span class="zoom-hint">⤢</span></span>
             </button>
             <button type="button" class="art-btn" data-gallery data-pixel="1" data-title="Summer Courtyard — Seamless Parallax Backdrop" data-desc="Golden-hour garden patio, flowerbeds, red garden shed, swaying trees, and colorful party string lights.">
@@ -1017,8 +1021,8 @@
             </div>
           </div>
           <div class="world-media">
-            <button type="button" class="art-btn" data-gallery data-pixel="1" data-title="Autumn Woods — 16:9 Story Postcard" data-desc="Hand-crafted 16-bit storybook autumn meadow inspired by Sõssu's real Estonian autumn walk, complete with a mossy stump and watchful Tabby Cat.">
-              <img class="pixel-art" src="./assets/story/card-autumn-world.png" alt="Autumn Woods Story Postcard" />
+            <button type="button" class="art-btn" data-gallery data-pixel="1" data-full-src="./assets/bg/title-slide-autumn.png" data-title="Autumn Woods — 16:9 Story Postcard" data-desc="Hand-crafted 16-bit storybook autumn meadow inspired by Sõssu's real Estonian autumn walk, complete with a mossy stump and watchful Tabby Cat.">
+              <img class="pixel-art" src="./assets/bg/title-slide-autumn.png" alt="Autumn Woods Story Postcard" />
               <span class="art-caption"><span><strong>STORY POSTCARD</strong> · Golden Birch Meadow</span><span class="zoom-hint">⤢</span></span>
             </button>
             <button type="button" class="art-btn" data-gallery data-pixel="1" data-title="Autumn Woods — Seamless Parallax Backdrop" data-desc="Warm golden-amber autumn horizon, layered red-orange trees, and drifting pixel leaf particles.">
@@ -1048,8 +1052,8 @@
             </div>
           </div>
           <div class="world-media">
-            <button type="button" class="art-btn" data-gallery data-pixel="1" data-title="Twilight Pine Bog — 16:9 Story Postcard" data-desc="Sõssu trotting along a weathered Estonian raba boardwalk surrounded by blueberry bushes, drifting fireflies, a grumpy mushroom, and a crow on a wooden trail post.">
-              <img class="pixel-art" src="./assets/story/card-nordic-bog.png" alt="Twilight Pine Bog Story Postcard" />
+            <button type="button" class="art-btn" data-gallery data-pixel="1" data-full-src="./assets/bg/title-slide-bog.png" data-title="Twilight Pine Bog — 16:9 Story Postcard" data-desc="Sõssu trotting along a weathered Estonian raba boardwalk surrounded by blueberry bushes, drifting fireflies, a grumpy mushroom, and a crow on a wooden trail post.">
+              <img class="pixel-art" src="./assets/bg/title-slide-bog.png" alt="Twilight Pine Bog Story Postcard" />
               <span class="art-caption"><span><strong>STORY POSTCARD</strong> · Estonian Raba Dusk</span><span class="zoom-hint">⤢</span></span>
             </button>
             <button type="button" class="art-btn" data-gallery data-pixel="1" data-title="Twilight Pine Bog — Seamless Parallax Backdrop" data-desc="Mirror-still dusk bog lakes reflecting misty spruce silhouettes, silver birch trunks, and floating twilight glow.">
@@ -1079,8 +1083,8 @@
             </div>
           </div>
           <div class="world-media">
-            <button type="button" class="art-btn" data-gallery data-pixel="1" data-title="Cozy Living Room — 16:9 Story Postcard" data-desc="Sõssu proudly hugging her shaggy pink heart cushion in a warm twilight living room while a tabby cat peeks from the sofa and a Robo-Vac glides across the rug.">
-              <img class="pixel-art" src="./assets/story/card-living-room.png" alt="Cozy Living Room Story Postcard" />
+            <button type="button" class="art-btn" data-gallery data-pixel="1" data-full-src="./assets/bg/title-slide-living.png" data-title="Cozy Living Room — 16:9 Story Postcard" data-desc="Sõssu proudly hugging her shaggy pink heart cushion in a warm twilight living room while a tabby cat peeks from the sofa and a Robo-Vac glides across the rug.">
+              <img class="pixel-art" src="./assets/bg/title-slide-living.png" alt="Cozy Living Room Story Postcard" />
               <span class="art-caption"><span><strong>STORY POSTCARD</strong> · Shaggy Pink Heart Cushion</span><span class="zoom-hint">⤢</span></span>
             </button>
             <button type="button" class="art-btn" data-gallery data-pixel="1" data-title="Cozy Living Room — 320x180 SNES Pixel Backdrop" data-desc="Hand-pixeled cozy interior featuring walnut ceiling beams, fairy lights, twilight pine windows, hearth flames, framed mini paintings of Worlds 1 and 2, bookshelves, and olive-teal sofa.">
@@ -1110,8 +1114,8 @@
             </div>
           </div>
           <div class="world-media">
-            <button type="button" class="art-btn" data-gallery data-pixel="1" data-title="Christmas Snowdrift — 16:9 Story Postcard" data-desc="Sõssu in her red-and-gold knit winter scarf bounding across moonlit snowdrifts beside decorated evergreens and Aurora Borealis skies.">
-              <img class="pixel-art" src="./assets/story/card-winter-christmas.png" alt="Christmas Snowdrift Story Postcard" />
+            <button type="button" class="art-btn" data-gallery data-pixel="1" data-full-src="./assets/bg/title-slide-winter.png" data-title="Christmas Snowdrift — 16:9 Story Postcard" data-desc="Sõssu in her red-and-gold knit winter scarf bounding across moonlit snowdrifts beside decorated evergreens and Aurora Borealis skies.">
+              <img class="pixel-art" src="./assets/bg/title-slide-winter.png" alt="Christmas Snowdrift Story Postcard" />
               <span class="art-caption"><span><strong>STORY POSTCARD</strong> · Knit Scarf &amp; Northern Lights</span><span class="zoom-hint">⤢</span></span>
             </button>
             <button type="button" class="art-btn" data-gallery data-pixel="1" data-title="Christmas Snowdrift — 320x180 SNES Pixel Backdrop" data-desc="Bayer-dithered emerald and violet Aurora Borealis curtains above snow-capped alpine peaks, glowing red Nordic cottages with smoking chimneys, fairy-lit fences, and moonlit snowdrifts.">
@@ -1452,7 +1456,7 @@
           const img = btn.querySelector('img');
           lbTitle.textContent = btn.dataset.title || img?.alt || 'Artwork';
           lbDesc.textContent = btn.dataset.desc || '';
-          lbImg.src = img?.getAttribute('src') || '';
+          lbImg.src = btn.dataset.fullSrc || img?.getAttribute('src') || '';
           lbImg.alt = img?.alt || lbTitle.textContent;
           lbImg.classList.toggle('pixel-art', btn.dataset.pixel === '1');
           lbCounter.textContent = `${currentIndex + 1} / ${triggers.length}`;
