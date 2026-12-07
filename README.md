@@ -49,7 +49,7 @@ A modern 16-bit SNES pixel-art 2D side-scrolling platformer starring **Sõssu**,
 | Boof! (Bark Wave) | `Z` / `J` / `F` | `X` | **BOOF** button |
 | Zoomies (Smash Dash) | `Shift` / `X` / `K` | `B` / `RT` | **DASH** button |
 | Menus & Art Book | `Arrows` / `WASD` + `Enter` / `Space` + `Esc` | — | Tap / Touch |
-| Pause / Mute | `Esc` or `P` / `M` | `Start` | Top-right icons |
+| Pause / Music / SFX | `Esc` or `P` / `M` (Music) / `N` (SFX) | `Start` | Top-right `||` / `♪` / `FX` icons |
 
 ---
 

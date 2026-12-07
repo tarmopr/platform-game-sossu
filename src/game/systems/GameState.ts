@@ -12,6 +12,8 @@ export interface HudSnapshot {
   zoomiesReadyRatio: number; // 0..1 (1 = ready)
   hasHeartShield?: boolean;
   muted: boolean;
+  musicMuted: boolean;
+  sfxMuted: boolean;
   bossHp?: number;
   bossMaxHp?: number;
   bossName?: string;

@@ -6,6 +6,15 @@ All notable features shipped to **Sõssu's Adventure** are recorded here, organi
 
 ---
 
+## [v2.2.1] — Independent Music (BGM) & Sound Effects (SFX) Mute Controls (`feat/v2.2.1-separate-music-and-sfx-mute`)
+- **Separate Web Audio Gain Buses & Persistence (`SoundEngine.ts`, `SaveStore.ts`):** Split the Web Audio synthesizer into independent Music (`bgmGain`) and Sound Effects (`sfxGain`) channels so players can play with only Music, only SFX, both ON, or both OFF — persisted independently across sessions with automatic migration for existing saves.
+- **Title Screen, In-Game HUD & Pause Menu Controls (`TitleScene.ts`, `HudScene.ts`, `PlayScene.ts`):**
+  - Added separate **`BGM: ON/OFF`** and **`SFX: ON/OFF`** buttons on the Title Screen and right inside the **Pause** overlay (full keyboard + mouse/touch support).
+  - Replaced the single HUD mute icon with two ultra-compact top-right buttons — **`♪` / `♪✕`** (Music) and **`FX` / `FX✕`** (Sound Effects) — for instant 1-tap independent toggling on desktop and mobile.
+  - Added dedicated hotkeys **`M`** (toggle Music) and **`N`** (toggle SFX) across Title and Gameplay (`InputManager.ts`, Controls & Guide).
+
+---
+
 ## [v2.2.0] — Official Illustrated Art Book (In-Game Interactive Web Edition & GitHub Edition) (`feat/v2.2.0-official-art-book`)
 - **Interactive HTML Official Art Book (`public/artbook.html`):** Built a collector-edition interactive browser Art Book featuring Sõssu's detailed heroine character bible (appearance, authentic European Tricolour Sheltie markings, personality, likes & dislikes, moveset, and 3-stage cozy idle), all 6 hand-crafted 16-bit worlds with color palettes, story postcards & seamless parallax backdrops, the full 20-level 5-chapter journey chronicle, friends/critters/boss dossiers, 8-track Web Audio chiptune guide, making-of concept archive, and a native `<dialog>` fullscreen lightbox zoom viewer (`←`/`→` gallery browsing + `Esc` / backdrop dismiss).
 - **Accessible Directly From Inside the Game (`TitleScene.ts`, `ArtBookModal.ts`, `index.html`):** Added an **`ART BOOK`** button beside `CONTROLS` on the Title Screen (full keyboard `↑`/`↓`/`←`/`→` + `Enter`/`Space` and mouse/touch support) that opens the interactive Art Book smoothly inside a native `<dialog>` overlay without losing game state — with one-click `✕ BACK TO GAME` (`Esc`) and `↗ FULL PAGE` standalone access (`./artbook.html`).

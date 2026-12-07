@@ -325,14 +325,24 @@ const TRACK_SONGS: Record<BgmTrack, SongDef> = {
  */
 class SoundEngine {
   private ctx: AudioContext | null = null;
-  private masterGain: GainNode | null = null;
-  private muted: boolean = saveStore.get().muted;
+  private bgmGain: GainNode | null = null;
+  private sfxGain: GainNode | null = null;
+  private musicMuted: boolean = saveStore.get().musicMuted;
+  private sfxMuted: boolean = saveStore.get().sfxMuted;
   private bgmTimer: ReturnType<typeof setInterval> | null = null;
   private currentTrack: BgmTrack | null = null;
   private stepIndex = 0;
 
   public isMuted(): boolean {
-    return this.muted;
+    return this.musicMuted && this.sfxMuted;
+  }
+
+  public isMusicMuted(): boolean {
+    return this.musicMuted;
+  }
+
+  public isSfxMuted(): boolean {
+    return this.sfxMuted;
   }
 
   public hasActiveBgmTimer(): boolean {
@@ -340,9 +350,10 @@ class SoundEngine {
   }
 
   public setMuted(muted: boolean): void {
-    this.muted = muted;
+    this.musicMuted = muted;
+    this.sfxMuted = muted;
     saveStore.setMuted(muted);
-    this.applyMasterGain();
+    this.applyChannelGains();
     if (muted) {
       this.stopBgmTimer();
     } else if (this.currentTrack) {
@@ -352,27 +363,58 @@ class SoundEngine {
   }
 
   public toggleMute(): boolean {
-    this.setMuted(!this.muted);
-    return this.muted;
+    this.setMuted(!this.isMuted());
+    return this.isMuted();
+  }
+
+  public setMusicMuted(muted: boolean): void {
+    this.musicMuted = muted;
+    saveStore.setMusicMuted(muted);
+    this.applyChannelGains();
+    if (muted) {
+      this.stopBgmTimer();
+    } else if (this.currentTrack) {
+      this.unlock();
+      this.startBgmLoop(this.currentTrack);
+    }
+  }
+
+  public toggleMusicMute(): boolean {
+    this.setMusicMuted(!this.musicMuted);
+    return this.musicMuted;
+  }
+
+  public setSfxMuted(muted: boolean): void {
+    this.sfxMuted = muted;
+    saveStore.setSfxMuted(muted);
+    this.applyChannelGains();
+    if (!muted) {
+      this.unlock();
+    }
+  }
+
+  public toggleSfxMute(): boolean {
+    this.setSfxMuted(!this.sfxMuted);
+    return this.sfxMuted;
   }
 
   public unlock(): void {
     const ctx = this.ensureContext();
-    this.applyMasterGain();
+    this.applyChannelGains();
     if (ctx && ctx.state === 'suspended') {
       ctx.resume().catch(() => {});
     }
-    if (!this.muted && this.currentTrack && !this.bgmTimer) {
+    if (!this.musicMuted && this.currentTrack && !this.bgmTimer) {
       this.startBgmLoop(this.currentTrack);
     }
   }
 
   public playBgm(track: BgmTrack): void {
-    if (this.currentTrack === track && (this.bgmTimer || this.muted)) return;
+    if (this.currentTrack === track && (this.bgmTimer || this.musicMuted)) return;
     this.currentTrack = track;
     this.stepIndex = 0;
     this.stopBgmTimer();
-    if (!this.muted) {
+    if (!this.musicMuted) {
       this.startBgmLoop(track);
     }
   }
@@ -493,10 +535,10 @@ class SoundEngine {
   private startBgmLoop(track: BgmTrack): void {
     // Always clear any existing timer first so duplicate BGM tracks can NEVER play!
     this.stopBgmTimer();
-    if (this.muted) return;
+    if (this.musicMuted) return;
     const song = TRACK_SONGS[track];
     this.bgmTimer = setInterval(() => {
-      if (this.muted) {
+      if (this.musicMuted) {
         this.stopBgmTimer();
         return;
       }
@@ -510,11 +552,11 @@ class SoundEngine {
       const perc = song.percussion[idx] ?? 0;
       const dur = (song.tempoMs / 1000) * 0.88;
 
-      if (mFreq > 0) this.tone(mFreq, mFreq, dur, 'triangle', 0.048);
-      if (hFreq > 0) this.tone(hFreq, hFreq, dur * 0.9, 'sine', 0.025);
-      if (bFreq > 0) this.tone(bFreq, bFreq, dur * 0.92, 'triangle', 0.036);
-      if (perc === 1) this.noise(0.028, 0.014);
-      if (perc === 2) this.noise(0.06, 0.026);
+      if (mFreq > 0) this.tone(mFreq, mFreq, dur, 'triangle', 0.048, 0, 'bgm');
+      if (hFreq > 0) this.tone(hFreq, hFreq, dur * 0.9, 'sine', 0.025, 0, 'bgm');
+      if (bFreq > 0) this.tone(bFreq, bFreq, dur * 0.92, 'triangle', 0.036, 0, 'bgm');
+      if (perc === 1) this.noise(0.028, 0.014, 'bgm');
+      if (perc === 2) this.noise(0.06, 0.026, 'bgm');
 
       this.stepIndex += 1;
     }, song.tempoMs);
@@ -535,9 +577,13 @@ class SoundEngine {
     }
   }
 
-  private applyMasterGain(): void {
-    if (this.masterGain && this.ctx) {
-      this.masterGain.gain.setValueAtTime(this.muted ? 0 : 1, this.ctx.currentTime);
+  private applyChannelGains(): void {
+    if (!this.ctx) return;
+    if (this.bgmGain) {
+      this.bgmGain.gain.setValueAtTime(this.musicMuted ? 0 : 1, this.ctx.currentTime);
+    }
+    if (this.sfxGain) {
+      this.sfxGain.gain.setValueAtTime(this.sfxMuted ? 0 : 1, this.ctx.currentTime);
     }
   }
 
@@ -551,9 +597,13 @@ class SoundEngine {
       if (!AudioCtor) return null;
       try {
         this.ctx = new AudioCtor();
-        this.masterGain = this.ctx.createGain();
-        this.masterGain.gain.setValueAtTime(this.muted ? 0 : 1, this.ctx.currentTime);
-        this.masterGain.connect(this.ctx.destination);
+        this.bgmGain = this.ctx.createGain();
+        this.bgmGain.gain.setValueAtTime(this.musicMuted ? 0 : 1, this.ctx.currentTime);
+        this.bgmGain.connect(this.ctx.destination);
+
+        this.sfxGain = this.ctx.createGain();
+        this.sfxGain.gain.setValueAtTime(this.sfxMuted ? 0 : 1, this.ctx.currentTime);
+        this.sfxGain.connect(this.ctx.destination);
       } catch {
         return null;
       }
@@ -568,10 +618,12 @@ class SoundEngine {
     type: OscillatorType,
     volume: number,
     delaySec = 0,
+    channel: 'sfx' | 'bgm' = 'sfx',
   ): void {
-    if (this.muted) return;
+    if (channel === 'bgm' ? this.musicMuted : this.sfxMuted) return;
     const ctx = this.ensureContext();
-    if (!ctx || !this.masterGain || ctx.state !== 'running') return;
+    const targetBus = channel === 'bgm' ? this.bgmGain : this.sfxGain;
+    if (!ctx || !targetBus || ctx.state !== 'running') return;
 
     const now = ctx.currentTime + delaySec;
     const osc = ctx.createOscillator();
@@ -587,21 +639,22 @@ class SoundEngine {
     gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
 
     osc.connect(gain);
-    gain.connect(this.masterGain);
+    gain.connect(targetBus);
     osc.start(now);
     osc.stop(now + durationSec + 0.02);
   }
 
-  private noise(durationSec: number, volume: number): void {
-    if (this.muted) return;
+  private noise(durationSec: number, volume: number, channel: 'sfx' | 'bgm' = 'sfx'): void {
+    if (channel === 'bgm' ? this.musicMuted : this.sfxMuted) return;
     const ctx = this.ensureContext();
-    if (!ctx || !this.masterGain || ctx.state !== 'running') return;
+    const targetBus = channel === 'bgm' ? this.bgmGain : this.sfxGain;
+    if (!ctx || !targetBus || ctx.state !== 'running') return;
 
     const sampleCount = Math.max(1, Math.floor(ctx.sampleRate * durationSec));
     const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
-    const channel = buffer.getChannelData(0);
+    const channelData = buffer.getChannelData(0);
     for (let i = 0; i < sampleCount; i++) {
-      channel[i] = (Math.random() * 2 - 1) * (1 - i / sampleCount);
+      channelData[i] = (Math.random() * 2 - 1) * (1 - i / sampleCount);
     }
 
     const src = ctx.createBufferSource();
@@ -610,7 +663,7 @@ class SoundEngine {
     gain.gain.setValueAtTime(volume, ctx.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + durationSec);
     src.connect(gain);
-    gain.connect(this.masterGain);
+    gain.connect(targetBus);
     src.start();
   }
 }

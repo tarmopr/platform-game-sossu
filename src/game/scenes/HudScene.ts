@@ -16,6 +16,8 @@ export const HUD_EVENTS = {
   UPDATE: 'hud:update',
   TOGGLE_PAUSE: 'hud:toggle-pause',
   TOGGLE_MUTE: 'hud:toggle-mute',
+  TOGGLE_MUSIC: 'hud:toggle-music',
+  TOGGLE_SFX: 'hud:toggle-sfx',
   SHOW_PAUSE: 'hud:show-pause',
   SHOW_GAME_OVER: 'hud:show-game-over',
   SHOW_WORLD_CLEAR: 'hud:show-world-clear',
@@ -52,8 +54,10 @@ export class HudScene extends Phaser.Scene {
   private zoomiesFill!: Phaser.GameObjects.Rectangle;
   private fsBg?: Phaser.GameObjects.Rectangle;
   private fsIcon?: Phaser.GameObjects.Graphics;
-  private muteBg!: Phaser.GameObjects.Rectangle;
-  private muteBtnText!: Phaser.GameObjects.Text;
+  private musicBg!: Phaser.GameObjects.Rectangle;
+  private musicBtnText!: Phaser.GameObjects.Text;
+  private sfxBg!: Phaser.GameObjects.Rectangle;
+  private sfxBtnText!: Phaser.GameObjects.Text;
   private pauseBg!: Phaser.GameObjects.Rectangle;
   private pauseBtnText!: Phaser.GameObjects.Text;
   private bossBarContainer!: Phaser.GameObjects.Container;
@@ -194,22 +198,38 @@ export class HudScene extends Phaser.Scene {
       });
     }
 
-    // Mute & Pause buttons (top-right corner)
-    this.muteBg = this.add
-      .rectangle(0, 32, 40, 36, 0x141b38, 0.88)
-      .setStrokeStyle(3, 0xe8f0ff)
+    // Independent Music (♪), SFX (FX) & Pause (||) buttons (top-right corner)
+    this.musicBg = this.add
+      .rectangle(0, 32, 44, 36, 0x141b38, 0.88)
+      .setStrokeStyle(3, 0xfff2b2)
       .setInteractive({ useHandCursor: true })
       .setDepth(10);
-    this.muteBtnText = this.add
+    this.musicBtnText = this.add
       .text(0, 32, '♪', {
         fontFamily: PIXEL_FONT,
-        fontSize: '16px',
+        fontSize: '15px',
         color: '#fff2b2',
         resolution: 2,
       })
       .setOrigin(0.5)
       .setDepth(11);
-    this.muteBg.on('pointerdown', () => this.game.events.emit(HUD_EVENTS.TOGGLE_MUTE));
+    this.musicBg.on('pointerdown', () => this.game.events.emit(HUD_EVENTS.TOGGLE_MUSIC));
+
+    this.sfxBg = this.add
+      .rectangle(0, 32, 44, 36, 0x141b38, 0.88)
+      .setStrokeStyle(3, 0x56f09f)
+      .setInteractive({ useHandCursor: true })
+      .setDepth(10);
+    this.sfxBtnText = this.add
+      .text(0, 32, 'FX', {
+        fontFamily: PIXEL_FONT,
+        fontSize: '11px',
+        color: '#56f09f',
+        resolution: 2,
+      })
+      .setOrigin(0.5)
+      .setDepth(11);
+    this.sfxBg.on('pointerdown', () => this.game.events.emit(HUD_EVENTS.TOGGLE_SFX));
 
     this.pauseBg = this.add
       .rectangle(0, 32, 40, 36, 0x141b38, 0.88)
@@ -296,17 +316,20 @@ export class HudScene extends Phaser.Scene {
     this.bonesText.setPosition(94 + leftPad, 48);
     this.scoreText.setPosition(244 + leftPad, 48);
 
-    // Slim Right HUD cluster
+    // Slim Right HUD cluster (Pause ||, SFX FX, Music ♪, optional Fullscreen)
     this.pauseBg.setPosition(rightEdge - 34, 32);
     this.pauseBtnText.setPosition(rightEdge - 34, 32);
 
-    this.muteBg.setPosition(rightEdge - 84, 32);
-    this.muteBtnText.setPosition(rightEdge - 84, 32);
+    this.sfxBg.setPosition(rightEdge - 84, 32);
+    this.sfxBtnText.setPosition(rightEdge - 84, 32);
 
-    let extraBtnShift = 0;
+    this.musicBg.setPosition(rightEdge - 136, 32);
+    this.musicBtnText.setPosition(rightEdge - 136, 32);
+
+    let extraBtnShift = 54;
     if (this.fsBg && this.fsIcon) {
-      extraBtnShift = 50;
-      const fsX = rightEdge - 134;
+      extraBtnShift = 104;
+      const fsX = rightEdge - 186;
       this.fsBg.setPosition(fsX, 32);
       this.drawFullscreenIcon(this.fsIcon, fsX, 32, mobileViewport.isFullscreen());
     }
@@ -470,11 +493,11 @@ export class HudScene extends Phaser.Scene {
       .setInteractive()
       .setDepth(40);
     const bg = this.add
-      .rectangle(cx, cy, 536, 420, 0x141b38, 1)
+      .rectangle(cx, cy, 536, 476, 0x141b38, 1)
       .setStrokeStyle(5, 0xe8f0ff)
       .setDepth(41);
     const title = this.add
-      .text(cx, cy - 148, 'PAUSED', {
+      .text(cx, cy - 184, 'PAUSED', {
         fontFamily: PIXEL_FONT,
         fontSize: '28px',
         color: '#ffe869',
@@ -484,20 +507,53 @@ export class HudScene extends Phaser.Scene {
       .setDepth(42);
 
     this.overlayObjects.push(dimmer, bg, title);
-    this.addOverlayButton(cx, cy - 56, 'RESUME', 0x2c8a4b, () => {
+    this.addOverlayButton(cx, cy - 102, 'RESUME', 0x2c8a4b, () => {
       this.clearOverlay();
       this.game.events.emit(HUD_EVENTS.ACTION_RESUME);
     });
-    this.addOverlayButton(cx, cy + 24, 'RESTART WORLD', 0x243466, () => {
+
+    // Side-by-side independent Music (BGM) & SFX toggles right inside the Pause menu
+    const bgmLabel = () => (soundEngine.isMusicMuted() ? 'BGM: OFF' : 'BGM: ON');
+    const sfxLabel = () => (soundEngine.isSfxMuted() ? 'SFX: OFF' : 'SFX: ON');
+
+    const bgmTxt = this.addOverlayButton(
+      cx - 94,
+      cy - 32,
+      bgmLabel(),
+      soundEngine.isMusicMuted() ? 0x3b2338 : 0x243466,
+      () => {
+        this.game.events.emit(HUD_EVENTS.TOGGLE_MUSIC);
+        bgmTxt.setText(bgmLabel());
+        bgmTxt.setColor(soundEngine.isMusicMuted() ? '#ff8e9e' : '#fff2b2');
+      },
+      176,
+    );
+    bgmTxt.setColor(soundEngine.isMusicMuted() ? '#ff8e9e' : '#fff2b2');
+
+    const sfxTxt = this.addOverlayButton(
+      cx + 94,
+      cy - 32,
+      sfxLabel(),
+      soundEngine.isSfxMuted() ? 0x3b2338 : 0x243466,
+      () => {
+        this.game.events.emit(HUD_EVENTS.TOGGLE_SFX);
+        sfxTxt.setText(sfxLabel());
+        sfxTxt.setColor(soundEngine.isSfxMuted() ? '#ff8e9e' : '#56f09f');
+      },
+      176,
+    );
+    sfxTxt.setColor(soundEngine.isSfxMuted() ? '#ff8e9e' : '#56f09f');
+
+    this.addOverlayButton(cx, cy + 40, 'RESTART WORLD', 0x243466, () => {
       this.clearOverlay();
       this.game.events.emit(HUD_EVENTS.ACTION_RESTART);
     });
-    this.addOverlayButton(cx, cy + 104, 'TITLE MENU', 0x5c2b3d, () => {
+    this.addOverlayButton(cx, cy + 114, 'TITLE MENU', 0x5c2b3d, () => {
       this.clearOverlay();
       this.game.events.emit(HUD_EVENTS.ACTION_TITLE);
     });
     const hint = this.add
-      .text(cx, cy + 174, '↑/↓ SELECT   ENTER CONFIRM   ESC RESUME', {
+      .text(cx, cy + 196, '↑/↓/←/→ SELECT   ENTER CONFIRM   ESC RESUME', {
         fontFamily: PIXEL_FONT,
         fontSize: '10px',
         color: '#9cb3e0',
@@ -628,17 +684,19 @@ export class HudScene extends Phaser.Scene {
     label: string,
     fill: number,
     onClick: () => void,
-  ): void {
+    width = 364,
+  ): Phaser.GameObjects.Text {
     const idx = this.overlayButtons.length;
+    const compact = width < 240;
     const rect = this.add
-      .rectangle(x, y, 364, 58, fill)
+      .rectangle(x, y, width, 56, fill)
       .setStrokeStyle(3, 0x9cb3e0)
       .setInteractive({ useHandCursor: true })
       .setDepth(43);
     const cursor = this.add
-      .text(x - 164, y, '▶', {
+      .text(x - width / 2 + (compact ? 12 : 18), y, '▶', {
         fontFamily: PIXEL_FONT,
-        fontSize: '15px',
+        fontSize: compact ? '12px' : '15px',
         color: '#ffe869',
         resolution: 2,
       })
@@ -646,9 +704,9 @@ export class HudScene extends Phaser.Scene {
       .setVisible(false)
       .setDepth(44);
     const txt = this.add
-      .text(x, y, label, {
+      .text(x + (compact ? 6 : 0), y, label, {
         fontFamily: PIXEL_FONT,
-        fontSize: '16px',
+        fontSize: compact ? '13px' : '16px',
         color: '#ffffff',
         resolution: 2,
       })
@@ -659,6 +717,7 @@ export class HudScene extends Phaser.Scene {
     rect.on('pointerdown', () => onClick());
     this.overlayButtons.push({ rect, cursor, onClick });
     this.overlayObjects.push(rect, cursor, txt);
+    return txt;
   }
 
   private applySnapshot(snap: HudSnapshot): void {
@@ -685,8 +744,17 @@ export class HudScene extends Phaser.Scene {
 
     this.shieldBadge.setVisible(Boolean(snap.hasHeartShield));
 
-    this.muteBtnText.setText(snap.muted ? '✕' : '♪');
-    this.muteBtnText.setColor(snap.muted ? '#ff7a8a' : '#fff2b2');
+    this.musicBtnText.setText(snap.musicMuted ? '♪✕' : '♪');
+    this.musicBtnText.setFontSize(snap.musicMuted ? '11px' : '15px');
+    this.musicBtnText.setColor(snap.musicMuted ? '#ff7a8a' : '#fff2b2');
+    this.musicBg.setFillStyle(snap.musicMuted ? 0x2b1422 : 0x141b38, 0.9);
+    this.musicBg.setStrokeStyle(3, snap.musicMuted ? 0x944252 : 0xfff2b2);
+
+    this.sfxBtnText.setText(snap.sfxMuted ? 'FX✕' : 'FX');
+    this.sfxBtnText.setFontSize(snap.sfxMuted ? '10px' : '11px');
+    this.sfxBtnText.setColor(snap.sfxMuted ? '#ff7a8a' : '#56f09f');
+    this.sfxBg.setFillStyle(snap.sfxMuted ? 0x2b1422 : 0x141b38, 0.9);
+    this.sfxBg.setStrokeStyle(3, snap.sfxMuted ? 0x944252 : 0x56f09f);
 
     if (snap.bossMaxHp && snap.bossMaxHp > 0 && (snap.bossHp ?? 0) > 0) {
       this.bossBarContainer.setVisible(true);
