@@ -118,7 +118,8 @@ export class PlayScene extends Phaser.Scene {
   private paused = false;
   private levelFinished = false;
   private gameOver = false;
-  private muted = false;
+  private musicMuted = false;
+  private sfxMuted = false;
 
   private bubbleText!: Phaser.GameObjects.Text;
   private shieldAura!: Phaser.GameObjects.Arc;
@@ -155,7 +156,9 @@ export class PlayScene extends Phaser.Scene {
     this.paused = false;
     this.levelFinished = false;
     this.gameOver = false;
-    this.muted = saveStore.get().muted;
+    const savedAudio = saveStore.get();
+    this.musicMuted = savedAudio.musicMuted;
+    this.sfxMuted = savedAudio.sfxMuted;
     this.enemies = [];
     this.sinkingCarpets = [];
     this.leafPiles = [];
@@ -265,7 +268,9 @@ export class PlayScene extends Phaser.Scene {
     this.game.events.emit(HUD_EVENTS.HIDE_OVERLAY);
 
     this.game.events.on(HUD_EVENTS.TOGGLE_PAUSE, this.togglePause, this);
-    this.game.events.on(HUD_EVENTS.TOGGLE_MUTE, this.toggleMute, this);
+    this.game.events.on(HUD_EVENTS.TOGGLE_MUTE, this.toggleMusicMute, this);
+    this.game.events.on(HUD_EVENTS.TOGGLE_MUSIC, this.toggleMusicMute, this);
+    this.game.events.on(HUD_EVENTS.TOGGLE_SFX, this.toggleSfxMute, this);
     this.game.events.on(HUD_EVENTS.ACTION_RESUME, this.handleOverlayResume, this);
     this.game.events.on(HUD_EVENTS.ACTION_RESTART, this.handleOverlayRestart, this);
     this.game.events.on(HUD_EVENTS.ACTION_TITLE, this.handleOverlayTitle, this);
@@ -275,7 +280,9 @@ export class PlayScene extends Phaser.Scene {
       touchControls.setGameplayActive(false);
       this.game.events.emit(HUD_EVENTS.HIDE_OVERLAY);
       this.game.events.off(HUD_EVENTS.TOGGLE_PAUSE, this.togglePause, this);
-      this.game.events.off(HUD_EVENTS.TOGGLE_MUTE, this.toggleMute, this);
+      this.game.events.off(HUD_EVENTS.TOGGLE_MUTE, this.toggleMusicMute, this);
+      this.game.events.off(HUD_EVENTS.TOGGLE_MUSIC, this.toggleMusicMute, this);
+      this.game.events.off(HUD_EVENTS.TOGGLE_SFX, this.toggleSfxMute, this);
       this.game.events.off(HUD_EVENTS.ACTION_RESUME, this.handleOverlayResume, this);
       this.game.events.off(HUD_EVENTS.ACTION_RESTART, this.handleOverlayRestart, this);
       this.game.events.off(HUD_EVENTS.ACTION_TITLE, this.handleOverlayTitle, this);
@@ -289,8 +296,11 @@ export class PlayScene extends Phaser.Scene {
     const dtMs = Math.min(delta, 40);
     const input = this.inputManager.poll();
 
-    if (input.mutePressed) {
-      this.toggleMute();
+    if (input.musicMutePressed) {
+      this.toggleMusicMute();
+    }
+    if (input.sfxMutePressed) {
+      this.toggleSfxMute();
     }
     if (input.pausePressed && !this.levelFinished && !this.gameOver) {
       this.togglePause();
@@ -1829,7 +1839,9 @@ export class PlayScene extends Phaser.Scene {
       levelTitle: stagePrefix,
       zoomiesReadyRatio,
       hasHeartShield: this.state.hasHeartShield,
-      muted: this.muted,
+      muted: this.musicMuted && this.sfxMuted,
+      musicMuted: this.musicMuted,
+      sfxMuted: this.sfxMuted,
       bossHp: inBossArena ? boss?.hp : 0,
       bossMaxHp: inBossArena ? boss?.maxHp : 0,
       bossName,
@@ -1886,8 +1898,18 @@ export class PlayScene extends Phaser.Scene {
     }
   }
 
-  private toggleMute(): void {
-    this.muted = soundEngine.toggleMute();
+  private toggleMusicMute(): void {
+    soundEngine.unlock();
+    this.musicMuted = soundEngine.toggleMusicMute();
+    this.emitHud(1);
+  }
+
+  private toggleSfxMute(): void {
+    soundEngine.unlock();
+    this.sfxMuted = soundEngine.toggleSfxMute();
+    if (!this.sfxMuted) {
+      soundEngine.playMenuSelect();
+    }
     this.emitHud(1);
   }
 

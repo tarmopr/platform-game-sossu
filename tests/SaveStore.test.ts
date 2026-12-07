@@ -35,6 +35,15 @@ describe('SaveStore persistence', () => {
     const reloaded = new SaveStore(mem);
     expect(reloaded.get().unlockedLevel).toBe(3);
     expect(reloaded.get().muted).toBe(true);
+    expect(reloaded.get().musicMuted).toBe(true);
+    expect(reloaded.get().sfxMuted).toBe(true);
     expect(reloaded.get().diamondsFoundIds.length).toBe(3);
+
+    // Independent Music vs SFX persistence
+    reloaded.setMusicMuted(false);
+    const reloadedMixed = new SaveStore(mem);
+    expect(reloadedMixed.get().musicMuted).toBe(false);
+    expect(reloadedMixed.get().sfxMuted).toBe(true);
+    expect(reloadedMixed.get().muted).toBe(false);
   });
 });

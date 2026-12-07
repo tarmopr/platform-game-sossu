@@ -3,6 +3,8 @@ export interface SaveData {
   bestScore: number;
   diamondsFoundIds: string[];
   muted: boolean;
+  musicMuted: boolean;
+  sfxMuted: boolean;
   touchControlsForced: boolean;
 }
 
@@ -14,6 +16,8 @@ const DEFAULT_SAVE: SaveData = {
   bestScore: 0,
   diamondsFoundIds: [],
   muted: false,
+  musicMuted: false,
+  sfxMuted: false,
   touchControlsForced: false,
 };
 
@@ -73,7 +77,25 @@ export class SaveStore {
   }
 
   public setMuted(muted: boolean): void {
-    this.cache = { ...this.cache, muted };
+    this.cache = { ...this.cache, muted, musicMuted: muted, sfxMuted: muted };
+    this.persist();
+  }
+
+  public setMusicMuted(musicMuted: boolean): void {
+    this.cache = {
+      ...this.cache,
+      musicMuted,
+      muted: musicMuted && this.cache.sfxMuted,
+    };
+    this.persist();
+  }
+
+  public setSfxMuted(sfxMuted: boolean): void {
+    this.cache = {
+      ...this.cache,
+      sfxMuted,
+      muted: this.cache.musicMuted && sfxMuted,
+    };
     this.persist();
   }
 
@@ -93,6 +115,11 @@ export class SaveStore {
       const raw = this.storage.getItem(STORAGE_KEY);
       if (!raw) return { ...DEFAULT_SAVE, diamondsFoundIds: [] };
       const parsed = JSON.parse(raw) as Partial<SaveData>;
+      const legacyMuted = Boolean(parsed.muted);
+      const musicMuted =
+        typeof parsed.musicMuted === 'boolean' ? parsed.musicMuted : legacyMuted;
+      const sfxMuted =
+        typeof parsed.sfxMuted === 'boolean' ? parsed.sfxMuted : legacyMuted;
       return {
         unlockedLevel:
           typeof parsed.unlockedLevel === 'number'
@@ -102,7 +129,9 @@ export class SaveStore {
         diamondsFoundIds: Array.isArray(parsed.diamondsFoundIds)
           ? parsed.diamondsFoundIds.filter((v): v is string => typeof v === 'string')
           : [],
-        muted: Boolean(parsed.muted),
+        muted: musicMuted && sfxMuted,
+        musicMuted,
+        sfxMuted,
         touchControlsForced: Boolean(parsed.touchControlsForced),
       };
     } catch {

@@ -12,6 +12,8 @@ export interface VirtualTouchState {
 export interface FullInputSnapshot extends MovementInput {
   pausePressed: boolean;
   mutePressed: boolean;
+  musicMutePressed: boolean;
+  sfxMutePressed: boolean;
 }
 
 /**
@@ -27,13 +29,15 @@ export class InputManager {
   private latchedBoof = false;
   private latchedZoomies = false;
   private latchedPause = false;
-  private latchedMute = false;
+  private latchedMusicMute = false;
+  private latchedSfxMute = false;
 
   private prevJumpHeld = false;
   private prevBoofHeld = false;
   private prevZoomiesHeld = false;
   private prevPauseHeld = false;
-  private prevMuteHeld = false;
+  private prevMusicMuteHeld = false;
+  private prevSfxMuteHeld = false;
 
   private touchState: VirtualTouchState = {
     left: false,
@@ -61,6 +65,7 @@ export class InputManager {
         ESC: kb.addKey(Phaser.Input.Keyboard.KeyCodes.ESC),
         P: kb.addKey(Phaser.Input.Keyboard.KeyCodes.P),
         M: kb.addKey(Phaser.Input.Keyboard.KeyCodes.M),
+        N: kb.addKey(Phaser.Input.Keyboard.KeyCodes.N),
       };
 
       const onKeyDown = (event: KeyboardEvent) => {
@@ -87,7 +92,10 @@ export class InputManager {
             this.latchedPause = true;
             break;
           case 'KeyM':
-            this.latchedMute = true;
+            this.latchedMusicMute = true;
+            break;
+          case 'KeyN':
+            this.latchedSfxMute = true;
             break;
         }
       };
@@ -148,7 +156,11 @@ export class InputManager {
       Boolean(this.keys.P?.isDown) ||
       gp.pause;
 
-    const muteHeld = Boolean(this.keys.M?.isDown);
+    const musicMuteHeld = Boolean(this.keys.M?.isDown);
+    const sfxMuteHeld = Boolean(this.keys.N?.isDown);
+
+    const musicMutePressed = this.latchedMusicMute || (musicMuteHeld && !this.prevMusicMuteHeld);
+    const sfxMutePressed = this.latchedSfxMute || (sfxMuteHeld && !this.prevSfxMuteHeld);
 
     const snapshot: FullInputSnapshot = {
       moveX,
@@ -157,20 +169,24 @@ export class InputManager {
       boofPressed: this.latchedBoof || (boofHeld && !this.prevBoofHeld),
       zoomiesPressed: this.latchedZoomies || (zoomiesHeld && !this.prevZoomiesHeld),
       pausePressed: this.latchedPause || (pauseHeld && !this.prevPauseHeld),
-      mutePressed: this.latchedMute || (muteHeld && !this.prevMuteHeld),
+      mutePressed: musicMutePressed,
+      musicMutePressed,
+      sfxMutePressed,
     };
 
     this.latchedJump = false;
     this.latchedBoof = false;
     this.latchedZoomies = false;
     this.latchedPause = false;
-    this.latchedMute = false;
+    this.latchedMusicMute = false;
+    this.latchedSfxMute = false;
 
     this.prevJumpHeld = jumpHeld;
     this.prevBoofHeld = boofHeld;
     this.prevZoomiesHeld = zoomiesHeld;
     this.prevPauseHeld = pauseHeld;
-    this.prevMuteHeld = muteHeld;
+    this.prevMusicMuteHeld = musicMuteHeld;
+    this.prevSfxMuteHeld = sfxMuteHeld;
 
     return snapshot;
   }

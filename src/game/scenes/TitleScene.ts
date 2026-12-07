@@ -41,8 +41,10 @@ export class TitleScene extends Phaser.Scene {
   private titleSub!: Phaser.GameObjects.Text;
   private tagline!: Phaser.GameObjects.Text;
   private saveBadge!: Phaser.GameObjects.Text;
-  private muteRect!: Phaser.GameObjects.Rectangle;
-  private muteLabel!: Phaser.GameObjects.Text;
+  private musicRect!: Phaser.GameObjects.Rectangle;
+  private musicLabel!: Phaser.GameObjects.Text;
+  private sfxRect!: Phaser.GameObjects.Rectangle;
+  private sfxLabel!: Phaser.GameObjects.Text;
   private fsRect?: Phaser.GameObjects.Rectangle;
   private fsLabel?: Phaser.GameObjects.Text;
   private installBtn?: Phaser.GameObjects.Container;
@@ -168,31 +170,45 @@ export class TitleScene extends Phaser.Scene {
       },
     );
 
-    // Mute toggle button (top right)
-    this.muteRect = this.add
-      .rectangle(w - 96, 40, 152, 44, 0x141b38, 0.9)
-      .setStrokeStyle(3, 0xe8f0ff)
+    // Independent SFX & Music (BGM) toggle buttons (top right)
+    this.sfxRect = this.add
+      .rectangle(w - 84, 40, 132, 44, 0x141b38, 0.9)
+      .setStrokeStyle(3, soundEngine.isSfxMuted() ? 0xff7a8a : 0x56f09f)
       .setInteractive({ useHandCursor: true });
-    this.muteLabel = this.add
-      .text(w - 96, 40, soundEngine.isMuted() ? 'SFX: OFF' : 'SFX: ON', {
+    this.sfxLabel = this.add
+      .text(w - 84, 40, soundEngine.isSfxMuted() ? 'SFX: OFF' : 'SFX: ON', {
         fontFamily: PIXEL_FONT,
-        fontSize: '14px',
-        color: soundEngine.isMuted() ? '#ff8e9e' : '#56f09f',
+        fontSize: '12px',
+        color: soundEngine.isSfxMuted() ? '#ff8e9e' : '#56f09f',
         resolution: 2,
       })
       .setOrigin(0.5);
-    this.muteRect.on('pointerdown', () => this.toggleMute());
+    this.sfxRect.on('pointerdown', () => this.toggleSfxMute());
 
-    // Fullscreen button (top right, left of SFX)
+    this.musicRect = this.add
+      .rectangle(w - 226, 40, 132, 44, 0x141b38, 0.9)
+      .setStrokeStyle(3, soundEngine.isMusicMuted() ? 0xff7a8a : 0xfff2b2)
+      .setInteractive({ useHandCursor: true });
+    this.musicLabel = this.add
+      .text(w - 226, 40, soundEngine.isMusicMuted() ? 'BGM: OFF' : 'BGM: ON', {
+        fontFamily: PIXEL_FONT,
+        fontSize: '12px',
+        color: soundEngine.isMusicMuted() ? '#ff8e9e' : '#fff2b2',
+        resolution: 2,
+      })
+      .setOrigin(0.5);
+    this.musicRect.on('pointerdown', () => this.toggleMusicMute());
+
+    // Fullscreen button (top right, left of BGM)
     if (mobileViewport.isFullscreenSupported()) {
       this.fsRect = this.add
-        .rectangle(w - 266, 40, 168, 44, 0x141b38, 0.9)
+        .rectangle(w - 374, 40, 144, 44, 0x141b38, 0.9)
         .setStrokeStyle(3, 0x68f4ff)
         .setInteractive({ useHandCursor: true });
       this.fsLabel = this.add
-        .text(w - 266, 40, 'FULLSCREEN', {
+        .text(w - 374, 40, 'FULLSCREEN', {
           fontFamily: PIXEL_FONT,
-          fontSize: '12px',
+          fontSize: '11px',
           color: '#68f4ff',
           resolution: 2,
         })
@@ -328,10 +344,24 @@ export class TitleScene extends Phaser.Scene {
     });
   }
 
-  private toggleMute(): void {
-    const muted = soundEngine.toggleMute();
-    this.muteLabel.setText(muted ? 'SFX: OFF' : 'SFX: ON');
-    this.muteLabel.setColor(muted ? '#ff8e9e' : '#56f09f');
+  private toggleMusicMute(): void {
+    soundEngine.unlock();
+    const muted = soundEngine.toggleMusicMute();
+    this.musicLabel.setText(muted ? 'BGM: OFF' : 'BGM: ON');
+    this.musicLabel.setColor(muted ? '#ff8e9e' : '#fff2b2');
+    this.musicRect.setStrokeStyle(3, muted ? 0xff7a8a : 0xfff2b2);
+    soundEngine.playMenuMove();
+  }
+
+  private toggleSfxMute(): void {
+    soundEngine.unlock();
+    const muted = soundEngine.toggleSfxMute();
+    this.sfxLabel.setText(muted ? 'SFX: OFF' : 'SFX: ON');
+    this.sfxLabel.setColor(muted ? '#ff8e9e' : '#56f09f');
+    this.sfxRect.setStrokeStyle(3, muted ? 0xff7a8a : 0x56f09f);
+    if (!muted) {
+      soundEngine.playMenuSelect();
+    }
   }
 
   private handleKeyDown(event: KeyboardEvent): void {
@@ -351,7 +381,11 @@ export class TitleScene extends Phaser.Scene {
     }
 
     if (code === 'KeyM' && this.activeModalKind === 'none') {
-      this.toggleMute();
+      this.toggleMusicMute();
+      return;
+    }
+    if (code === 'KeyN' && this.activeModalKind === 'none') {
+      this.toggleSfxMute();
       return;
     }
 
@@ -556,12 +590,15 @@ export class TitleScene extends Phaser.Scene {
 
     this.saveBadge.setX(28 + leftEdge);
 
-    this.muteRect.setX(rightEdge - 96);
-    this.muteLabel.setX(rightEdge - 96);
+    this.sfxRect.setX(rightEdge - 84);
+    this.sfxLabel.setX(rightEdge - 84);
+
+    this.musicRect.setX(rightEdge - 226);
+    this.musicLabel.setX(rightEdge - 226);
 
     if (this.fsRect && this.fsLabel) {
-      this.fsRect.setX(rightEdge - 266);
-      this.fsLabel.setX(rightEdge - 266);
+      this.fsRect.setX(rightEdge - 374);
+      this.fsLabel.setX(rightEdge - 374);
       this.fsLabel.setText(mobileViewport.isFullscreen() ? 'EXIT FULL' : 'FULLSCREEN');
     }
 
@@ -784,6 +821,7 @@ export class TitleScene extends Phaser.Scene {
           'JUMP:     Space / W / Up (Gamepad A) — Double Jump in mid-air!',
           'BOOF!:    Z / J / F      (Gamepad X) — High-pitched Sheltie bark',
           'ZOOMIES:  Shift / X / K  (Gamepad B) — Smash enemies & crates!',
+          'AUDIO:    M (Toggle Music) / N (Toggle SFX)',
           'MENUS:    Arrows / WASD + Enter / Space + Esc',
           '',
           'SHELTIE TRAITS & TIPS:',
