@@ -14,8 +14,9 @@ export const LEVEL_1_PINE_FOREST: LevelData = {
   subtitle: 'World 1 • Lush Mountains & Wildflowers',
   theme: 'forest',
   backgroundKey: 'bg-forest',
-  storyCardKey: 'card-tv-critic',
-  storyCaption: 'Sõssu watched the TV platformer, gave a curious "boof?", and bounded into the forest!',
+  storyCardKey: 'card-pine-forest',
+  storyCaption:
+    'Sõssu bounded along the mossy forest log, spotted a shiny bone, and set off with zoomies ready!',
   width: 2880,
   spawn: { x: 88, y: 218 },
   platforms: [

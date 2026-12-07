@@ -40,6 +40,7 @@ type ActiveOverlayState =
 export class HudScene extends Phaser.Scene {
   private portrait!: Phaser.GameObjects.Image;
   private hpLabel!: Phaser.GameObjects.Text;
+  private shieldBadge!: Phaser.GameObjects.Text;
   private hearts: Phaser.GameObjects.Image[] = [];
   private diamonds: Phaser.GameObjects.Image[] = [];
   private bonesText!: Phaser.GameObjects.Text;
@@ -56,6 +57,7 @@ export class HudScene extends Phaser.Scene {
   private pauseBtnText!: Phaser.GameObjects.Text;
   private bossBarContainer!: Phaser.GameObjects.Container;
   private bossBarFill!: Phaser.GameObjects.Rectangle;
+  private bossTitleText!: Phaser.GameObjects.Text;
 
   private overlayObjects: Phaser.GameObjects.GameObject[] = [];
   private overlayKeyHandler?: (event: KeyboardEvent) => void;
@@ -66,17 +68,17 @@ export class HudScene extends Phaser.Scene {
   }
 
   public create(): void {
-    // Top-left 96x96 framed portrait of Sõssu
-    this.portrait = this.add.image(66, 66, 'ui-portrait-sossu').setDepth(10);
+    // Slim 72px top HUD: crisp 64x64 framed portrait of real Sõssu
+    this.portrait = this.add.image(48, 44, 'ui-portrait-sossu').setDisplaySize(64, 64).setDepth(10);
 
-    // HP label + 8 HD pixel hearts
+    // HP label + 8 compact crisp pixel hearts
     this.hpLabel = this.add
-      .text(128, 22, 'HP', {
+      .text(94, 16, 'HP', {
         fontFamily: PIXEL_FONT,
-        fontSize: '18px',
+        fontSize: '14px',
         color: '#ffffff',
         stroke: '#141b38',
-        strokeThickness: 6,
+        strokeThickness: 5,
         resolution: 2,
       })
       .setDepth(10);
@@ -84,41 +86,53 @@ export class HudScene extends Phaser.Scene {
     this.hearts = [];
     for (let i = 0; i < 8; i++) {
       const h = this.add
-        .image(194 + i * 32, 32, 'ui-heart-full')
-        .setScale(0.92)
+        .image(144 + i * 26, 24, 'ui-heart-full')
+        .setScale(0.76)
         .setDepth(10);
       this.hearts.push(h);
     }
 
-    // BONES counter
+    // Pink Heart Cushion Shield badge (visible when Shaggy Pink Heart Shield is active!)
+    this.shieldBadge = this.add
+      .text(364, 16, '♥ SHIELD', {
+        fontFamily: PIXEL_FONT,
+        fontSize: '11px',
+        color: '#ff85c0',
+        stroke: '#141b38',
+        strokeThickness: 4,
+        resolution: 2,
+      })
+      .setVisible(false)
+      .setDepth(10);
+
+    // BONES & SCORE on one sleek second row (frees +40px of sky!)
     this.bonesText = this.add
-      .text(128, 56, 'BONES: 0', {
-        fontFamily: PIXEL_FONT,
-        fontSize: '18px',
-        color: '#ffd84d',
-        stroke: '#141b38',
-        strokeThickness: 6,
-        resolution: 2,
-      })
-      .setDepth(10);
-
-    // SCORE counter
-    this.scoreText = this.add
-      .text(128, 88, 'SCORE: 000000', {
-        fontFamily: PIXEL_FONT,
-        fontSize: '18px',
-        color: '#ffffff',
-        stroke: '#141b38',
-        strokeThickness: 6,
-        resolution: 2,
-      })
-      .setDepth(10);
-
-    // World label centered cleanly between hearts and diamond slots
-    this.levelLabel = this.add
-      .text(680, 24, '', {
+      .text(94, 48, 'BONES: 0', {
         fontFamily: PIXEL_FONT,
         fontSize: '14px',
+        color: '#ffd84d',
+        stroke: '#141b38',
+        strokeThickness: 5,
+        resolution: 2,
+      })
+      .setDepth(10);
+
+    this.scoreText = this.add
+      .text(244, 48, 'SCORE: 000000', {
+        fontFamily: PIXEL_FONT,
+        fontSize: '14px',
+        color: '#ffffff',
+        stroke: '#141b38',
+        strokeThickness: 5,
+        resolution: 2,
+      })
+      .setDepth(10);
+
+    // World label centered cleanly between left & right clusters
+    this.levelLabel = this.add
+      .text(680, 18, '', {
+        fontFamily: PIXEL_FONT,
+        fontSize: '13px',
         color: '#fff5cc',
         stroke: '#141b38',
         strokeThickness: 5,
@@ -131,8 +145,8 @@ export class HudScene extends Phaser.Scene {
     this.diamonds = [];
     for (let i = 0; i < 3; i++) {
       const d = this.add
-        .image(0, 40, 'item-diamond')
-        .setScale(0.88)
+        .image(0, 26, 'item-diamond')
+        .setScale(0.76)
         .setTint(0x283554)
         .setAlpha(0.65)
         .setDepth(10);
@@ -141,9 +155,9 @@ export class HudScene extends Phaser.Scene {
 
     // Zoomies readiness bar
     this.zoomLabel = this.add
-      .text(0, 68, 'ZOOM', {
+      .text(0, 50, 'ZOOM', {
         fontFamily: PIXEL_FONT,
-        fontSize: '12px',
+        fontSize: '11px',
         color: '#b8f7ff',
         stroke: '#141b38',
         strokeThickness: 4,
@@ -152,18 +166,18 @@ export class HudScene extends Phaser.Scene {
       .setDepth(10);
 
     this.zoomBg = this.add
-      .rectangle(0, 76, 128, 16, 0x141b38, 0.92)
+      .rectangle(0, 57, 118, 14, 0x141b38, 0.92)
       .setStrokeStyle(2, 0xe8f0ff)
       .setDepth(10);
     this.zoomiesFill = this.add
-      .rectangle(0, 76, 120, 10, 0x56f09f, 1)
+      .rectangle(0, 57, 110, 8, 0x56f09f, 1)
       .setOrigin(0, 0.5)
       .setDepth(11);
 
     // Optional Fullscreen button (pixel-drawn 4-corner bracket icon — zero font tofu risk)
     if (mobileViewport.isFullscreenSupported()) {
       this.fsBg = this.add
-        .rectangle(0, 40, 44, 40, 0x141b38, 0.88)
+        .rectangle(0, 32, 40, 36, 0x141b38, 0.88)
         .setStrokeStyle(3, 0xe8f0ff)
         .setInteractive({ useHandCursor: true })
         .setDepth(10);
@@ -175,14 +189,14 @@ export class HudScene extends Phaser.Scene {
 
     // Mute & Pause buttons (top-right corner)
     this.muteBg = this.add
-      .rectangle(0, 40, 44, 40, 0x141b38, 0.88)
+      .rectangle(0, 32, 40, 36, 0x141b38, 0.88)
       .setStrokeStyle(3, 0xe8f0ff)
       .setInteractive({ useHandCursor: true })
       .setDepth(10);
     this.muteBtnText = this.add
-      .text(0, 40, '♪', {
+      .text(0, 32, '♪', {
         fontFamily: PIXEL_FONT,
-        fontSize: '18px',
+        fontSize: '16px',
         color: '#fff2b2',
         resolution: 2,
       })
@@ -191,14 +205,14 @@ export class HudScene extends Phaser.Scene {
     this.muteBg.on('pointerdown', () => this.game.events.emit(HUD_EVENTS.TOGGLE_MUTE));
 
     this.pauseBg = this.add
-      .rectangle(0, 40, 44, 40, 0x141b38, 0.88)
+      .rectangle(0, 32, 40, 36, 0x141b38, 0.88)
       .setStrokeStyle(3, 0xe8f0ff)
       .setInteractive({ useHandCursor: true })
       .setDepth(10);
     this.pauseBtnText = this.add
-      .text(0, 40, '||', {
+      .text(0, 32, '||', {
         fontFamily: PIXEL_FONT,
-        fontSize: '16px',
+        fontSize: '14px',
         color: '#ffffff',
         resolution: 2,
       })
@@ -208,15 +222,15 @@ export class HudScene extends Phaser.Scene {
 
     // Boss HP bar
     const barBg = this.add
-      .rectangle(0, 0, 360, 24, 0x141b38, 0.94)
+      .rectangle(0, 0, 360, 22, 0x141b38, 0.94)
       .setStrokeStyle(3, 0xff5e73);
     this.bossBarFill = this.add
-      .rectangle(-172, 0, 344, 14, 0xff3b4d, 1)
+      .rectangle(-172, 0, 344, 12, 0xff3b4d, 1)
       .setOrigin(0, 0.5);
-    const bossTitle = this.add
-      .text(0, -28, 'MEGA ROBO-VAC', {
+    this.bossTitleText = this.add
+      .text(0, -24, 'MEGA ROBO-VAC', {
         fontFamily: PIXEL_FONT,
-        fontSize: '14px',
+        fontSize: '13px',
         color: '#ff9ea8',
         stroke: '#141b38',
         strokeThickness: 5,
@@ -224,7 +238,7 @@ export class HudScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
     this.bossBarContainer = this.add
-      .container(this.scale.width / 2, 108, [barBg, this.bossBarFill, bossTitle])
+      .container(this.scale.width / 2, 84, [barBg, this.bossBarFill, this.bossTitleText])
       .setVisible(false)
       .setDepth(15);
 
@@ -265,45 +279,46 @@ export class HudScene extends Phaser.Scene {
     const leftPad = safe.left;
     const rightEdge = width - safe.right;
 
-    // Left HUD cluster
-    this.portrait.setPosition(66 + leftPad, 66);
-    this.hpLabel.setPosition(128 + leftPad, 22);
+    // Slim Left HUD cluster
+    this.portrait.setPosition(48 + leftPad, 44);
+    this.hpLabel.setPosition(94 + leftPad, 16);
     for (let i = 0; i < this.hearts.length; i++) {
-      this.hearts[i].setPosition(194 + leftPad + i * 32, 32);
+      this.hearts[i].setPosition(144 + leftPad + i * 26, 24);
     }
-    this.bonesText.setPosition(128 + leftPad, 56);
-    this.scoreText.setPosition(128 + leftPad, 88);
+    this.shieldBadge.setPosition(358 + leftPad, 16);
+    this.bonesText.setPosition(94 + leftPad, 48);
+    this.scoreText.setPosition(244 + leftPad, 48);
 
-    // Right HUD cluster
-    this.pauseBg.setPosition(rightEdge - 40, 40);
-    this.pauseBtnText.setPosition(rightEdge - 40, 40);
+    // Slim Right HUD cluster
+    this.pauseBg.setPosition(rightEdge - 34, 32);
+    this.pauseBtnText.setPosition(rightEdge - 34, 32);
 
-    this.muteBg.setPosition(rightEdge - 96, 40);
-    this.muteBtnText.setPosition(rightEdge - 96, 40);
+    this.muteBg.setPosition(rightEdge - 84, 32);
+    this.muteBtnText.setPosition(rightEdge - 84, 32);
 
     let extraBtnShift = 0;
     if (this.fsBg && this.fsIcon) {
-      extraBtnShift = 56;
-      const fsX = rightEdge - 152;
-      this.fsBg.setPosition(fsX, 40);
-      this.drawFullscreenIcon(this.fsIcon, fsX, 40, mobileViewport.isFullscreen());
+      extraBtnShift = 50;
+      const fsX = rightEdge - 134;
+      this.fsBg.setPosition(fsX, 32);
+      this.drawFullscreenIcon(this.fsIcon, fsX, 32, mobileViewport.isFullscreen());
     }
 
     for (let i = 0; i < this.diamonds.length; i++) {
-      this.diamonds[i].setPosition(rightEdge - 268 - extraBtnShift + i * 44, 40);
+      this.diamonds[i].setPosition(rightEdge - 240 - extraBtnShift + i * 38, 26);
     }
 
-    this.zoomLabel.setPosition(rightEdge - 294 - extraBtnShift, 68);
-    this.zoomBg.setPosition(rightEdge - 160 - extraBtnShift, 76);
-    this.zoomiesFill.setPosition(rightEdge - 220 - extraBtnShift, 76);
+    this.zoomLabel.setPosition(rightEdge - 270 - extraBtnShift, 50);
+    this.zoomBg.setPosition(rightEdge - 150 - extraBtnShift, 57);
+    this.zoomiesFill.setPosition(rightEdge - 205 - extraBtnShift, 57);
 
-    // Center world title cleanly between hearts and right cluster
-    const leftClusterEnd = 194 + leftPad + 7 * 32 + 24;
-    const rightClusterStart = rightEdge - 294 - extraBtnShift - 16;
-    this.levelLabel.setPosition(Math.round((leftClusterEnd + rightClusterStart) / 2), 24);
+    // Center world title cleanly between left and right clusters
+    const leftClusterEnd = 420 + leftPad;
+    const rightClusterStart = rightEdge - 270 - extraBtnShift - 14;
+    this.levelLabel.setPosition(Math.round((leftClusterEnd + rightClusterStart) / 2), 18);
 
     // Boss HP bar centered across full viewport width
-    this.bossBarContainer.setPosition(width / 2, 108);
+    this.bossBarContainer.setPosition(width / 2, 84);
   }
 
   private drawFullscreenIcon(
@@ -499,7 +514,7 @@ export class HudScene extends Phaser.Scene {
       .setStrokeStyle(5, 0x56f09f)
       .setDepth(41);
     const title = this.add
-      .text(cx, cy - 144, 'WORLD CLEAR! ★', {
+      .text(cx, cy - 152, 'WORLD CLEAR! ★', {
         fontFamily: PIXEL_FONT,
         fontSize: '26px',
         color: '#ffe869',
@@ -507,24 +522,28 @@ export class HudScene extends Phaser.Scene {
       })
       .setOrigin(0.5)
       .setDepth(42);
+    const victorySossu = this.add
+      .image(cx - 216, cy - 20, 'sossu-heart-victory')
+      .setScale(1.15)
+      .setDepth(42);
     const stats = this.add
       .text(
-        cx,
-        cy - 44,
-        `BONES: ${data.bones}   DIAMONDS: ${data.diamondsFound}/3\nCLEAR BONUS: +${data.bonus}\nTOTAL SCORE: ${data.score}`,
+        cx + 64,
+        cy - 32,
+        `BONES: ${data.bones}\nDIAMONDS: ${data.diamondsFound}/3\nBONUS: +${data.bonus}\nSCORE: ${data.score}`,
         {
           fontFamily: PIXEL_FONT,
-          fontSize: '16px',
+          fontSize: '15px',
           color: '#ffffff',
-          align: 'center',
-          lineSpacing: 16,
+          align: 'left',
+          lineSpacing: 14,
           resolution: 2,
         },
       )
       .setOrigin(0.5)
       .setDepth(42);
 
-    this.overlayObjects.push(dimmer, bg, title, stats);
+    this.overlayObjects.push(dimmer, bg, title, victorySossu, stats);
 
     const doNext = () => {
       this.clearOverlay();
@@ -591,14 +610,17 @@ export class HudScene extends Phaser.Scene {
     }
 
     const ratio = Phaser.Math.Clamp(snap.zoomiesReadyRatio, 0, 1);
-    this.zoomiesFill.width = Math.round(120 * ratio);
+    this.zoomiesFill.width = Math.round(110 * ratio);
     this.zoomiesFill.fillColor = ratio >= 1 ? 0x56f09f : 0xf6c453;
+
+    this.shieldBadge.setVisible(Boolean(snap.hasHeartShield));
 
     this.muteBtnText.setText(snap.muted ? '✕' : '♪');
     this.muteBtnText.setColor(snap.muted ? '#ff7a8a' : '#fff2b2');
 
     if (snap.bossMaxHp && snap.bossMaxHp > 0 && (snap.bossHp ?? 0) > 0) {
       this.bossBarContainer.setVisible(true);
+      this.bossTitleText.setText(snap.bossName ?? 'MEGA ROBO-VAC');
       this.bossBarFill.width = Math.round(
         344 * Phaser.Math.Clamp((snap.bossHp ?? 0) / snap.bossMaxHp, 0, 1),
       );

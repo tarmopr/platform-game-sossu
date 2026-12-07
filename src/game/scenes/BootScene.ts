@@ -63,10 +63,21 @@ export class BootScene extends Phaser.Scene {
       repeat: -1,
     });
 
+    this.ensureAnim('sossu-lounge', {
+      frames: this.anims.generateFrameNumbers('sossu-lounge-sheet', { start: 0, end: 3 }),
+      frameRate: 2.8,
+      repeat: -1,
+    });
+
     this.ensureAnim('sossu-sleep', {
       frames: this.anims.generateFrameNumbers('sossu-sleep-sheet', { start: 0, end: 3 }),
       frameRate: 2.0,
       repeat: -1,
+    });
+
+    this.ensureAnim('sossu-zoomies', {
+      frames: [{ key: 'sossu-action-sheet', frame: 2 }],
+      frameRate: 1,
     });
 
     // Natural 4-paw walking cycle when starting to move
@@ -147,6 +158,30 @@ export class BootScene extends Phaser.Scene {
       repeat: -1,
     });
 
+    this.ensureAnim('enemy-frost-shroom-walk', {
+      frames: this.anims.generateFrameNumbers('enemy-frost-shroom-sheet', { start: 0, end: 3 }),
+      frameRate: 6.5,
+      repeat: -1,
+    });
+
+    this.ensureAnim('enemy-snowball-roll', {
+      frames: this.anims.generateFrameNumbers('enemy-snowball-sheet', { start: 0, end: 3 }),
+      frameRate: 10,
+      repeat: -1,
+    });
+
+    this.ensureAnim('npc-husky-wag', {
+      frames: this.anims.generateFrameNumbers('npc-husky-sheet', { start: 0, end: 3 }),
+      frameRate: 6.5,
+      repeat: -1,
+    });
+
+    this.ensureAnim('boss-snowman-stomp', {
+      frames: this.anims.generateFrameNumbers('boss-snowman-sheet', { start: 0, end: 3 }),
+      frameRate: 5.5,
+      repeat: -1,
+    });
+
     // --- Sparkling Animated Collectibles ---
     this.ensureAnim('item-bone-shine', {
       frames: this.anims.generateFrameNumbers('item-bone-sheet', { start: 0, end: 3 }),
@@ -163,6 +198,18 @@ export class BootScene extends Phaser.Scene {
     this.ensureAnim('item-heart-pulse', {
       frames: this.anims.generateFrameNumbers('item-heart-treat-sheet', { start: 0, end: 3 }),
       frameRate: 5,
+      repeat: -1,
+    });
+
+    this.ensureAnim('item-candy-cane-shine', {
+      frames: this.anims.generateFrameNumbers('item-candy-cane-sheet', { start: 0, end: 3 }),
+      frameRate: 6,
+      repeat: -1,
+    });
+
+    this.ensureAnim('item-pink-heart-pulse', {
+      frames: this.anims.generateFrameNumbers('item-pink-heart-cushion-sheet', { start: 0, end: 3 }),
+      frameRate: 5.5,
       repeat: -1,
     });
   }

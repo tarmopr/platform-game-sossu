@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
+import { buildV2Assets } from './build-v2-assets.mjs';
 
 const ROOT = process.cwd();
 const RAW_DIR = path.join(ROOT, 'scripts', 'raw-assets');
@@ -1383,7 +1384,8 @@ async function main() {
   await processGeneratedSheets();
   await buildSossuSitAndSleepSheets();
   await buildEnemyAnimationSheets();
-  console.log('✓ All Sõssu uniform-scale HD assets, animated collectibles & sit/sleep sheets built!');
+  await buildV2Assets({ ROOT, RAW_DIR, OUT_DIR });
+  console.log('✓ All v2.0.0 Real-Sõssu sprites, title/story cards, Winter tiles & King Frosty-Bump assets built!');
 }
 
 main().catch((err) => {

@@ -51,7 +51,7 @@ describe('MovementController (Sõssu Mario-feel & Sheltie abilities)', () => {
     expect(Math.abs(cutRes.vy)).toBeLessThan(Math.abs(PHYSICS_CONFIG.jumpVelocity));
   });
 
-  it('transitions smoothly through stand -> sit (5s) -> sleep (+10s sitting = 15s) when idle and wakes on input', () => {
+  it('transitions smoothly through stand -> sit (5s) -> royal lounge (10s) -> sleep (15s) when idle and wakes on input', () => {
     const mc = new MovementController();
     let res = mc.step(4800, idleInput, { grounded: true });
     expect(res.idleStage).toBe('stand');
@@ -59,10 +59,10 @@ describe('MovementController (Sõssu Mario-feel & Sheltie abilities)', () => {
     res = mc.step(400, idleInput, { grounded: true }); // 5.2s total
     expect(res.idleStage).toBe('sit');
 
-    res = mc.step(9000, idleInput, { grounded: true }); // 14.2s total (still sitting!)
-    expect(res.idleStage).toBe('sit');
+    res = mc.step(5000, idleInput, { grounded: true }); // 10.2s total -> royal crossed-paws lounge!
+    expect(res.idleStage).toBe('lounge');
 
-    res = mc.step(1000, idleInput, { grounded: true }); // 15.2s total -> sleeping!
+    res = mc.step(5000, idleInput, { grounded: true }); // 15.2s total -> sleeping!
     expect(res.idleStage).toBe('sleep');
 
     // Any movement wakes Sõssu immediately
@@ -197,6 +197,20 @@ describe('MovementController (Sõssu Mario-feel & Sheltie abilities)', () => {
 
     // Chasing a cat accelerates remaining cooldown
     mc.step(300, idleInput, { grounded: true, chasingCat: true });
+    expect(mc.isZoomiesReady()).toBe(true);
+  });
+
+  it('keeps Zoomies attack grace window active briefly after dash and refunds cooldown on smash', () => {
+    const mc = new MovementController();
+    const start = mc.step(16, { ...idleInput, zoomiesPressed: true }, { grounded: true });
+    expect(start.isZoomiesAttacking).toBe(true);
+
+    // Finish active dash duration; 95ms grace buffer still protects Sõssu
+    mc.step(PHYSICS_CONFIG.zoomiesDurationMs, idleInput, { grounded: true });
+    expect(mc.isZoomiesAttacking()).toBe(true);
+
+    // Refunding 100% cooldown (e.g. Peppermint Candy Cane / Husky friend) makes Zoomies ready immediately
+    mc.refundZoomiesCooldown(1);
     expect(mc.isZoomiesReady()).toBe(true);
   });
 

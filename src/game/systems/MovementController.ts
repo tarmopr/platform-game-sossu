@@ -4,7 +4,7 @@ export type Facing = -1 | 1;
 
 export type BoofAction = 'none' | 'boof' | 'play-bow';
 
-export type IdleStage = 'stand' | 'sit' | 'sleep';
+export type IdleStage = 'stand' | 'sit' | 'lounge' | 'sleep';
 
 export interface MovementInput {
   moveX: number; // -1, 0, or 1
@@ -19,6 +19,7 @@ export interface MovementContext {
   nearFriendlyDog?: boolean;
   nearSecret?: boolean;
   chasingCat?: boolean;
+  onIce?: boolean;
 }
 
 export interface MovementStepResult {
@@ -31,6 +32,7 @@ export interface MovementStepResult {
   boofAction: BoofAction;
   zoomiesStarted: boolean;
   isZoomiesActive: boolean;
+  isZoomiesAttacking: boolean;
   isCurious: boolean;
   isSpinning: boolean;
   idleStage: IdleStage;
@@ -55,6 +57,7 @@ export class MovementController {
   private boofCooldownMs = 0;
   private boofActiveMs = 0;
   private zoomiesActiveMs = 0;
+  private zoomiesGraceMs = 0;
   private zoomiesCooldownMs = 0;
   private idleNearSecretMs = 0;
   private idleStillMs = 0;
@@ -72,6 +75,7 @@ export class MovementController {
     this.boofCooldownMs = 0;
     this.boofActiveMs = 0;
     this.zoomiesActiveMs = 0;
+    this.zoomiesGraceMs = 0;
     this.zoomiesCooldownMs = 0;
     this.idleNearSecretMs = 0;
     this.idleStillMs = 0;
@@ -117,6 +121,18 @@ export class MovementController {
     return this.zoomiesCooldownMs <= 0 && this.zoomiesActiveMs <= 0;
   }
 
+  public isZoomiesAttacking(): boolean {
+    return this.zoomiesActiveMs > 0 || this.zoomiesGraceMs > 0;
+  }
+
+  /**
+   * Refunds a fraction (0..1) of Zoomies cooldown (e.g., 0.35 on enemy smash, 1.0 on Candy Cane / Husky).
+   */
+  public refundZoomiesCooldown(fraction: number): void {
+    const amount = Math.max(0, Math.min(1, fraction)) * PHYSICS_CONFIG.zoomiesCooldownMs;
+    this.zoomiesCooldownMs = Math.max(0, this.zoomiesCooldownMs - amount);
+  }
+
   public step(
     dtMs: number,
     input: MovementInput,
@@ -148,6 +164,7 @@ export class MovementController {
     this.boofCooldownMs = Math.max(0, this.boofCooldownMs - dtMs);
     this.boofActiveMs = Math.max(0, this.boofActiveMs - dtMs);
     this.zoomiesCooldownMs = Math.max(0, this.zoomiesCooldownMs - dtMs * cooldownScale);
+    this.zoomiesGraceMs = Math.max(0, this.zoomiesGraceMs - dtMs);
     this.spinTimerMs = Math.max(0, this.spinTimerMs - dtMs);
     this.jumpLockMs = Math.max(0, this.jumpLockMs - dtMs);
 
@@ -166,10 +183,11 @@ export class MovementController {
       boofAction = context.nearFriendlyDog ? 'play-bow' : 'boof';
     }
 
-    // 4. Zoomies dash
+    // 4. Zoomies dash (grants invulnerable attack charge + 95ms post-dash grace buffer!)
     let zoomiesStarted = false;
     if (input.zoomiesPressed && this.isZoomiesReady()) {
       this.zoomiesActiveMs = PHYSICS_CONFIG.zoomiesDurationMs;
+      this.zoomiesGraceMs = 95;
       this.zoomiesCooldownMs = PHYSICS_CONFIG.zoomiesCooldownMs;
       this.vx = this.facing * PHYSICS_CONFIG.zoomiesSpeed;
       if (!context.grounded && this.vy > 0) {
@@ -181,24 +199,27 @@ export class MovementController {
     // 5. Horizontal velocity
     if (this.zoomiesActiveMs > 0) {
       this.zoomiesActiveMs = Math.max(0, this.zoomiesActiveMs - dtMs);
+      this.zoomiesGraceMs = 95; // Keep post-dash grace refreshed until dash finishes
       this.vx = this.facing * PHYSICS_CONFIG.zoomiesSpeed;
     } else {
       const targetMaxSpeed = context.chasingCat
         ? PHYSICS_CONFIG.catChaseBonusSpeed
         : PHYSICS_CONFIG.runSpeed;
       const targetVx = input.moveX * targetMaxSpeed;
+      const iceScale = context.grounded && context.onIce ? 0.36 : 1;
 
       if (Math.abs(input.moveX) > 0.05) {
         const reversing =
           this.vx !== 0 && Math.sign(this.vx) !== Math.sign(targetVx);
         const baseAccel = context.grounded
           ? PHYSICS_CONFIG.groundAccel *
+            iceScale *
             (reversing ? PHYSICS_CONFIG.turnaroundMultiplier : 1)
           : PHYSICS_CONFIG.airAccel;
         this.vx = moveToward(this.vx, targetVx, baseAccel * dtSec);
       } else {
         const decel = context.grounded
-          ? PHYSICS_CONFIG.groundDecel
+          ? PHYSICS_CONFIG.groundDecel * iceScale
           : PHYSICS_CONFIG.airDecel;
         this.vx = moveToward(this.vx, 0, decel * dtSec);
       }
@@ -266,9 +287,15 @@ export class MovementController {
       this.idleNearSecretMs = 0;
     }
 
-    // 5s still -> sitting; +10s sitting (15s total) -> sleeping!
+    // 5s still -> Proud Sit; 10s -> Royal Crossed-Paws Lounge; 15s -> Curled-up Sleep!
     const idleStage: IdleStage =
-      this.idleStillMs >= 15000 ? 'sleep' : this.idleStillMs >= 5000 ? 'sit' : 'stand';
+      this.idleStillMs >= 15000
+        ? 'sleep'
+        : this.idleStillMs >= 10000
+          ? 'lounge'
+          : this.idleStillMs >= 5000
+            ? 'sit'
+            : 'stand';
 
     const zoomiesCooldownRatio =
       this.zoomiesCooldownMs / PHYSICS_CONFIG.zoomiesCooldownMs;
@@ -283,6 +310,7 @@ export class MovementController {
       boofAction,
       zoomiesStarted,
       isZoomiesActive: this.zoomiesActiveMs > 0,
+      isZoomiesAttacking: this.isZoomiesAttacking(),
       isCurious: this.idleNearSecretMs >= PHYSICS_CONFIG.curiosityDelayMs,
       isSpinning: this.spinTimerMs > 0,
       idleStage,

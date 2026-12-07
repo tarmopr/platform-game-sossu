@@ -3,8 +3,8 @@ import { PHYSICS_CONFIG, WORLD_SCALE } from '../src/game/config';
 import { LEVELS } from '../src/game/levels';
 
 describe('Level definitions schema, balance & jump reachability', () => {
-  it('ensures all 3 worlds have valid bounds, spawn, goal, checkpoint, and 3 unique diamonds each (9 total)', () => {
-    expect(LEVELS.length).toBe(3);
+  it('ensures all 4 worlds have valid bounds, spawn, goal, checkpoint, and 3 unique diamonds each (12 total)', () => {
+    expect(LEVELS.length).toBe(4);
     const allDiamonds = new Set<string>();
 
     for (const lvl of LEVELS) {
@@ -20,6 +20,9 @@ describe('Level definitions schema, balance & jump reachability', () => {
       for (const lp of lvl.leafPiles) {
         if (lp.reward === 'diamond' && lp.diamondId) diamondIds.add(lp.diamondId);
       }
+      for (const cr of lvl.crates ?? []) {
+        if (cr.reward === 'diamond' && cr.diamondId) diamondIds.add(cr.diamondId);
+      }
       for (const e of lvl.enemies) {
         if (e.dropItem === 'diamond' && e.diamondId) diamondIds.add(e.diamondId);
       }
@@ -32,7 +35,7 @@ describe('Level definitions schema, balance & jump reachability', () => {
         expect(enemy.x).toBeLessThanOrEqual(lvl.width);
       }
     }
-    expect(allDiamonds.size).toBe(9);
+    expect(allDiamonds.size).toBe(12);
   });
 
   it('verifies every elevated platform is comfortably reachable via Sõssu jump + double jump', () => {
