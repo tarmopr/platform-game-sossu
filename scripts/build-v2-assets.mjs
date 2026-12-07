@@ -1,6 +1,16 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
+import {
+  buildMasterLivingRoomBackdrop,
+  buildMasterWinterBackdrop,
+  buildUnifiedStoryCards,
+} from './build-backdrops-v2.mjs';
+import {
+  buildUpgradedPropsAndItems,
+  buildUpgradedSpritesAndBosses,
+  buildUpgradedTiles,
+} from './build-sprites-and-tiles-v2.mjs';
 
 function createCanvas(w, h) {
   return { w, h, data: new Uint8Array(w * h * 4) };
@@ -1460,7 +1470,14 @@ export async function buildV2Assets(dirs) {
   await fs.mkdir(path.join(dirs.OUT_DIR, 'particles'), { recursive: true });
   await buildAuthenticRealSossuSprites(dirs);
   await buildNewTitleAndStoryCards(dirs);
-  await buildWinterBackdrop(dirs);
   await buildWinterTilesPropsAndItems(dirs);
   await buildWinterCrittersAndBoss(dirs);
+  // Master 16-bit SNES unified art upgrades (Worlds 3 & 4 backdrops, W2/W3 story cards,
+  // all tiles, props, projectiles & Tier-A bosses/enemies/NPCs!)
+  await buildMasterWinterBackdrop(dirs);
+  await buildMasterLivingRoomBackdrop(dirs);
+  await buildUpgradedTiles(dirs);
+  await buildUpgradedPropsAndItems(dirs);
+  await buildUpgradedSpritesAndBosses(dirs);
+  await buildUnifiedStoryCards(dirs);
 }

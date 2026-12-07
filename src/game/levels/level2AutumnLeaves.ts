@@ -15,7 +15,7 @@ export const LEVEL_2_AUTUMN_LEAVES: LevelData = {
   theme: 'autumn',
   backgroundKey: 'bg-autumn',
   storyCardKey: 'card-autumn-world',
-  storyCaption: 'Leaves everywhere! Sõssu dives joyfully into crunchy autumn piles — "! ♥"',
+  storyCaption: 'Leaves everywhere! Sõssu dives joyfully into crunchy autumn piles — "Woof! ♥"',
   width: 3040,
   spawn: { x: 80, y: 218 },
   platforms: [
