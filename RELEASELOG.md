@@ -6,6 +6,12 @@ All notable features shipped to **Sõssu's Adventure** are recorded here, organi
 
 ---
 
+## [v2.2.2] — Full-Width HD Story Postcards in Art Book Lightbox (`fix/v2.2.2-artbook-hd-postcard-zoom`)
+- **Full-Resolution `1280×720` Story Postcards in Art Book (`public/artbook.html`, `public/artbook/postcard-pine-forest-hd.png`):** Upgraded all six World Story Postcards in the interactive Art Book from `560×315` game thumbnails to full `1280×720` HD pixel art (`postcard-pine-forest-hd.png` + `title-slide-*.png`).
+- **Full-Width Lightbox Zoom Scaling (`public/artbook.html`):** Fixed `dialog.lightbox` and `.lightbox-stage img` sizing (`width: 100%; max-height: 78dvh; object-fit: contain`) so zoomed 16:9 Story Postcards fill the full lightbox width at crisp detail — matching the width of the wide parallax backdrops without shrinking into a small boxed preview.
+
+---
+
 ## [v2.2.1] — Independent Music (BGM) & Sound Effects (SFX) Mute Controls (`feat/v2.2.1-separate-music-and-sfx-mute`)
 - **Separate Web Audio Gain Buses & Persistence (`SoundEngine.ts`, `SaveStore.ts`):** Split the Web Audio synthesizer into independent Music (`bgmGain`) and Sound Effects (`sfxGain`) channels so players can play with only Music, only SFX, both ON, or both OFF — persisted independently across sessions with automatic migration for existing saves.
 - **Title Screen, In-Game HUD & Pause Menu Controls (`TitleScene.ts`, `HudScene.ts`, `PlayScene.ts`):**
