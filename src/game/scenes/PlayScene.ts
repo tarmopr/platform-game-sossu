@@ -561,10 +561,9 @@ export class PlayScene extends Phaser.Scene {
         const sy = waterY - 40;
         this.add.image(sx, sy, 'prop-danger-sign').setDepth(6);
         this.add
-          .text(sx, sy - 12, 'Danger', {
-            fontFamily: 'system-ui, -apple-system, sans-serif',
-            fontStyle: 'bold',
-            fontSize: '15px',
+          .text(sx, sy - 12, 'DANGER', {
+            fontFamily: PIXEL_FONT,
+            fontSize: '9px',
             color: '#c92a22',
             resolution: 2,
           })
@@ -572,7 +571,7 @@ export class PlayScene extends Phaser.Scene {
           .setDepth(7);
       }
       this.add
-        .rectangle(startX + totalW / 2, waterY + 96, totalW, 180, 0x2d68b8)
+        .rectangle(startX + totalW / 2, waterY + 96, totalW, 180, 0x1652a8)
         .setDepth(6);
       this.waterZones.push(
         new Phaser.Geom.Rectangle(startX + 8, waterY - 12, totalW - 16, 140),
