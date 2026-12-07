@@ -512,15 +512,14 @@ async function buildAuthenticRealSossuSprites({ RAW_DIR, OUT_DIR }) {
   const runTuck = await extractMagentaCell({ srcPath: runSheet, left: 680, top: 40, width: 686, height: 340 });
   const runTouch = await extractMagentaCell({ srcPath: runSheet, left: 10, top: 390, width: 650, height: 360 });
 
-  // Unified real-world proportions:
-  // Character sheet poses have ~285px height (Stand ~405x288), so scale 0.275 => ~111x79 px (crisp & roomy in 128x116!).
-  // Run sheet frames are slightly wider (~550x225), so scale 0.215 => ~118x49-56 px, matching exact head & body volume!
-  const CHAR_SCALE = 0.275;
+  // Unified sleek Real-Sõssu proportions across EVERY single pose (matching her nimble running/jumping size!):
+  // Stand/Pant/Sit/Lounge/Sleep/Run/Jump/Land all share identical head & body volume!
+  const CHAR_SCALE = 0.218;
   const RUN_SCALE = 0.218;
 
   // 1. Real-Sõssu 4-frame Run / Gallop Sheet
   const fRun0 = await placeInFrame({ ...runLeap, scale: RUN_SCALE, yOffset: -2 });
-  const fRun1 = await placeInFrame({ ...runTuck, scale: RUN_SCALE, yOffset: -6 });
+  const fRun1 = await placeInFrame({ ...runTuck, scale: RUN_SCALE, yOffset: -5 });
   const fRun2 = await placeInFrame({ ...runTouch, scale: RUN_SCALE, yOffset: 0 });
   const fRun3 = await placeInFrame({ ...runTuck, scale: RUN_SCALE, yOffset: -1, angle: -4 });
   await stitchHorizontal([fRun0, fRun1, fRun2, fRun3], FW, FH, path.join(spritesDir, 'sossu-run-sheet.png'));
@@ -528,26 +527,129 @@ async function buildAuthenticRealSossuSprites({ RAW_DIR, OUT_DIR }) {
   // 2. Real-Sõssu 4-frame Action Sheet (Alert Stand, Happy Pant, Zoomies Dash, Boof Bark!)
   const fStand = await placeInFrame({ ...alertStand, scale: CHAR_SCALE });
   const fPant = await placeInFrame({ ...happyPant, scale: CHAR_SCALE });
-  const fZoom = await placeInFrame({ ...zoomiesDash, scale: 0.255, yOffset: -4 });
+  const fZoom = await placeInFrame({ ...zoomiesDash, scale: 0.214, yOffset: -3 });
   const fBoof = await placeInFrame({ ...happyPant, scale: CHAR_SCALE, angle: 7, yOffset: 1 });
   await stitchHorizontal([fStand, fPant, fZoom, fBoof], FW, FH, path.join(spritesDir, 'sossu-action-sheet.png'));
 
-  // 3. Real-Sõssu States Sheet (Proud Sit, Curled Sleep from existing states-sheet, Upward Jump, Downward Land)
-  const existingSleepBuf = await sharp(path.join(spritesDir, 'sossu-states-sheet.png'))
+  // 3. Authentic Real-Sõssu Curled Sleep Pose (re-colored from curled base to match her real coat:
+  // deep jet-black fur, smoky silver-grey feathered tail, warm golden-tan eyebrow pips & cheeks, uniform size!)
+  const rawSleepBase = await sharp(path.join(spritesDir, 'sossu-states-sheet.png'))
     .extract({ left: FW, top: 0, width: FW, height: FH })
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+
+  // Trim rawSleepBase and re-color to match Real-Sõssu's darker coat, smoky tail & golden eyebrows
+  const sBuf = Buffer.from(rawSleepBase.data);
+  let sMinX = FW;
+  let sMinY = FH;
+  let sMaxX = -1;
+  let sMaxY = -1;
+  for (let y = 0; y < FH; y++) {
+    for (let x = 0; x < FW; x++) {
+      if (sBuf[(y * FW + x) * 4 + 3] > 20) {
+        if (x < sMinX) sMinX = x;
+        if (x > sMaxX) sMaxX = x;
+        if (y < sMinY) sMinY = y;
+        if (y > sMaxY) sMaxY = y;
+      }
+    }
+  }
+  const sSpanX = Math.max(1, sMaxX - sMinX);
+  const sSpanY = Math.max(1, sMaxY - sMinY);
+  for (let y = sMinY; y <= sMaxY; y++) {
+    for (let x = sMinX; x <= sMaxX; x++) {
+      const i = (y * FW + x) * 4;
+      if (sBuf[i + 3] < 20) continue;
+      let r = sBuf[i];
+      let g = sBuf[i + 1];
+      let b = sBuf[i + 2];
+      const nx = (x - sMinX) / sSpanX;
+      const ny = (y - sMinY) / sSpanY;
+      const isWarmTan = r > b + 28 && r > 110;
+      const isBrightWhite = r > 185 && g > 185 && b > 185;
+      const isDarkCoat = !isWarmTan && !isBrightWhite && r < 115 && g < 120 && b < 135;
+
+      if (isDarkCoat) {
+        // Deepen lighter slate coat to Real-Sõssu's glossy jet-black / deep charcoal
+        r = Math.round(r * 0.58);
+        g = Math.round(g * 0.6);
+        b = Math.round(b * 0.66);
+      } else if (isBrightWhite && nx < 0.52 && ny > 0.45) {
+        // Replace bright pure-white tail tip on left with Real-Sõssu's smoky silver-grey plume tail!
+        r = Math.round(r * 0.56);
+        g = Math.round(g * 0.6);
+        b = Math.round(b * 0.68);
+      } else if (isBrightWhite && ny < 0.48 && nx > 0.44 && nx < 0.68) {
+        // Soften oversized collar ring on top of neck to match Real-Sõssu's small white nape patch + black mane
+        if (nx > 0.52) {
+          r = Math.round(r * 0.16);
+          g = Math.round(g * 0.18);
+          b = Math.round(b * 0.24);
+        }
+      } else if (isWarmTan) {
+        // Richer warm golden-apricot tan matching Real-Sõssu's cheeks
+        r = Math.min(255, Math.round(r * 1.06));
+        g = Math.min(255, Math.round(g * 1.02));
+        b = Math.round(b * 0.88);
+      }
+      sBuf[i] = r;
+      sBuf[i + 1] = g;
+      sBuf[i + 2] = b;
+    }
+  }
+  // Paint Sõssu's signature golden-tan eyebrow pips right above her closed sleeping eyes!
+  const brow1X = Math.round(sMinX + sSpanX * 0.72);
+  const brow1Y = Math.round(sMinY + sSpanY * 0.42);
+  const brow2X = Math.round(sMinX + sSpanX * 0.84);
+  const brow2Y = Math.round(sMinY + sSpanY * 0.44);
+  paintDotRaw(sBuf, FW, FH, brow1X, brow1Y, 2.2, 0xe8a445);
+  paintDotRaw(sBuf, FW, FH, brow1X, brow1Y - 0.5, 1.1, 0xffc86b);
+  paintDotRaw(sBuf, FW, FH, brow2X, brow2Y, 2.1, 0xe8a445);
+  paintDotRaw(sBuf, FW, FH, brow2X, brow2Y - 0.5, 1.0, 0xffc86b);
+
+  const trimmedSleep = await sharp(sBuf, { raw: { width: FW, height: FH, channels: 4 } })
+    .extract({ left: sMinX, top: sMinY, width: sSpanX + 1, height: sSpanY + 1 })
     .png()
     .toBuffer();
+  const fSleep = await placeInFrame({
+    png: trimmedSleep,
+    width: sSpanX + 1,
+    height: sSpanY + 1,
+    scale: 0.8,
+  });
+
+  // 4. Real-Sõssu States Sheet (Proud Sit, Authentic Curled Sleep, Upward Jump, Downward Land)
   const fSit = await placeInFrame({ ...proudSit, scale: CHAR_SCALE });
-  const fJumpUp = await placeInFrame({ ...runLeap, scale: RUN_SCALE, angle: -22, yOffset: -8 });
+  const fJumpUp = await placeInFrame({ ...runLeap, scale: RUN_SCALE, angle: -22, yOffset: -6 });
   const fFallDown = await placeInFrame({ ...runTouch, scale: RUN_SCALE, angle: 16, yOffset: -2 });
   await stitchHorizontal(
-    [fSit, existingSleepBuf, fJumpUp, fFallDown],
+    [fSit, fSleep, fJumpUp, fFallDown],
     FW,
     FH,
     path.join(spritesDir, 'sossu-states-sheet.png'),
   );
 
-  // 4. Real-Sõssu Animated Proud Sit (4 frames: wagging smoky plume tail + gentle breathing + happy pink tongue!)
+  // 5. Real-Sõssu Animated Curled Sleep Sheet (4-frame peaceful breathing in & out, matching Real-Sõssu colors!)
+  const sleepRaw = (await sharp(fSleep).ensureAlpha().raw().toBuffer({ resolveWithObject: true })).data;
+  await buildInverseSheetFromBuffer({
+    baseRawBuf: sleepRaw,
+    frameW: FW,
+    frameH: FH,
+    outPath: path.join(spritesDir, 'sossu-sleep-sheet.png'),
+    sampleSourceCoord: (dx, dy, w, h, f) => {
+      const breathAmount = [0, 1.6, 2.8, 1.4][f];
+      const backMask =
+        (1 - smoothstep(h * 0.76, h * 0.94, dy)) *
+        smoothstep(w * 0.2, w * 0.38, dx) *
+        (1 - smoothstep(w * 0.62, w * 0.8, dx));
+      const tailBreathMask =
+        (1 - smoothstep(w * 0.36, w * 0.54, dx)) * smoothstep(h * 0.7, h * 0.88, dy);
+      return [dx, dy + backMask * breathAmount + tailBreathMask * (breathAmount * 0.35)];
+    },
+  });
+
+  // 6. Real-Sõssu Animated Proud Sit (4 frames: wagging smoky plume tail + gentle breathing + happy pink tongue!)
   const sitRaw = (await sharp(fSit).ensureAlpha().raw().toBuffer({ resolveWithObject: true })).data;
   await buildInverseSheetFromBuffer({
     baseRawBuf: sitRaw,
@@ -556,20 +658,20 @@ async function buildAuthenticRealSossuSprites({ RAW_DIR, OUT_DIR }) {
     outPath: path.join(spritesDir, 'sossu-sit-sheet.png'),
     sampleSourceCoord: (dx, dy, w, h, f) => {
       const phase = (f * Math.PI) / 2;
-      const tailMask = (1 - smoothstep(w * 0.28, w * 0.42, dx)) * smoothstep(h * 0.65, h * 0.85, dy);
-      const chestMask = smoothstep(w * 0.44, w * 0.64, dx) * (1 - smoothstep(h * 0.72, h * 0.9, dy));
-      const wagX = tailMask * Math.sin(phase) * 4.5;
-      const wagY = tailMask * Math.abs(Math.sin(phase)) * 3.0;
-      const breathY = chestMask * Math.sin(phase) * 1.4;
+      const tailMask = (1 - smoothstep(w * 0.32, w * 0.45, dx)) * smoothstep(h * 0.72, h * 0.88, dy);
+      const chestMask = smoothstep(w * 0.45, w * 0.62, dx) * (1 - smoothstep(h * 0.76, h * 0.92, dy));
+      const wagX = tailMask * Math.sin(phase) * 3.8;
+      const wagY = tailMask * Math.abs(Math.sin(phase)) * 2.5;
+      const breathY = chestMask * Math.sin(phase) * 1.2;
       return [dx - wagX, dy + wagY - breathY];
     },
     overlayFrame: (dst, w, h, f) => {
       if (f === 1 || f === 2) {
-        // Locate Sõssu's snout strictly in the head band (34%..48% height), above her big fluffy chest mane!
+        // Locate Sõssu's snout strictly in the upper head band (48%..62% height in sleek scale!)
         let noseX = 0;
-        let noseY = Math.round(h * 0.43);
-        for (let y = Math.round(h * 0.34); y < Math.round(h * 0.49); y++) {
-          for (let x = Math.round(w * 0.56); x < w - 2; x++) {
+        let noseY = Math.round(h * 0.56);
+        for (let y = Math.round(h * 0.48); y < Math.round(h * 0.62); y++) {
+          for (let x = Math.round(w * 0.54); x < w - 2; x++) {
             if (dst[(y * w + x) * 4 + 3] > 200 && x > noseX) {
               noseX = x;
               noseY = y;
@@ -577,15 +679,15 @@ async function buildAuthenticRealSossuSprites({ RAW_DIR, OUT_DIR }) {
           }
         }
         const tx = noseX - 3;
-        const ty = noseY + (f === 2 ? 4 : 3);
-        paintDotRaw(dst, w, h, tx, ty, 2.8, 0x171a26);
-        paintDotRaw(dst, w, h, tx, ty, 1.9, 0xff6b8b);
-        paintDotRaw(dst, w, h, tx + 0.3, ty - 0.3, 0.8, 0xffb3c6);
+        const ty = noseY + (f === 2 ? 3.5 : 2.5);
+        paintDotRaw(dst, w, h, tx, ty, 2.4, 0x171a26);
+        paintDotRaw(dst, w, h, tx, ty, 1.6, 0xff6b8b);
+        paintDotRaw(dst, w, h, tx + 0.3, ty - 0.3, 0.7, 0xffb3c6);
       }
     },
   });
 
-  // 5. Real-Sõssu Animated Royal Crossed-Paws Lounge (4 frames: serene breathing & plume tail sway!)
+  // 7. Real-Sõssu Animated Royal Crossed-Paws Lounge (4 frames: serene breathing & plume tail sway!)
   const fLounge = await placeInFrame({ ...royalLounge, scale: CHAR_SCALE });
   const loungeRaw = (await sharp(fLounge).ensureAlpha().raw().toBuffer({ resolveWithObject: true })).data;
   await buildInverseSheetFromBuffer({
@@ -594,19 +696,19 @@ async function buildAuthenticRealSossuSprites({ RAW_DIR, OUT_DIR }) {
     frameH: FH,
     outPath: path.join(spritesDir, 'sossu-lounge-sheet.png'),
     sampleSourceCoord: (dx, dy, w, h, f) => {
-      const breath = [0, 1.4, 2.4, 1.2][f];
+      const breath = [0, 1.2, 2.0, 1.0][f];
       const backMask =
-        (1 - smoothstep(h * 0.72, h * 0.92, dy)) *
-        smoothstep(w * 0.24, w * 0.48, dx) *
-        (1 - smoothstep(w * 0.72, w * 0.92, dx));
+        (1 - smoothstep(h * 0.78, h * 0.94, dy)) *
+        smoothstep(w * 0.28, w * 0.48, dx) *
+        (1 - smoothstep(w * 0.68, w * 0.88, dx));
       const tailSway =
-        (1 - smoothstep(w * 0.24, w * 0.38, dx)) * smoothstep(h * 0.55, h * 0.85, dy) * [0, 2.0, 0, -2.0][f];
+        (1 - smoothstep(w * 0.28, w * 0.4, dx)) * smoothstep(h * 0.62, h * 0.88, dy) * [0, 1.8, 0, -1.8][f];
       return [dx - tailSway, dy + backMask * breath];
     },
   });
 
-  // 6. Real-Sõssu Heart Treasure Celebration Sprite (holding her giant shaggy pink heart pillow!)
-  const fHeart = await placeInFrame({ ...heartTreasure, scale: CHAR_SCALE });
+  // 8. Real-Sõssu Heart Treasure Celebration Sprite (for World Clear card — keep crisp 0.275 scale!)
+  const fHeart = await placeInFrame({ ...heartTreasure, scale: 0.275 });
   await sharp(fHeart).png().toFile(path.join(spritesDir, 'sossu-heart-victory.png'));
 }
 
@@ -616,20 +718,95 @@ async function buildNewTitleAndStoryCards({ RAW_DIR, OUT_DIR }) {
     .png()
     .toFile(path.join(OUT_DIR, 'bg', 'title-hero.png'));
 
-  // 2. Widescreen 16:9 HD Story Cards (560x315)
+  // 2. Widescreen 16:9 HD Pixel-Art Story Cards (560x315 — crisp uniform pixel grid across ALL worlds!)
   const storyCards = [
-    ['card-forest-log-raw.jpg', 'card-pine-forest.png'],
-    ['card-pink-heart-raw.jpg', 'card-living-room.png'],
-    ['card-winter-raw.jpg', 'card-winter-christmas.png'],
-    ['card-courtyard-raw.jpg', 'card-courtyard.png'],
-    ['card-nordic-bog-raw.jpg', 'card-nordic-bog.png'],
+    ['card-forest-log-raw.jpg', 'card-pine-forest.png', false],
+    ['card-pink-heart-raw.jpg', 'card-living-room.png', true], // Extra crisp pixel-art quantization!
+    ['card-winter-raw.jpg', 'card-winter-christmas.png', false],
+    ['card-courtyard-raw.jpg', 'card-courtyard.png', false],
+    ['card-nordic-bog-raw.jpg', 'card-nordic-bog.png', false],
   ];
-  for (const [src, dst] of storyCards) {
-    await sharp(path.join(RAW_DIR, src))
-      .resize(560, 315, { fit: 'cover', position: 'center', kernel: sharp.kernel.lanczos3 })
-      .png()
-      .toFile(path.join(OUT_DIR, 'story', dst));
+  for (const [src, dst, heavyPixelize] of storyCards) {
+    if (heavyPixelize) {
+      // Quantize World 3 card onto a crisp 16-bit 186x105 pixel grid -> nearest-neighbor 3x to 560x315!
+      const smallQuant = await sharp(path.join(RAW_DIR, src))
+        .resize(186, 105, { fit: 'cover', position: 'center', kernel: sharp.kernel.lanczos3 })
+        .modulate({ saturation: 1.12 })
+        .png({ palette: true, colours: 44, dither: 0.18 })
+        .toBuffer();
+      await sharp(smallQuant)
+        .resize(560, 315, { kernel: sharp.kernel.nearest })
+        .png()
+        .toFile(path.join(OUT_DIR, 'story', dst));
+    } else {
+      const smallCrisp = await sharp(path.join(RAW_DIR, src))
+        .resize(280, 158, { fit: 'cover', position: 'center', kernel: sharp.kernel.lanczos3 })
+        .png()
+        .toBuffer();
+      await sharp(smallCrisp)
+        .resize(560, 315, { kernel: sharp.kernel.nearest })
+        .png()
+        .toFile(path.join(OUT_DIR, 'story', dst));
+    }
   }
+
+  // 2b. Consistent 16:9 Widescreen Pixel-Art World 2 Story Card (card-autumn-world.png, 560x315)!
+  // Composes our crisp autumn forest backdrop + golden grass + swirling leaf piles + Real-Sõssu + Tabby Cat!
+  const autumnBgSmall = await sharp(path.join(OUT_DIR, 'bg', 'bg-autumn.png'))
+    .extract({ left: 0, top: 0, width: 1280, height: 720 })
+    .resize(280, 158, { kernel: sharp.kernel.nearest })
+    .png()
+    .toBuffer();
+  const autumnTile = await sharp(path.join(OUT_DIR, 'tiles', 'tile-autumn-top.png'))
+    .resize(28, 28, { kernel: sharp.kernel.nearest })
+    .png()
+    .toBuffer();
+  const leafPileImg = await sharp(path.join(OUT_DIR, 'props', 'leaf-pile.png'))
+    .resize(62, 34, { kernel: sharp.kernel.nearest })
+    .png()
+    .toBuffer();
+  const sossuHappy = await sharp(path.join(OUT_DIR, 'sprites', 'sossu-action-sheet.png'))
+    .extract({ left: 128, top: 0, width: 128, height: 116 })
+    .resize(110, 100, { kernel: sharp.kernel.nearest })
+    .png()
+    .toBuffer();
+  const tabbyCat = await sharp(path.join(OUT_DIR, 'sprites', 'enemy-cat-sheet.png'))
+    .extract({ left: 0, top: 0, width: 88, height: 76 })
+    .resize(52, 45, { kernel: sharp.kernel.nearest })
+    .png()
+    .toBuffer();
+  const leafSmall = await sharp(path.join(OUT_DIR, 'ui', 'particle-leaf.png'))
+    .resize(12, 12, { kernel: sharp.kernel.nearest })
+    .png()
+    .toBuffer();
+  const boneSmall = await sharp(path.join(OUT_DIR, 'items', 'bone-sheet.png'))
+    .extract({ left: 0, top: 0, width: 48, height: 40 })
+    .resize(24, 20, { kernel: sharp.kernel.nearest })
+    .png()
+    .toBuffer();
+
+  const w2Comps = [];
+  for (let x = 0; x < 280; x += 28) {
+    w2Comps.push({ input: autumnTile, left: x, top: 132 });
+  }
+  w2Comps.push(
+    { input: leafPileImg, left: 66, top: 106 },
+    { input: leafPileImg, left: 116, top: 108 },
+    { input: sossuHappy, left: 74, top: 38 },
+    { input: leafPileImg, left: 90, top: 112 },
+    { input: tabbyCat, left: 204, top: 90 },
+    { input: boneSmall, left: 172, top: 56 },
+    { input: leafSmall, left: 42, top: 34 },
+    { input: leafSmall, left: 162, top: 24 },
+    { input: leafSmall, left: 226, top: 44 },
+    { input: leafSmall, left: 118, top: 18 },
+    { input: leafSmall, left: 24, top: 76 },
+  );
+  const w2Small = await sharp(autumnBgSmall).composite(w2Comps).png().toBuffer();
+  await sharp(w2Small)
+    .resize(560, 315, { kernel: sharp.kernel.nearest })
+    .png()
+    .toFile(path.join(OUT_DIR, 'story', 'card-autumn-world.png'));
 
   // 3. Upgrade Sõssu's 96x96 HUD Portrait using her authentic real-photo pixel art face!
   const courtyardPath = path.join(RAW_DIR, 'card-courtyard-raw.jpg');

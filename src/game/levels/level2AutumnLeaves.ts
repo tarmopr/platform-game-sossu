@@ -14,7 +14,7 @@ export const LEVEL_2_AUTUMN_LEAVES: LevelData = {
   subtitle: 'World 2 • Golden Autumn Woods',
   theme: 'autumn',
   backgroundKey: 'bg-autumn',
-  storyCardKey: 'card-submerged-leaves',
+  storyCardKey: 'card-autumn-world',
   storyCaption: 'Leaves everywhere! Sõssu dives joyfully into crunchy autumn piles — "! ♥"',
   width: 3040,
   spawn: { x: 80, y: 218 },

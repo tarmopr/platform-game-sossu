@@ -68,12 +68,9 @@ export class StoryCardScene extends Phaser.Scene {
         .setOrigin(0.5),
     );
 
-    const isWideCard =
-      level.storyCardKey === 'card-pine-forest' ||
-      level.storyCardKey === 'card-living-room' ||
-      level.storyCardKey === 'card-winter-christmas';
-    const panelW = isWideCard ? 624 : 400;
-    const panelH = isWideCard ? 351 : 400;
+    // Uniform crisp 16:9 widescreen framing across all 4 worlds!
+    const panelW = 624;
+    const panelH = 351;
 
     items.push(
       this.add.rectangle(0, 314, panelW + 16, panelH + 16, 0x0d1329).setStrokeStyle(6, 0xe8f0ff),

@@ -6,6 +6,16 @@ All notable features shipped to **Sõssu's Adventure** are recorded here, organi
 
 ---
 
+## [v2.0.1] — Strict Double-Jump, King Frosty-Bump Boss Fix, Uniform Hero Size, Authentic Sleep Palette & Camera/Gap Polish (`fix/v2.0.1-gameplay-polish-and-boss-fix`)
+- **Fixed Infinite Mid-Air Jump Bug:** Replaced generic `body.touching.down` ground checks (which fired on mid-air collectible/enemy overlaps) with strict platform-only landing detection (`body.blocked.down` + explicit sinking-carpet collider flag + `85 ms` jump takeoff lockout) so Sõssu strictly performs ground jump + 1 mid-air Double Jump.
+- **Fixed Missing King Frosty-Bump Snowman Boss in World 4:** Grounded all non-flying enemies and bosses cleanly above their platform top surface on spawn (`ey - displayHeight/2 - 4`) so King Frosty-Bump stands tall in the Christmas Snowdrift arena instead of falling through the floor, allowing World 4 to be properly fought and cleared.
+- **Mega Robo-Vac BOOF-First Rule for Zoomies:** Zoomies Dash now bounces safely off Mega Robo-Vac with `"BOOF FIRST!"` unless Sõssu barks to stun it first, matching the stomp rule.
+- **Unified Sleek Sõssu Proportions & Authentic Sleeping Colors:** Scaled standing, sitting, lounging, and sleeping poses down to match Sõssu's sleek running/jumping size (`0.218`, `1.08×` hero scale) and re-colored her curled sleeping animation with her authentic deep jet-black coat, smoky silver-grey plume tail, warm tan cheeks, and golden eyebrow pips.
+- **Consistent 16:9 Pixel-Art Story Cards (Worlds 1–4):** Pixel-quantized World 3's card (`card-living-room.png`) to match the 16-bit pixel style and built a matching 16:9 widescreen pixel-art card for World 2 (`card-autumn-world.png`).
+- **Camera Visibility & Bottom Gap Fixes:** Clamped vertical camera bounds (`top = 28, bottom = 610`) with a generous vertical deadzone so bottom landing platforms remain visible even when jumping onto upper ledges, and eliminated/widened narrow 1-tile bottom seams in Worlds 1 & 4 so every pit is cleanly fall-through-able.
+
+---
+
 ## [v2.0.0] — Authentic Real-Sõssu Redesign, Hero Dynamic Zoom Camera, Zoomies Combat & World 4 Christmas Snowdrift (`feat/v2.0.0-real-sossu-zoomies-winter-world`)
 - **Authentic Real-Sõssu Character Redesign & Expressions:** Rebuilt Sõssu's in-game sprites, HUD portrait, and celebration art directly from real-life photos — capturing her flowing snow-white chest mane, delicate fox snout, golden eyebrow pips, tiny white shoulder-nape spot, plush smoky-silver feathered brush tail, **Zoomies Dash** streaks, **Royal Crossed-Paws Lounge** (`10 s` idle stage between `5 s` Proud Sit and `15 s` Curled Sleep), and **Shaggy Pink Heart Cushion** victory pose.
 - **New Multi-Season Title Screen & Real-Sõssu Story Cards:** Upgraded the Title Screen with panoramic HD pixel-art key art and added widescreen real-Sõssu story cards for World 1 (Mossy Log Overlook), World 3 (Shaggy Pink Heart Treasure), and World 4 (Christmas Snowdrift).

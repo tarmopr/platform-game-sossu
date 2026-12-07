@@ -69,4 +69,23 @@ describe('Level definitions schema, balance & jump reachability', () => {
       }
     }
   });
+
+  it('ensures no bottom solid/ice gap is narrower than 64 logical px (so Sõssu always falls cleanly into pits)', () => {
+    for (const lvl of LEVELS) {
+      const groundPlats = lvl.platforms
+        .filter((p) => (p.kind ?? 'solid') === 'solid' || p.kind === 'ice')
+        .sort((a, b) => a.x - b.x);
+      for (let i = 0; i < groundPlats.length - 1; i++) {
+        const cur = groundPlats[i];
+        const next = groundPlats[i + 1];
+        const gap = next.x - (cur.x + cur.widthTiles * 32);
+        if (gap > 0) {
+          expect(
+            gap,
+            `Gap of ${gap}px between x=${cur.x} and x=${next.x} in ${lvl.id} is too narrow`,
+          ).toBeGreaterThanOrEqual(64);
+        }
+      }
+    }
+  });
 });

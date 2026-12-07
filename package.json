@@ -1,6 +1,6 @@
 {
   "name": "platform-game-sossu",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "private": true,
   "description": "Sõssu's Adventure — Modern HD pixel-art 2D platformer built with Phaser 3, TypeScript, and Vite",
   "type": "module",
