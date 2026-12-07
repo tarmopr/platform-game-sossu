@@ -3,11 +3,16 @@ import { PHYSICS_CONFIG, WORLD_SCALE } from '../src/game/config';
 import { LEVELS } from '../src/game/levels';
 
 describe('Level definitions schema, balance & jump reachability', () => {
-  it('ensures all 4 worlds have valid bounds, spawn, goal, checkpoint, and 3 unique diamonds each (12 total)', () => {
-    expect(LEVELS.length).toBe(4);
+  it('ensures all 20 levels across 5 chapters have valid bounds, spawn, goal, checkpoint, and 3 unique diamonds each (60 total)', () => {
+    expect(LEVELS.length).toBe(20);
     const allDiamonds = new Set<string>();
+    const allIds = new Set<string>();
 
-    for (const lvl of LEVELS) {
+    LEVELS.forEach((lvl, i) => {
+      expect(lvl.index).toBe(i + 1);
+      expect(lvl.chapter).toBe(Math.floor(i / 4) + 1);
+      expect(lvl.stage).toBe((i % 4) + 1);
+      allIds.add(lvl.id);
       expect(lvl.width).toBeGreaterThanOrEqual(1600);
       expect(lvl.spawn.x).toBeGreaterThan(0);
       expect(lvl.spawn.x).toBeLessThan(lvl.width);
@@ -27,15 +32,19 @@ describe('Level definitions schema, balance & jump reachability', () => {
         if (e.dropItem === 'diamond' && e.diamondId) diamondIds.add(e.diamondId);
       }
       expect(diamondIds.size, `${lvl.id} should have exactly 3 unique Blue Diamonds`).toBe(3);
-      for (const id of diamondIds) allDiamonds.add(id);
+      for (const id of diamondIds) {
+        expect(id.startsWith(`l${lvl.index}-`), `${id} in ${lvl.id} should start with l${lvl.index}-`).toBe(true);
+        allDiamonds.add(id);
+      }
 
       for (const enemy of lvl.enemies) {
         expect(enemy.patrolMinX).toBeLessThanOrEqual(enemy.patrolMaxX);
         expect(enemy.x).toBeGreaterThanOrEqual(0);
         expect(enemy.x).toBeLessThanOrEqual(lvl.width);
       }
-    }
-    expect(allDiamonds.size).toBe(12);
+    });
+    expect(allIds.size).toBe(20);
+    expect(allDiamonds.size).toBe(60);
   });
 
   it('verifies every elevated platform is comfortably reachable via Sõssu jump + double jump', () => {

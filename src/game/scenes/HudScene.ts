@@ -599,7 +599,8 @@ export class HudScene extends Phaser.Scene {
 
     this.bonesText.setText(`BONES: ${snap.bones}`);
     this.scoreText.setText(`SCORE: ${formatScore(snap.score)}`);
-    this.levelLabel.setText(`W${snap.levelIndex}: ${snap.levelTitle.toUpperCase()}`);
+    const titleUpper = snap.levelTitle.toUpperCase();
+    this.levelLabel.setText(titleUpper.includes(':') ? titleUpper : `W${snap.levelIndex}: ${titleUpper}`);
 
     for (let i = 0; i < this.diamonds.length; i++) {
       if (i < snap.diamondsFound) {

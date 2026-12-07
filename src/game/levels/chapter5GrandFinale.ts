@@ -1,0 +1,315 @@
+import type { LevelData } from './types';
+
+/**
+ * Chapter 5 (Stages 5-1, 5-2, 5-3, 5-4): Four-Season Grand Finale!
+ * Master-difficulty gauntlet across Summer Courtyard, Twilight Pine Bog,
+ * Living Room Overdrive (Mega Robo-Vac Rematch!), and Starlight Snowdrift Finale (King Frosty-Bump!).
+ */
+
+export const LEVEL_5_1_SUNSET_COURTYARD: LevelData = {
+  id: 'sunset-courtyard-sprint',
+  index: 17,
+  chapter: 5,
+  stage: 1,
+  title: 'Sunset Courtyard Sprint',
+  subtitle: 'Chapter 5-1 • Master Garden Gauntlet',
+  theme: 'courtyard',
+  backgroundKey: 'bg-courtyard',
+  storyCardKey: 'card-courtyard',
+  storyCaption: 'Master challenge! Chain backyard trampolines, Zoomies dashes & cat sprints!',
+  width: 3080,
+  spawn: { x: 80, y: 222 },
+  platforms: [
+    { x: 0, y: 268, widthTiles: 8, kind: 'solid', fillToBottom: true },
+    { x: 168, y: 248, widthTiles: 1, kind: 'trampoline' },
+    { x: 256, y: 140, widthTiles: 4, kind: 'floating' },
+    { x: 448, y: 108, widthTiles: 4, kind: 'floating' },
+
+    { x: 384, y: 268, widthTiles: 8, kind: 'solid', fillToBottom: true },
+    { x: 736, y: 256, widthTiles: 7, kind: 'solid', fillToBottom: true },
+    { x: 880, y: 236, widthTiles: 1, kind: 'trampoline' },
+    { x: 960, y: 132, widthTiles: 5, kind: 'floating' },
+
+    { x: 1088, y: 268, widthTiles: 9, kind: 'solid', fillToBottom: true },
+    { x: 1472, y: 260, widthTiles: 8, kind: 'solid', fillToBottom: true },
+    { x: 1632, y: 240, widthTiles: 1, kind: 'trampoline' },
+    { x: 1728, y: 120, widthTiles: 5, kind: 'floating' },
+
+    { x: 1856, y: 268, widthTiles: 8, kind: 'solid', fillToBottom: true },
+    { x: 2208, y: 256, widthTiles: 8, kind: 'solid', fillToBottom: true },
+    { x: 2368, y: 236, widthTiles: 1, kind: 'trampoline' },
+    { x: 2496, y: 132, widthTiles: 5, kind: 'floating' },
+    { x: 2592, y: 268, widthTiles: 15, kind: 'solid', fillToBottom: true },
+  ],
+  waters: [
+    { x: 256, widthTiles: 4, dangerSign: true },
+    { x: 640, widthTiles: 3, dangerSign: false },
+    { x: 960, widthTiles: 4, dangerSign: true },
+    { x: 1376, widthTiles: 3, dangerSign: false },
+    { x: 1728, widthTiles: 4, dangerSign: true },
+    { x: 2112, widthTiles: 3, dangerSign: false },
+    { x: 2464, widthTiles: 4, dangerSign: true },
+  ],
+  leafPiles: [],
+  crates: [
+    { id: 'l17-cr1', x: 512, y: 252, reward: 'heart-cushion' },
+    { id: 'l17-cr2', x: 1960, y: 252, reward: 'candy-cane' },
+  ],
+  bones: [
+    { x: 288, y: 108 }, { x: 480, y: 76 }, { x: 528, y: 76 }, { x: 780, y: 220 },
+    { x: 996, y: 100 }, { x: 1044, y: 100 }, { x: 1536, y: 224 }, { x: 1768, y: 88 },
+    { x: 1816, y: 88 }, { x: 1920, y: 232 }, { x: 2260, y: 220 }, { x: 2536, y: 100 },
+    { x: 2584, y: 100 }, { x: 2680, y: 232 }, { x: 2740, y: 232 }, { x: 2800, y: 232 },
+  ],
+  diamonds: [
+    { id: 'l17-d1', x: 528, y: 66 },
+    { id: 'l17-d2', x: 1816, y: 76 },
+    { id: 'l17-d3', x: 2584, y: 88 },
+  ],
+  heartTreats: [{ x: 1240, y: 232 }],
+  checkpoints: [
+    { id: 'l17-cp1', x: 1168, y: 268, friendlyDog: true, friendlyDogType: 'golden' },
+  ],
+  enemies: [
+    { id: 'l17-e1', type: 'cat', x: 480, y: 268, patrolMinX: 400, patrolMaxX: 610 },
+    { id: 'l17-e2', type: 'chestnut', x: 800, y: 256, patrolMinX: 752, patrolMaxX: 870 },
+    { id: 'l17-e3', type: 'crow', x: 1020, y: 86, patrolMinX: 900, patrolMaxX: 1140, dropItem: 'bone' },
+    { id: 'l17-e4', type: 'cat', x: 1560, y: 260, patrolMinX: 1488, patrolMaxX: 1620 },
+    { id: 'l17-e5', type: 'squirrel', x: 1980, y: 268, patrolMinX: 1872, patrolMaxX: 2090 },
+    { id: 'l17-e6', type: 'chestnut', x: 2280, y: 256, patrolMinX: 2224, patrolMaxX: 2350 },
+    { id: 'l17-e7', type: 'cat', x: 2720, y: 268, patrolMinX: 2620, patrolMaxX: 2860 },
+  ],
+  decorations: [
+    { key: 'prop-wildflower', x: 112, y: 261 },
+    { key: 'prop-wildflower', x: 1120, y: 261 },
+    { key: 'prop-wildflower', x: 2640, y: 261 },
+  ],
+  goal: { x: 2960, y: 268 },
+};
+
+export const LEVEL_5_2_MIDNIGHT_BOG: LevelData = {
+  id: 'midnight-bog-crossing',
+  index: 18,
+  chapter: 5,
+  stage: 2,
+  title: 'Midnight Bog Crossing',
+  subtitle: 'Chapter 5-2 • Master Raba Boardwalk',
+  theme: 'bog',
+  backgroundKey: 'bg-bog',
+  storyCardKey: 'card-nordic-bog',
+  storyCaption: 'Precision bog duckboards, sinking carpets & spiky shrooms beneath glowing fireflies!',
+  width: 3120,
+  spawn: { x: 80, y: 222 },
+  platforms: [
+    { x: 0, y: 268, widthTiles: 8, kind: 'solid', fillToBottom: true },
+    { x: 352, y: 244, widthTiles: 2, kind: 'sinking-carpet' },
+    { x: 512, y: 268, widthTiles: 7, kind: 'solid', fillToBottom: true },
+    { x: 576, y: 156, widthTiles: 4, kind: 'floating' },
+
+    { x: 832, y: 256, widthTiles: 7, kind: 'solid', fillToBottom: true },
+    { x: 1152, y: 240, widthTiles: 2, kind: 'sinking-carpet' },
+    { x: 1312, y: 268, widthTiles: 9, kind: 'solid', fillToBottom: true },
+
+    { x: 1696, y: 252, widthTiles: 7, kind: 'solid', fillToBottom: true },
+    { x: 1792, y: 144, widthTiles: 5, kind: 'floating' },
+    { x: 2016, y: 240, widthTiles: 2, kind: 'sinking-carpet' },
+    { x: 2176, y: 268, widthTiles: 7, kind: 'solid', fillToBottom: true },
+    { x: 2496, y: 244, widthTiles: 2, kind: 'sinking-carpet' },
+    { x: 2656, y: 268, widthTiles: 14, kind: 'solid', fillToBottom: true },
+  ],
+  waters: [
+    { x: 256, widthTiles: 8, dangerSign: true },
+    { x: 736, widthTiles: 3, dangerSign: false },
+    { x: 1056, widthTiles: 8, dangerSign: true },
+    { x: 1600, widthTiles: 3, dangerSign: false },
+    { x: 1920, widthTiles: 8, dangerSign: true },
+    { x: 2400, widthTiles: 8, dangerSign: true },
+  ],
+  leafPiles: [
+    { id: 'l18-lp1', x: 640, y: 268, kind: 'spring' },
+    { id: 'l18-lp2', x: 1500, y: 268, kind: 'loot', reward: 'heart' },
+  ],
+  crates: [
+    { id: 'l18-cr1', x: 920, y: 240, reward: 'candy-cane' },
+    { id: 'l18-cr2', x: 2260, y: 252, reward: 'heart-cushion' },
+  ],
+  bones: [
+    { x: 384, y: 208 }, { x: 608, y: 124 }, { x: 656, y: 124 }, { x: 880, y: 220 },
+    { x: 1184, y: 204 }, { x: 1744, y: 216 }, { x: 1832, y: 112 }, { x: 1880, y: 112 },
+    { x: 2048, y: 204 }, { x: 2224, y: 232 }, { x: 2528, y: 208 }, { x: 2740, y: 232 },
+    { x: 2796, y: 232 }, { x: 2852, y: 232 },
+  ],
+  diamonds: [
+    { id: 'l18-d1', x: 640, y: 108 },
+    { id: 'l18-d2', x: 1872, y: 98 },
+  ],
+  heartTreats: [{ x: 1440, y: 232 }],
+  candyCanes: [{ x: 560, y: 232 }, { x: 1720, y: 216 }],
+  checkpoints: [
+    { id: 'l18-cp1', x: 1392, y: 268, friendlyDog: true, friendlyDogType: 'golden' },
+  ],
+  enemies: [
+    { id: 'l18-e1', type: 'frost-shroom', x: 580, y: 268, patrolMinX: 528, patrolMaxX: 710 },
+    { id: 'l18-e2', type: 'chestnut', x: 940, y: 256, patrolMinX: 848, patrolMaxX: 1030 },
+    { id: 'l18-e3', type: 'crow', x: 1180, y: 94, patrolMinX: 1040, patrolMaxX: 1320, dropItem: 'bone' },
+    { id: 'l18-e4', type: 'frost-shroom', x: 1780, y: 252, patrolMinX: 1712, patrolMaxX: 1896 },
+    { id: 'l18-e5', type: 'crow', x: 2100, y: 88, patrolMinX: 1960, patrolMaxX: 2240, dropItem: 'diamond', diamondId: 'l18-d3' },
+    { id: 'l18-e6', type: 'chestnut', x: 2280, y: 268, patrolMinX: 2192, patrolMaxX: 2380 },
+    { id: 'l18-e7', type: 'frost-shroom', x: 2780, y: 268, patrolMinX: 2680, patrolMaxX: 2920 },
+  ],
+  decorations: [
+    { key: 'prop-blueberry-bush', x: 112, y: 268 },
+    { key: 'prop-blueberry-bush', x: 864, y: 256 },
+    { key: 'prop-blueberry-bush', x: 1344, y: 268 },
+    { key: 'prop-blueberry-bush', x: 2208, y: 268 },
+    { key: 'prop-blueberry-bush', x: 2700, y: 268 },
+  ],
+  goal: { x: 3000, y: 268 },
+};
+
+export const LEVEL_5_3_LIVING_OVERDRIVE: LevelData = {
+  id: 'living-room-overdrive',
+  index: 19,
+  chapter: 5,
+  stage: 3,
+  isBossLevel: true,
+  title: 'Living Room Overdrive',
+  subtitle: 'Chapter 5-3 • Mega Robo-Vac Rematch',
+  theme: 'living',
+  backgroundKey: 'bg-living-room',
+  storyCardKey: 'card-living-room',
+  storyCaption: 'Mega Robo-Vac is back on turbo mode! Bark BOOF! to stun it before striking!',
+  width: 3200,
+  spawn: { x: 72, y: 222 },
+  platforms: [
+    { x: 0, y: 268, widthTiles: 8, kind: 'solid', fillToBottom: true },
+    { x: 320, y: 244, widthTiles: 2, kind: 'sinking-carpet' },
+    { x: 480, y: 220, widthTiles: 2, kind: 'sinking-carpet' },
+    { x: 640, y: 268, widthTiles: 8, kind: 'solid', fillToBottom: true },
+    { x: 784, y: 246, widthTiles: 1, kind: 'sofa-cushion' },
+    { x: 864, y: 138, widthTiles: 5, kind: 'floating' },
+
+    { x: 1024, y: 236, widthTiles: 2, kind: 'sinking-carpet' },
+    { x: 1184, y: 268, widthTiles: 9, kind: 'solid', fillToBottom: true },
+    { x: 1568, y: 244, widthTiles: 2, kind: 'sinking-carpet' },
+    { x: 1728, y: 220, widthTiles: 2, kind: 'sinking-carpet' },
+    { x: 1888, y: 268, widthTiles: 8, kind: 'solid', fillToBottom: true },
+    { x: 2048, y: 152, widthTiles: 4, kind: 'floating' },
+
+    // Boss Showdown Arena
+    { x: 2240, y: 268, widthTiles: 30, kind: 'solid', fillToBottom: true },
+    { x: 2560, y: 176, widthTiles: 5, kind: 'floating' },
+  ],
+  waters: [],
+  leafPiles: [],
+  crates: [
+    { id: 'l19-cr1', x: 720, y: 252, reward: 'bone' },
+    { id: 'l19-cr2', x: 1960, y: 252, reward: 'heart-cushion' },
+  ],
+  bones: [
+    { x: 352, y: 208 }, { x: 512, y: 184 }, { x: 904, y: 106 }, { x: 952, y: 106 },
+    { x: 1056, y: 200 }, { x: 1600, y: 208 }, { x: 1760, y: 184 }, { x: 2080, y: 120 },
+    { x: 2128, y: 120 }, { x: 2600, y: 144 }, { x: 2648, y: 144 }, { x: 2696, y: 144 },
+  ],
+  diamonds: [
+    { id: 'l19-d1', x: 960, y: 92 },
+    { id: 'l19-d2', x: 2112, y: 104 },
+    { id: 'l19-d3', x: 2648, y: 112 },
+  ],
+  heartTreats: [{ x: 1360, y: 232 }, { x: 2360, y: 232 }],
+  heartCushions: [{ x: 2300, y: 232 }],
+  checkpoints: [
+    { id: 'l19-cp1', x: 1264, y: 268, friendlyDog: true, friendlyDogType: 'golden' },
+  ],
+  enemies: [
+    { id: 'l19-e1', type: 'robovac', x: 700, y: 268, patrolMinX: 656, patrolMaxX: 870 },
+    { id: 'l19-e2', type: 'cat', x: 928, y: 138, patrolMinX: 880, patrolMaxX: 1008 },
+    { id: 'l19-e3', type: 'robovac', x: 1960, y: 268, patrolMinX: 1904, patrolMaxX: 2120 },
+    { id: 'l19-boss', type: 'mega-robovac', x: 2740, y: 268, patrolMinX: 2440, patrolMaxX: 2940 },
+  ],
+  decorations: [],
+  goal: { x: 3080, y: 268 },
+};
+
+export const LEVEL_5_4_STARLIGHT_FINALE: LevelData = {
+  id: 'starlight-snowdrift-finale',
+  index: 20,
+  chapter: 5,
+  stage: 4,
+  isBossLevel: true,
+  title: 'Starlight Snowdrift Finale',
+  subtitle: 'Level 20 Grand Finale • King Frosty-Bump',
+  theme: 'winter',
+  backgroundKey: 'bg-winter',
+  storyCardKey: 'card-winter-christmas',
+  storyCaption: 'The grand finale! Master ice, snowbanks & Zoomies to topple King Frosty-Bump and earn your royal nap!',
+  width: 3320,
+  spawn: { x: 76, y: 218 },
+  platforms: [
+    { x: 0, y: 268, widthTiles: 8, kind: 'solid', fillToBottom: true },
+    { x: 168, y: 254, widthTiles: 1, kind: 'snowbank-spring' },
+    { x: 256, y: 146, widthTiles: 4, kind: 'floating' },
+
+    { x: 352, y: 260, widthTiles: 6, kind: 'ice' },
+    { x: 608, y: 268, widthTiles: 8, kind: 'solid', fillToBottom: true },
+    { x: 736, y: 154, widthTiles: 5, kind: 'floating' },
+
+    { x: 960, y: 244, widthTiles: 5, kind: 'ice' },
+    { x: 1216, y: 268, widthTiles: 9, kind: 'solid', fillToBottom: true },
+    { x: 1600, y: 256, widthTiles: 6, kind: 'ice' },
+    { x: 1728, y: 146, widthTiles: 5, kind: 'floating' },
+
+    { x: 1888, y: 268, widthTiles: 8, kind: 'solid', fillToBottom: true },
+    { x: 2048, y: 254, widthTiles: 1, kind: 'snowbank-spring' },
+    { x: 2144, y: 138, widthTiles: 4, kind: 'floating' },
+
+    // Grand King Frosty-Bump Final Snow Castle Arena!
+    { x: 2272, y: 268, widthTiles: 33, kind: 'solid', fillToBottom: true },
+    { x: 2560, y: 176, widthTiles: 4, kind: 'floating' },
+    { x: 2816, y: 176, widthTiles: 4, kind: 'floating' },
+  ],
+  waters: [
+    { x: 256, widthTiles: 11, dangerSign: true },
+    { x: 864, widthTiles: 11, dangerSign: true },
+    { x: 1504, widthTiles: 12, dangerSign: true },
+    { x: 2144, widthTiles: 4, dangerSign: true },
+  ],
+  leafPiles: [],
+  crates: [
+    { id: 'l20-cr1', x: 688, y: 252, reward: 'candy-cane' },
+    { id: 'l20-cr2', x: 1960, y: 252, reward: 'heart-cushion' },
+    { id: 'l20-cr3', x: 2420, y: 252, reward: 'candy-cane' },
+  ],
+  bones: [
+    { x: 288, y: 114 }, { x: 336, y: 114 }, { x: 420, y: 224 }, { x: 776, y: 122 },
+    { x: 824, y: 122 }, { x: 1020, y: 208 }, { x: 1664, y: 220 }, { x: 1768, y: 114 },
+    { x: 1816, y: 114 }, { x: 2176, y: 106 }, { x: 2592, y: 144 }, { x: 2848, y: 144 },
+  ],
+  diamonds: [
+    { id: 'l20-d1', x: 352, y: 100 },
+    { id: 'l20-d2', x: 1816, y: 98 },
+    { id: 'l20-d3', x: 2864, y: 116 },
+  ],
+  heartTreats: [{ x: 1392, y: 232 }, { x: 2592, y: 144 }],
+  candyCanes: [{ x: 384, y: 224 }, { x: 1632, y: 220 }, { x: 2368, y: 232 }],
+  heartCushions: [{ x: 2320, y: 232 }],
+  checkpoints: [
+    { id: 'l20-cp1', x: 1312, y: 268, friendlyDog: true, friendlyDogType: 'husky' },
+  ],
+  enemies: [
+    { id: 'l20-e1', type: 'frost-shroom', x: 440, y: 260, patrolMinX: 368, patrolMaxX: 528 },
+    { id: 'l20-e2', type: 'snowball', x: 720, y: 268, patrolMinX: 624, patrolMaxX: 840 },
+    { id: 'l20-e3', type: 'frost-shroom', x: 1040, y: 244, patrolMinX: 976, patrolMaxX: 1104 },
+    { id: 'l20-e4', type: 'snowball', x: 1680, y: 256, patrolMinX: 1616, patrolMaxX: 1776 },
+    { id: 'l20-e5', type: 'frost-shroom', x: 1980, y: 268, patrolMinX: 1904, patrolMaxX: 2110 },
+    { id: 'l20-boss', type: 'boss-snowman', x: 2840, y: 268, patrolMinX: 2520, patrolMaxX: 3040 },
+  ],
+  decorations: [
+    { key: 'prop-fairy-fence', x: 84, y: 268 },
+    { key: 'prop-christmas-tree', x: 640, y: 268 },
+    { key: 'prop-christmas-tree', x: 1264, y: 268 },
+    { key: 'prop-fairy-fence', x: 2320, y: 268 },
+    { key: 'prop-christmas-tree', x: 3140, y: 268 },
+  ],
+  goal: { x: 3200, y: 268 },
+};

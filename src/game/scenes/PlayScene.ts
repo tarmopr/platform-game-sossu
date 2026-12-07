@@ -92,6 +92,7 @@ export class PlayScene extends Phaser.Scene {
   private oneWayPlatforms!: Phaser.Physics.Arcade.StaticGroup;
   private sofaCushions!: Phaser.Physics.Arcade.StaticGroup;
   private snowbankSprings!: Phaser.Physics.Arcade.StaticGroup;
+  private trampolines!: Phaser.Physics.Arcade.StaticGroup;
   private sinkingCarpets: ActiveSinkingCarpet[] = [];
   private leafPiles: ActiveLeafPile[] = [];
   private crates: ActiveCrate[] = [];
@@ -125,6 +126,7 @@ export class PlayScene extends Phaser.Scene {
   private zoomiesGhostTimerMs = 0;
   private leafEmitTimerMs = 0;
   private snowEmitTimerMs = 0;
+  private fireflyEmitTimerMs = 0;
 
   constructor() {
     super('PlayScene');
@@ -307,7 +309,7 @@ export class PlayScene extends Phaser.Scene {
     // Subtle parallax scroll
     this.bgTile.tilePositionX = this.cameras.main.scrollX * 0.18;
 
-    // Autumn falling leaf ambience in World 2
+    // Autumn falling leaves, Winter snowfall & Twilight Bog glowing fireflies!
     if (this.levelData.theme === 'autumn') {
       this.leafEmitTimerMs -= dtMs;
       if (this.leafEmitTimerMs <= 0) {
@@ -319,6 +321,12 @@ export class PlayScene extends Phaser.Scene {
       if (this.snowEmitTimerMs <= 0) {
         this.snowEmitTimerMs = 150;
         this.spawnAmbientSnowflake();
+      }
+    } else if (this.levelData.theme === 'bog') {
+      this.fireflyEmitTimerMs -= dtMs;
+      if (this.fireflyEmitTimerMs <= 0) {
+        this.fireflyEmitTimerMs = 340;
+        this.spawnAmbientFirefly();
       }
     }
 
@@ -444,24 +452,33 @@ export class PlayScene extends Phaser.Scene {
     this.oneWayPlatforms = this.physics.add.staticGroup();
     this.sofaCushions = this.physics.add.staticGroup();
     this.snowbankSprings = this.physics.add.staticGroup();
+    this.trampolines = this.physics.add.staticGroup();
 
     const topKey =
       this.levelData.theme === 'winter'
         ? 'tile-snow-top'
-        : this.levelData.theme === 'autumn'
-          ? 'tile-autumn-top'
-          : this.levelData.theme === 'living'
-            ? 'tile-living-wood'
-            : 'tile-forest-top';
+        : this.levelData.theme === 'courtyard'
+          ? 'tile-courtyard-top'
+          : this.levelData.theme === 'bog'
+            ? 'tile-bog-top'
+            : this.levelData.theme === 'autumn'
+              ? 'tile-autumn-top'
+              : this.levelData.theme === 'living'
+                ? 'tile-living-wood'
+                : 'tile-forest-top';
 
     const fillKey =
       this.levelData.theme === 'winter'
         ? 'tile-snow-fill'
-        : this.levelData.theme === 'autumn'
-          ? 'tile-autumn-dirt'
-          : this.levelData.theme === 'living'
-            ? 'tile-living-wood'
-            : 'tile-forest-dirt';
+        : this.levelData.theme === 'courtyard'
+          ? 'tile-courtyard-fill'
+          : this.levelData.theme === 'bog'
+            ? 'tile-bog-fill'
+            : this.levelData.theme === 'autumn'
+              ? 'tile-autumn-dirt'
+              : this.levelData.theme === 'living'
+                ? 'tile-living-wood'
+                : 'tile-forest-dirt';
 
     for (const p of this.levelData.platforms) {
       const px = p.x * S;
@@ -500,6 +517,13 @@ export class PlayScene extends Phaser.Scene {
       if (p.kind === 'snowbank-spring') {
         this.snowbankSprings
           .create(px + 42, py + 22, 'prop-snowbank-spring')
+          .setDepth(6);
+        continue;
+      }
+
+      if (p.kind === 'trampoline') {
+        this.trampolines
+          .create(px + 56, py + 20, 'prop-trampoline')
           .setDepth(6);
         continue;
       }
@@ -604,7 +628,9 @@ export class PlayScene extends Phaser.Scene {
           ? dec.y * S - 70
           : dec.key === 'prop-fairy-fence'
             ? dec.y * S - 32
-            : dec.y * S;
+            : dec.key === 'prop-blueberry-bush'
+              ? dec.y * S - 24
+              : dec.y * S;
       this.add.image(dec.x * S, dy, dec.key).setDepth(5);
     }
   }
@@ -818,6 +844,11 @@ export class PlayScene extends Phaser.Scene {
       if (this.springCooldownMs <= 0 && (body.touching.down || body.blocked.down)) {
         soundEngine.playSnowPoof();
         this.launchFromSpring('SNOW BOUNCE!');
+      }
+    });
+    this.physics.add.collider(this.player, this.trampolines, () => {
+      if (this.springCooldownMs <= 0 && (body.touching.down || body.blocked.down)) {
+        this.launchFromSpring('TRAMPOLINE!');
       }
     });
 
@@ -1775,9 +1806,18 @@ export class PlayScene extends Phaser.Scene {
     const boss = this.enemies.find(
       (e) => e.def.type === 'mega-robovac' || e.def.type === 'boss-snowman',
     );
-    const inBossArena = Boolean(boss && !boss.dead && this.player.x >= 2320 * S);
+    const inBossArena = Boolean(
+      boss &&
+        !boss.dead &&
+        (this.player.x >= (boss.def.patrolMinX - 240) * S ||
+          Math.abs(this.player.x - boss.sprite.x) <= 720),
+    );
     const bossName =
       boss?.def.type === 'boss-snowman' ? 'KING FROSTY-BUMP' : 'MEGA ROBO-VAC';
+    const stagePrefix =
+      this.levelData.chapter && this.levelData.stage
+        ? `${this.levelData.chapter}-${this.levelData.stage}: ${this.levelData.title}`
+        : this.levelData.title;
     this.game.events.emit(HUD_EVENTS.UPDATE, {
       hp: this.state.hp,
       maxHp: this.state.maxHp,
@@ -1786,7 +1826,7 @@ export class PlayScene extends Phaser.Scene {
       diamondsFound: this.state.diamondsCollected.size,
       diamondsTotal: this.state.diamondsTotal,
       levelIndex: this.levelData.index,
-      levelTitle: this.levelData.title,
+      levelTitle: stagePrefix,
       zoomiesReadyRatio,
       hasHeartShield: this.state.hasHeartShield,
       muted: this.muted,
@@ -2006,6 +2046,27 @@ export class PlayScene extends Phaser.Scene {
       angle: Phaser.Math.Between(-140, 140),
       duration: Phaser.Math.Between(3200, 4800),
       onComplete: () => flake.destroy(),
+    });
+  }
+
+  private spawnAmbientFirefly(): void {
+    const cam = this.cameras.main;
+    const fx = cam.worldView.x + Phaser.Math.Between(20, Math.max(120, Math.ceil(cam.worldView.width) - 20));
+    const fy = cam.worldView.y + Phaser.Math.Between(120, 480);
+    const fly = this.add
+      .image(fx, fy, 'particle-firefly')
+      .setScale(Phaser.Math.FloatBetween(0.55, 1.0))
+      .setAlpha(0)
+      .setDepth(15);
+    this.tweens.add({
+      targets: fly,
+      x: fx + Phaser.Math.Between(-50, 50),
+      y: fy - Phaser.Math.Between(28, 76),
+      alpha: { from: 0, to: 0.9 },
+      duration: Phaser.Math.Between(1400, 2100),
+      yoyo: true,
+      ease: 'Sine.easeInOut',
+      onComplete: () => fly.destroy(),
     });
   }
 

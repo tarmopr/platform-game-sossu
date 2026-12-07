@@ -55,9 +55,14 @@ export class StoryCardScene extends Phaser.Scene {
       );
     }
 
+    const stageBadge =
+      level.chapter && level.stage
+        ? `LEVEL ${level.chapter}-${level.stage} — ${level.title.toUpperCase()}`
+        : `WORLD ${level.index} — ${level.title.toUpperCase()}`;
+
     items.push(
       this.add
-        .text(0, 52, `WORLD ${level.index} — ${level.title.toUpperCase()}`, {
+        .text(0, 52, stageBadge, {
           fontFamily: PIXEL_FONT,
           fontSize: '20px',
           color: '#ffe869',

@@ -1,6 +1,14 @@
 import { saveStore } from '../systems/SaveStore';
 
-export type BgmTrack = 'title' | 'forest' | 'autumn' | 'living' | 'winter' | 'victory';
+export type BgmTrack =
+  | 'title'
+  | 'forest'
+  | 'courtyard'
+  | 'autumn'
+  | 'bog'
+  | 'living'
+  | 'winter'
+  | 'victory';
 
 interface SongDef {
   tempoMs: number;
@@ -95,6 +103,64 @@ const TRACK_SONGS: Record<BgmTrack, SongDef> = {
       0, 1, 2, 1, 0, 1, 2, 1, 0, 1, 2, 1, 2, 0, 1, 0,
       1, 0, 2, 1, 1, 0, 2, 1, 1, 0, 2, 1, 1, 0, 2, 2,
       0, 1, 2, 1, 0, 1, 2, 1, 0, 1, 2, 0, 2, 0, 0, 0,
+    ],
+  },
+
+  // Summer Courtyard — sunny golden-hour backyard bounce melody (64 steps ≈ 12.2s loop)
+  courtyard: {
+    tempoMs: 185,
+    melody: [
+      G5, R, E5, G5, A5, R, G5, E5, D5, E5, G5, A5, B5, R, G5, R,
+      C6, R, B5, A5, G5, R, E5, D5, E5, G5, A5, G5, E5, R, R, R,
+      A5, R, G5, E5, F5, R, A5, G5, E5, D5, C5, E5, G5, R, B5, R,
+      C6, B5, A5, G5, E5, G5, A5, B5, C6, R, G5, E5, C5, R, R, R,
+    ],
+    harmony: [
+      E5, R, C5, E5, F5, R, E5, C5, B4, C5, E5, F5, G5, R, D5, R,
+      E5, R, G5, F5, E5, R, C5, B4, C5, E5, F5, E5, C5, R, R, R,
+      F5, R, E5, C5, D5, R, F5, E5, C5, B4, A4, C5, E5, R, G5, R,
+      E5, G5, F5, E5, C5, E5, F5, G5, E5, R, E5, C5, G4, R, R, R,
+    ],
+    bass: [
+      C3, G3, C3, G3, F3, C3, C3, G3, G3, D3, G3, D3, G3, B3, G3, R,
+      A3, E3, F3, C3, C3, G3, G3, D3, C3, G3, F3, C3, C3, G3, C3, R,
+      F3, C3, C3, G3, D3, A3, G3, D3, A3, E3, A3, E3, G3, D3, G3, R,
+      C3, G3, F3, C3, C3, G3, G3, D3, C3, G3, E3, G3, C3, R, R, R,
+    ],
+    percussion: [
+      0, 1, 2, 1, 0, 1, 2, 1, 0, 1, 2, 1, 0, 2, 1, 0,
+      0, 1, 2, 1, 0, 1, 2, 1, 0, 1, 2, 1, 2, 0, 1, 0,
+      1, 0, 2, 1, 1, 0, 2, 1, 0, 1, 2, 1, 0, 1, 2, 0,
+      0, 1, 2, 1, 0, 1, 2, 1, 2, 0, 1, 0, 2, 0, 0, 0,
+    ],
+  },
+
+  // Twilight Pine Bog — atmospheric Estonian raba boardwalk dusk pentatonic melody (64 steps ≈ 14.4s loop)
+  bog: {
+    tempoMs: 225,
+    melody: [
+      E5, R, G5, R, A5, G5, E5, D5, E5, R, B4, R, D5, R, R, R,
+      E5, R, G5, A5, B5, R, A5, G5, Fs5, R, E5, D5, E5, R, R, R,
+      G5, R, A5, B5, D5, R, E5, G5, A5, G5, Fs5, E5, D5, R, B4, R,
+      E5, Fs5, G5, A5, B5, A5, G5, Fs5, E5, R, D5, B4, E5, R, R, R,
+    ],
+    harmony: [
+      B4, R, D5, R, E5, D5, B4, A4, B4, R, G4, R, A4, R, R, R,
+      B4, R, D5, E5, G5, R, E5, D5, D5, R, B4, A4, B4, R, R, R,
+      D5, R, E5, G5, A4, R, B4, D5, E5, D5, D5, B4, A4, R, G4, R,
+      B4, D5, E5, E5, G5, E5, D5, D5, B4, R, A4, G4, B4, R, R, R,
+    ],
+    bass: [
+      E3, R, B3, R, A3, R, E3, R, G3, R, D3, R, A3, R, B3, R,
+      E3, R, B3, R, G3, R, D3, R, D3, R, A3, R, E3, R, B3, R,
+      C3, R, G3, R, D3, R, A3, R, A3, R, B3, R, G3, R, D3, R,
+      C3, R, D3, R, G3, R, B3, R, E3, R, B3, R, E3, R, R, R,
+    ],
+    percussion: [
+      0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 1, 0,
+      0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 2, 0, 1, 0, 0, 0,
+      0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 1, 0,
+      0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 1, 0, 2, 0, 0, 0,
     ],
   },
 

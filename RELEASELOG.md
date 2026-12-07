@@ -6,6 +6,22 @@ All notable features shipped to **Sõssu's Adventure** are recorded here, organi
 
 ---
 
+## [v2.1.0] — "Small Paws. Big Zoomies.", Rotating Title Backdrops, Victory Postcard & Full 20-Level Campaign (`feat/v2.1.0-20-level-campaign-courtyard-bog-title`)
+- **New Catchphrase & Dynamic Rotating Title Screen Backdrops (`TitleScene.ts`):** Updated the Title Screen tagline to `"Small Paws. Big Zoomies."` and added smooth cross-fading full-screen 16-bit backdrops cycling across `title-hero`, `Summer Courtyard`, `Twilight Pine Bog`, `Autumn Woods`, `Cozy Living Room`, and `Christmas Snowdrift` with interactive indicator dots.
+- **Commemorative Golden Courtyard Victory Postcard (`VictoryScene.ts`):** Upgraded the Grand Victory screen with the widescreen Golden Summer Courtyard postcard (`card-courtyard.png`) and full 60-diamond Sheltie ranking.
+- **Two Brand-New 16-Bit Biomes — Summer Courtyard & Twilight Pine Bog:**
+  - **Summer Courtyard (`bg-courtyard.png`, `tile-courtyard-top/fill`, `prop-trampoline.png`, `courtyard` BGM):** Sunlit stone garden patio, flowerbeds, festive party string lights, red garden shed, and **Blue Backyard Trampolines** for sky-high bounces!
+  - **Twilight Pine Bog (`bg-bog.png`, `tile-bog-top/fill`, `prop-blueberry-bush.png`, `particle-firefly.png`, `bog` BGM):** Dreamy Estonian *raba* bog dusk vistas, weathered wooden duckboard boardwalks, wild cerulean blueberry bushes, and glowing drifting ambient **fireflies**!
+- **Full 20-Level Campaign Across 5 Chapters (`1-1` through `5-4`, 60 Blue Diamonds):**
+  - **Chapter 1 — Sunny Pine & Courtyard (`1-1`..`1-4`):** Pine Forest Run, Sunny Courtyard Bounce, Garden Party Zoomies, Pine Ridge Canopy.
+  - **Chapter 2 — Autumn & Twilight Bog (`2-1`..`2-4`):** Submerged in Leaves, Twilight Bog Boardwalk, Firefly Blueberry Marsh, Crimson Canopy Storm.
+  - **Chapter 3 — Living Room Showdown (`3-1`..`3-4`):** The Sinking Carpet, Sofa Cushion Acrobatics, Robo-Vac Hallway Blitz, Mega Robo-Vac Showdown (Boss ★).
+  - **Chapter 4 — Christmas Snowdrift (`4-1`..`4-4`):** Snowflake Trail, Glacier Ice Rapids, Rolling Snowball Ridge, King Frosty-Bump's Castle (Boss ★).
+  - **Chapter 5 — Four-Season Grand Finale (`5-1`..`5-4`):** Sunset Courtyard Sprint, Midnight Bog Crossing, Living Room Overdrive (Mega Robo-Vac Rematch ★), Starlight Snowdrift Finale (Grand King Frosty-Bump ★).
+- **5-Chapter Tabbed Level Select with Live Postcard Preview:** Upgraded `LEVEL SELECT (20)` with chapter tabs, boss badges, per-level diamond counters (`◆ X/3`), and a live 16:9 story card preview panel.
+
+---
+
 ## [v2.0.3] — Crisp 1:1 Hero Pixel Art, Steady Sitting Animation & Hand-Crafted World 2 & 3 Story Cards (`fix/v2.0.3-hero-crispness-sit-tilt-and-story-cards`)
 - **Crisp 1:1 Hero Sprite Rendering (Zero Half-Pixel Aliasing):** Replaced non-integer `nearest` downscaling in `placeInFrame()` with clean `lanczos3` downsampling + crisp hard alpha silhouette cutoff across all Sõssu spritesheets (`CHAR_SCALE = RUN_SCALE = 0.236`), and set `this.player.setScale(1.0)` with aligned hitbox (`52×48`) so Sõssu renders at clean 1:1 sprite pixels matching all woodland critters and tiles while keeping her sleek proportions.
 - **Fixed Weird Sitting Tilt Back-and-Forth in World 1:** Stored each diamond's fixed base `originY` so bobbing collectible tweens no longer flicker `isNearSecret()` on and off, kept Sõssu firmly level (`0°`) whenever standing, sitting, lounging, or sleeping, and limited the `"?"` curiosity indicator to upright standing only.

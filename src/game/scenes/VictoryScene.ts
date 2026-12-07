@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { soundEngine } from '../audio/SoundEngine';
 import { PIXEL_FONT } from '../config';
+import { LEVELS } from '../levels';
 import { formatScore } from '../systems/GameState';
 import { saveStore } from '../systems/SaveStore';
 import { touchControls } from '../ui/TouchControls';
@@ -11,8 +12,8 @@ export interface VictoryInitData {
 }
 
 /**
- * Native 720p HD Cozy Nap Victory screen celebrating completion of all 3 worlds
- * (adapts cleanly to standard 16:9 and ultrawide mobile viewports).
+ * Native 720p HD Victory Postcard screen featuring Sõssu's Golden Summer Courtyard
+ * illustration (adapts cleanly to standard 16:9 and ultrawide mobile viewports).
  */
 export class VictoryScene extends Phaser.Scene {
   private initData!: VictoryInitData;
@@ -40,15 +41,15 @@ export class VictoryScene extends Phaser.Scene {
 
     for (let i = 0; i < 8; i++) {
       items.push(
-        this.add.image(-556 + i * 160, 48, i % 2 === 0 ? 'ui-heart-full' : 'particle-sparkle'),
+        this.add.image(-556 + i * 160, 44, i % 2 === 0 ? 'ui-heart-full' : 'particle-sparkle'),
       );
     }
 
     items.push(
       this.add
-        .text(0, 108, 'COZY NAP ACHIEVED! ★', {
+        .text(0, 96, 'HOME SWEET HOME — COZY NAP ACHIEVED! ★', {
           fontFamily: PIXEL_FONT,
-          fontSize: '30px',
+          fontSize: '23px',
           color: '#ffe869',
           stroke: '#0d1329',
           strokeThickness: 8,
@@ -57,40 +58,60 @@ export class VictoryScene extends Phaser.Scene {
         .setOrigin(0.5),
     );
 
+    // Commemorative 16:9 Golden Courtyard Postcard (Sõssu lounging royally under party lights!)
+    const cardW = 592;
+    const cardH = 333;
+    const cardX = -256;
+    const cardY = 342;
     items.push(
-      this.add.rectangle(-288, 380, 392, 392, 0x0d1329).setStrokeStyle(6, 0xe8f0ff),
-      this.add.image(-288, 380, 'card-sinking-carpet').setDisplaySize(376, 376),
+      this.add.rectangle(cardX + 6, cardY + 6, cardW + 24, cardH + 24, 0x090e1f, 0.7),
+      this.add.rectangle(cardX, cardY, cardW + 24, cardH + 24, 0xf7efe0).setStrokeStyle(5, 0xffe869),
+      this.add.image(cardX, cardY, 'card-courtyard').setDisplaySize(cardW, cardH),
+      this.add
+        .text(cardX, cardY + cardH / 2 + 26, 'POSTCARD FROM THE COURTYARD ♥', {
+          fontFamily: PIXEL_FONT,
+          fontSize: '12px',
+          color: '#ffd86b',
+          stroke: '#0d1329',
+          strokeThickness: 5,
+          resolution: 2,
+        })
+        .setOrigin(0.5),
     );
 
     const save = saveStore.get();
     const totalDiamonds = save.diamondsFoundIds.length;
+    const maxDiamonds = LEVELS.length * 3;
+    const ratio = maxDiamonds > 0 ? totalDiamonds / maxDiamonds : 0;
     const rank =
-      totalDiamonds >= 12
-        ? 'S — SUPER SHELTIE!'
-        : totalDiamonds >= 8
+      ratio >= 0.85
+        ? 'S — LEGENDARY SHELTIE!'
+        : ratio >= 0.5
           ? 'A — CLEVER HERDER'
           : 'B — GOOD GIRL!';
 
     items.push(
       this.add
         .text(
-          264,
-          316,
+          312,
+          304,
           [
-            'SÕSSU SAVED NAP TIME!',
+            'SÕSSU CONQUERED',
+            'ALL 20 LEVELS!',
             '',
             `FINAL SCORE:  ${formatScore(this.initData.totalScore)}`,
             `GOLDEN BONES: ${this.initData.totalBones}`,
-            `BLUE DIAMONDS: ${totalDiamonds} / 12`,
+            `BLUE DIAMONDS: ${totalDiamonds} / ${maxDiamonds}`,
             '',
-            `RANK: ${rank}`,
+            `RANK:`,
+            rank,
           ].join('\n'),
           {
             fontFamily: PIXEL_FONT,
-            fontSize: '16px',
+            fontSize: '15px',
             color: '#ffffff',
             align: 'center',
-            lineSpacing: 16,
+            lineSpacing: 14,
             resolution: 2,
           },
         )
@@ -98,10 +119,10 @@ export class VictoryScene extends Phaser.Scene {
     );
 
     items.push(
-      ...this.makeBtn(116, 572, 'PLAY AGAIN', 0x2c8a4b, () => {
+      ...this.makeBtn(168, 616, 'PLAY AGAIN', 0x2c8a4b, () => {
         this.scene.start('StoryCardScene', { levelIndex: 1, carryScore: 0, carryBones: 0 });
       }),
-      ...this.makeBtn(412, 572, 'TITLE MENU', 0x243466, () => {
+      ...this.makeBtn(456, 616, 'TITLE MENU', 0x243466, () => {
         this.scene.start('TitleScene');
       }),
     );
@@ -126,17 +147,19 @@ export class VictoryScene extends Phaser.Scene {
     onClick: () => void,
   ): Phaser.GameObjects.GameObject[] {
     const r = this.add
-      .rectangle(x, y, 268, 60, fill)
+      .rectangle(x, y, 260, 58, fill)
       .setStrokeStyle(4, 0xfff2b2)
       .setInteractive({ useHandCursor: true });
     const t = this.add
       .text(x, y, label, {
         fontFamily: PIXEL_FONT,
-        fontSize: '16px',
+        fontSize: '15px',
         color: '#ffffff',
         resolution: 2,
       })
       .setOrigin(0.5);
+    r.on('pointerover', () => r.setScale(1.03));
+    r.on('pointerout', () => r.setScale(1));
     r.on('pointerdown', onClick);
     return [r, t];
   }
