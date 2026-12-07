@@ -6,6 +6,13 @@ All notable features shipped to **Sõssu's Adventure** are recorded here, organi
 
 ---
 
+## [v2.2.3] — Illustrated Game Development Vocabulary & Playtester's Guide (`docs/v2.2.3-game-dev-vocabulary-guide`)
+- **Beginner & Kid-Friendly Game-Dev Guide (`docs/GAME_DEV_VOCABULARY.md`):** Created a welcoming entry point into game development using *Sõssu's Adventure* as a live case study — featuring a **Top 20 Playtester's Quick Cheat Sheet**, real *"Say It Like a Game Director"* feedback translation examples, an alphabetical **70+ term A–Z Glossary** with concrete game examples, and an overview of the iterative game-making loop.
+- **Three Custom Illustrated Diagrams (`scripts/build-glossary-diagrams.mjs`, `docs/glossary/`):** Generated visual diagrams built directly from real Sõssu game sprites and tiles illustrating *Anatomy of a 2D Platformer Screen*, *Spritesheets, Animation Cycles & 1:1 Crisp Pixel Art*, and *Game Feel Secrets (Coyote Time, Double Jump & Jump Buffering)*.
+- **README Reference (`README.md`):** Linked the Game Development Vocabulary & Playtester's Guide alongside the Official Art Book and Game Specification.
+
+---
+
 ## [v2.2.2] — Full-Width HD Story Postcards in Art Book Lightbox (`fix/v2.2.2-artbook-hd-postcard-zoom`)
 - **Full-Resolution `1280×720` Story Postcards in Art Book (`public/artbook.html`, `public/artbook/postcard-pine-forest-hd.png`):** Upgraded all six World Story Postcards in the interactive Art Book from `560×315` game thumbnails to full `1280×720` HD pixel art (`postcard-pine-forest-hd.png` + `title-slide-*.png`).
 - **Full-Width Lightbox Zoom Scaling (`public/artbook.html`):** Fixed `dialog.lightbox` and `.lightbox-stage img` sizing (`width: 100%; max-height: 78dvh; object-fit: contain`) so zoomed 16:9 Story Postcards fill the full lightbox width at crisp detail — matching the width of the wide parallax backdrops without shrinking into a small boxed preview.
