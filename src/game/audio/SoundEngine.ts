@@ -520,6 +520,14 @@ class SoundEngine {
     }, song.tempoMs);
   }
 
+  public playMenuMove(): void {
+    this.tone(540, 680, 0.055, 'triangle', 0.08);
+  }
+
+  public playMenuSelect(): void {
+    this.tone(660, 880, 0.08, 'triangle', 0.11);
+  }
+
   private stopBgmTimer(): void {
     if (this.bgmTimer) {
       clearInterval(this.bgmTimer);

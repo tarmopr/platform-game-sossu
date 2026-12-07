@@ -16,10 +16,18 @@ const TITLE_BACKDROP_SLIDES = [
   'title-slide-winter',
 ] as const;
 
+interface FocusableButton {
+  rect: Phaser.GameObjects.Rectangle;
+  cursor: Phaser.GameObjects.Text;
+  onConfirm: () => void;
+  onFocus?: () => void;
+}
+
 /**
  * Native 720p Adaptive Widescreen HD Title Screen with dynamic rotating 16-bit backdrops,
- * "Small Paws. Big Zoomies." catchphrase, 5-Chapter × 4-Level (20-Level) Campaign Select
- * with live postcard preview, Controls & Guide modal, Fullscreen Landscape, and PWA Install.
+ * "Small Paws. Big Zoomies." catchphrase, full keyboard + mouse/touch navigation across
+ * the Title Menu, 5-Chapter × 4-Level (20-Level) Campaign Select with live postcard preview,
+ * and Controls & Guide modal.
  */
 export class TitleScene extends Phaser.Scene {
   private heroBg!: Phaser.GameObjects.Image;
@@ -38,9 +46,16 @@ export class TitleScene extends Phaser.Scene {
   private fsLabel?: Phaser.GameObjects.Text;
   private installBtn?: Phaser.GameObjects.Container;
   private menuButtons: Phaser.GameObjects.Container[] = [];
+  private mainFocusItems: FocusableButton[] = [];
+  private mainFocusIndex = 0;
+
   private modal?: Phaser.GameObjects.Container;
   private activeModalKind: 'none' | 'world' | 'controls' = 'none';
   private selectedChapter: 1 | 2 | 3 | 4 | 5 = 1;
+  private worldFocusIndex = 0;
+  private controlsFocusIndex = 1; // Default to CLOSE so Space/Enter or arrows work naturally
+  private modalFocusItems: FocusableButton[] = [];
+  private keyHandler?: (event: KeyboardEvent) => void;
 
   constructor() {
     super('TitleScene');
@@ -58,6 +73,10 @@ export class TitleScene extends Phaser.Scene {
 
     const w = this.scale.width;
     this.slideIndex = 0;
+    this.mainFocusIndex = 0;
+    this.activeModalKind = 'none';
+    this.modal = undefined;
+    this.modalFocusItems = [];
 
     // Dynamic Rotating 16-Bit Title Screen Backdrops (smooth cross-fade every 7.5s!)
     this.heroBg = this.add.image(w / 2, GAME_HEIGHT / 2, TITLE_BACKDROP_SLIDES[0]).setOrigin(0.5);
@@ -73,7 +92,13 @@ export class TitleScene extends Phaser.Scene {
     // Subtle interactive backdrop carousel dots along bottom edge
     this.slideDots = TITLE_BACKDROP_SLIDES.map((_key, i) => {
       const dot = this.add
-        .circle(w / 2 + (i - 2.5) * 22, GAME_HEIGHT - 22, 5, i === 0 ? 0xffe869 : 0xe8f0ff, i === 0 ? 0.95 : 0.45)
+        .circle(
+          w / 2 + (i - 2.5) * 22,
+          GAME_HEIGHT - 22,
+          5,
+          i === 0 ? 0xffe869 : 0xe8f0ff,
+          i === 0 ? 0.95 : 0.45,
+        )
         .setStrokeStyle(2, 0x141b38)
         .setInteractive({ useHandCursor: true })
         .setDepth(5);
@@ -155,11 +180,7 @@ export class TitleScene extends Phaser.Scene {
         resolution: 2,
       })
       .setOrigin(0.5);
-    this.muteRect.on('pointerdown', () => {
-      const muted = soundEngine.toggleMute();
-      this.muteLabel.setText(muted ? 'SFX: OFF' : 'SFX: ON');
-      this.muteLabel.setColor(muted ? '#ff8e9e' : '#56f09f');
-    });
+    this.muteRect.on('pointerdown', () => this.toggleMute());
 
     // Fullscreen button (top right, left of SFX)
     if (mobileViewport.isFullscreenSupported()) {
@@ -198,22 +219,65 @@ export class TitleScene extends Phaser.Scene {
     });
     this.installBtn = this.add.container(w - 112, 96, [installRect, installTxt]);
 
-    // Main Menu Buttons tucked neatly in the lower band so the rotating key art shines!
-    this.menuButtons = [
-      this.makeButton(w / 2, 466, 'PLAY ADVENTURE', 0x2c8a4b, () => {
-        this.startAdventure(1);
-      }),
-      this.makeButton(w / 2, 540, 'LEVEL SELECT (20)', 0x243466, () => {
-        soundEngine.unlock();
-        this.openWorldSelectModal();
-      }),
-      this.makeButton(w / 2, 614, 'CONTROLS & GUIDE', 0x243466, () => {
-        soundEngine.unlock();
-        this.openControlsModal();
-      }),
+    // Main Menu Buttons tucked neatly in the lower band with full keyboard focus support!
+    this.menuButtons = [];
+    this.mainFocusItems = [];
+
+    const mainSpecs: Array<{ y: number; label: string; fill: number; onClick: () => void }> = [
+      {
+        y: 466,
+        label: 'PLAY ADVENTURE',
+        fill: 0x2c8a4b,
+        onClick: () => this.startAdventure(1),
+      },
+      {
+        y: 540,
+        label: 'LEVEL SELECT (20)',
+        fill: 0x243466,
+        onClick: () => {
+          soundEngine.unlock();
+          soundEngine.playMenuSelect();
+          this.worldFocusIndex = 0;
+          this.openWorldSelectModal();
+        },
+      },
+      {
+        y: 614,
+        label: 'CONTROLS & GUIDE',
+        fill: 0x243466,
+        onClick: () => {
+          soundEngine.unlock();
+          soundEngine.playMenuSelect();
+          this.controlsFocusIndex = 1;
+          this.openControlsModal();
+        },
+      },
     ];
 
+    mainSpecs.forEach((spec, idx) => {
+      const { container, focusable } = this.makeFocusableButton(
+        w / 2,
+        spec.y,
+        448,
+        spec.label,
+        spec.fill,
+        spec.onClick,
+        () => {
+          if (this.activeModalKind === 'none') {
+            this.setMainFocus(idx);
+          }
+        },
+      );
+      this.menuButtons.push(container);
+      this.mainFocusItems.push(focusable);
+    });
+
+    this.applyFocusStyles(this.mainFocusItems, this.mainFocusIndex);
     this.layout(w);
+
+    // Unified Keyboard Navigation across Title Screen, Level Select Modal & Controls Modal!
+    this.keyHandler = (event: KeyboardEvent) => this.handleKeyDown(event);
+    this.input.keyboard?.on('keydown', this.keyHandler);
 
     const handleResize = (gameSize: Phaser.Structs.Size) => {
       this.cameras.main?.setViewport(0, 0, gameSize.width, gameSize.height);
@@ -227,17 +291,149 @@ export class TitleScene extends Phaser.Scene {
       this.layout(this.scale.width);
     });
 
-    this.input.keyboard?.on('keydown-ENTER', () => {
-      if (!this.modal) {
-        this.startAdventure(1);
-      }
-    });
-
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.slideTimer?.remove(false);
+      if (this.keyHandler) {
+        this.input.keyboard?.off('keydown', this.keyHandler);
+        this.keyHandler = undefined;
+      }
       this.scale.off(Phaser.Scale.Events.RESIZE, handleResize);
       unsubViewport();
     });
+  }
+
+  private toggleMute(): void {
+    const muted = soundEngine.toggleMute();
+    this.muteLabel.setText(muted ? 'SFX: OFF' : 'SFX: ON');
+    this.muteLabel.setColor(muted ? '#ff8e9e' : '#56f09f');
+  }
+
+  private handleKeyDown(event: KeyboardEvent): void {
+    const code = event.code;
+    const isUp = code === 'ArrowUp' || code === 'KeyW';
+    const isDown = code === 'ArrowDown' || code === 'KeyS';
+    const isLeft = code === 'ArrowLeft' || code === 'KeyA';
+    const isRight = code === 'ArrowRight' || code === 'KeyD';
+    const isConfirm = code === 'Enter' || code === 'Space';
+    const isBack = code === 'Escape' || code === 'Backspace';
+
+    if (isUp || isDown || isLeft || isRight || isConfirm || code === 'Tab') {
+      event.preventDefault();
+    }
+
+    if (code === 'KeyM' && this.activeModalKind === 'none') {
+      this.toggleMute();
+      return;
+    }
+
+    // 1. Main Title Menu navigation
+    if (this.activeModalKind === 'none') {
+      if (isUp) {
+        this.setMainFocus(
+          (this.mainFocusIndex - 1 + this.mainFocusItems.length) % this.mainFocusItems.length,
+        );
+        soundEngine.playMenuMove();
+      } else if (isDown) {
+        this.setMainFocus((this.mainFocusIndex + 1) % this.mainFocusItems.length);
+        soundEngine.playMenuMove();
+      } else if (isLeft) {
+        this.crossFadeToSlide(
+          (this.slideIndex - 1 + TITLE_BACKDROP_SLIDES.length) % TITLE_BACKDROP_SLIDES.length,
+        );
+        soundEngine.playMenuMove();
+      } else if (isRight) {
+        this.crossFadeToSlide((this.slideIndex + 1) % TITLE_BACKDROP_SLIDES.length);
+        soundEngine.playMenuMove();
+      } else if (isConfirm) {
+        this.mainFocusItems[this.mainFocusIndex]?.onConfirm();
+      }
+      return;
+    }
+
+    // 2. Level Select (5 Chapters × 4 Levels + Back) modal navigation
+    if (this.activeModalKind === 'world') {
+      if (isBack) {
+        soundEngine.playMenuMove();
+        this.closeModal();
+        return;
+      }
+      if (isLeft) {
+        const nextCh = (((this.selectedChapter - 2 + 5) % 5) + 1) as 1 | 2 | 3 | 4 | 5;
+        this.selectedChapter = nextCh;
+        this.worldFocusIndex = Math.min(this.worldFocusIndex, 3);
+        soundEngine.playMenuMove();
+        this.openWorldSelectModal();
+        return;
+      }
+      if (isRight) {
+        const nextCh = ((this.selectedChapter % 5) + 1) as 1 | 2 | 3 | 4 | 5;
+        this.selectedChapter = nextCh;
+        this.worldFocusIndex = Math.min(this.worldFocusIndex, 3);
+        soundEngine.playMenuMove();
+        this.openWorldSelectModal();
+        return;
+      }
+      if (isUp) {
+        this.worldFocusIndex =
+          (this.worldFocusIndex - 1 + this.modalFocusItems.length) % this.modalFocusItems.length;
+        this.applyFocusStyles(this.modalFocusItems, this.worldFocusIndex);
+        soundEngine.playMenuMove();
+        return;
+      }
+      if (isDown) {
+        this.worldFocusIndex = (this.worldFocusIndex + 1) % this.modalFocusItems.length;
+        this.applyFocusStyles(this.modalFocusItems, this.worldFocusIndex);
+        soundEngine.playMenuMove();
+        return;
+      }
+      if (isConfirm) {
+        this.modalFocusItems[this.worldFocusIndex]?.onConfirm();
+      }
+      return;
+    }
+
+    // 3. Controls & Guide modal navigation
+    if (this.activeModalKind === 'controls') {
+      if (isBack) {
+        soundEngine.playMenuMove();
+        this.closeModal();
+        return;
+      }
+      if (isLeft || isRight || isUp || isDown || code === 'Tab') {
+        this.controlsFocusIndex = (this.controlsFocusIndex + 1) % this.modalFocusItems.length;
+        this.applyFocusStyles(this.modalFocusItems, this.controlsFocusIndex);
+        soundEngine.playMenuMove();
+        return;
+      }
+      if (isConfirm) {
+        this.modalFocusItems[this.controlsFocusIndex]?.onConfirm();
+      }
+    }
+  }
+
+  private setMainFocus(index: number): void {
+    this.mainFocusIndex = index;
+    this.applyFocusStyles(this.mainFocusItems, this.mainFocusIndex);
+  }
+
+  private applyFocusStyles(items: FocusableButton[], activeIdx: number): void {
+    items.forEach((item, i) => {
+      const focused = i === activeIdx;
+      item.rect.setStrokeStyle(focused ? 5 : 3, focused ? 0xffe869 : 0x9cb3e0);
+      item.rect.setScale(focused ? 1.03 : 1);
+      item.cursor.setVisible(focused);
+      if (focused) {
+        item.onFocus?.();
+      }
+    });
+  }
+
+  private closeModal(): void {
+    this.modal?.destroy();
+    this.modal = undefined;
+    this.modalFocusItems = [];
+    this.activeModalKind = 'none';
+    this.applyFocusStyles(this.mainFocusItems, this.mainFocusIndex);
   }
 
   private crossFadeToSlide(nextIdx: number): void {
@@ -274,7 +470,10 @@ export class TitleScene extends Phaser.Scene {
   private updateSlideDots(): void {
     this.slideDots.forEach((dot, i) => {
       if (!dot.active) return;
-      dot.setFillStyle(i === this.slideIndex ? 0xffe869 : 0xe8f0ff, i === this.slideIndex ? 0.95 : 0.45);
+      dot.setFillStyle(
+        i === this.slideIndex ? 0xffe869 : 0xe8f0ff,
+        i === this.slideIndex ? 0.95 : 0.45,
+      );
       dot.setScale(i === this.slideIndex ? 1.25 : 1);
     });
   }
@@ -300,7 +499,10 @@ export class TitleScene extends Phaser.Scene {
 
     const coverScale = Math.max(width / this.heroBg.width, GAME_HEIGHT / this.heroBg.height);
     this.heroBg.setPosition(cx, GAME_HEIGHT / 2).setScale(coverScale);
-    const nextScale = Math.max(width / this.heroBgNext.width, GAME_HEIGHT / this.heroBgNext.height);
+    const nextScale = Math.max(
+      width / this.heroBgNext.width,
+      GAME_HEIGHT / this.heroBgNext.height,
+    );
     this.heroBgNext.setPosition(cx, GAME_HEIGHT / 2).setScale(nextScale);
     this.scrimTop.setPosition(cx, GAME_HEIGHT / 2).setSize(width, GAME_HEIGHT);
 
@@ -339,16 +541,17 @@ export class TitleScene extends Phaser.Scene {
   private openWorldSelectModal(): void {
     this.modal?.destroy();
     this.activeModalKind = 'world';
+    this.modalFocusItems = [];
     const w = this.scale.width;
     const cx = w / 2;
     const cy = GAME_HEIGHT / 2;
 
     const dimmer = this.add.rectangle(cx, cy, w, GAME_HEIGHT, 0x090e1f, 0.86).setInteractive();
     const bg = this.add
-      .rectangle(cx, cy, 1080, 610, 0x141b38, 1)
+      .rectangle(cx, cy, 1080, 624, 0x141b38, 1)
       .setStrokeStyle(5, 0xffe869);
     const title = this.add
-      .text(cx, cy - 262, 'SELECT CHAPTER & LEVEL (20 LEVELS)', {
+      .text(cx, cy - 268, 'SELECT CHAPTER & LEVEL (20 LEVELS)', {
         fontFamily: PIXEL_FONT,
         fontSize: '20px',
         color: '#ffe869',
@@ -362,7 +565,7 @@ export class TitleScene extends Phaser.Scene {
     // 5 Chapter Tabs across the top of the modal
     CHAPTERS.forEach((ch, idx) => {
       const tx = cx - 404 + idx * 202;
-      const ty = cy - 202;
+      const ty = cy - 208;
       const isSelected = ch.chapter === this.selectedChapter;
       const tabRect = this.add
         .rectangle(tx, ty, 190, 44, isSelected ? ch.accentColor : 0x1d274d)
@@ -378,6 +581,8 @@ export class TitleScene extends Phaser.Scene {
         .setOrigin(0.5);
       tabRect.on('pointerdown', () => {
         this.selectedChapter = ch.chapter;
+        this.worldFocusIndex = 0;
+        soundEngine.playMenuMove();
         this.openWorldSelectModal();
       });
       items.push(tabRect, tabTxt);
@@ -387,7 +592,7 @@ export class TitleScene extends Phaser.Scene {
     const chapterLevels = getLevelsByChapter(this.selectedChapter);
 
     const chapterHeading = this.add
-      .text(cx, cy - 150, activeChapter.fullName.toUpperCase(), {
+      .text(cx, cy - 156, activeChapter.fullName.toUpperCase(), {
         fontFamily: PIXEL_FONT,
         fontSize: '13px',
         color: '#b8f7ff',
@@ -396,9 +601,9 @@ export class TitleScene extends Phaser.Scene {
       .setOrigin(0.5);
     items.push(chapterHeading);
 
-    // Right-hand Live 16:9 Postcard Preview (updates on level hover!)
+    // Right-hand Live 16:9 Postcard Preview (updates automatically on keyboard ↑/↓ OR hover!)
     const previewX = cx + 286;
-    const previewY = cy + 8;
+    const previewY = cy + 2;
     const previewW = 368;
     const previewH = 207;
     const previewFrame = this.add
@@ -408,7 +613,7 @@ export class TitleScene extends Phaser.Scene {
       .image(previewX, previewY, chapterLevels[0].storyCardKey)
       .setDisplaySize(previewW, previewH);
     const previewCaption = this.add
-      .text(previewX, previewY + 138, chapterLevels[0].subtitle, {
+      .text(previewX, previewY + 136, chapterLevels[0].subtitle, {
         fontFamily: PIXEL_FONT,
         fontSize: '11px',
         color: '#ffe869',
@@ -421,7 +626,7 @@ export class TitleScene extends Phaser.Scene {
 
     // Left-hand 4 Stage Buttons for the selected chapter
     chapterLevels.forEach((lvl, idx) => {
-      const y = cy - 86 + idx * 78;
+      const y = cy - 92 + idx * 74;
       const bx = cx - 210;
       const diamondsInLevel = save.diamondsFoundIds.filter((id) =>
         id.startsWith(`l${lvl.index}-`),
@@ -432,19 +637,28 @@ export class TitleScene extends Phaser.Scene {
       const fill = lvl.isBossLevel ? 0x6b2442 : activeChapter.accentColor;
 
       const rect = this.add
-        .rectangle(bx, y, 560, 60, fill)
-        .setStrokeStyle(3, 0xfff2b2)
+        .rectangle(bx, y, 560, 56, fill)
+        .setStrokeStyle(3, 0x9cb3e0)
         .setInteractive({ useHandCursor: true });
-      const txt = this.add
-        .text(bx - 262, y, label, {
+      const cursor = this.add
+        .text(bx - 268, y, '▶', {
           fontFamily: PIXEL_FONT,
           fontSize: '12px',
+          color: '#ffe869',
+          resolution: 2,
+        })
+        .setOrigin(0, 0.5)
+        .setVisible(false);
+      const txt = this.add
+        .text(bx - 246, y, label, {
+          fontFamily: PIXEL_FONT,
+          fontSize: '11px',
           color: '#ffffff',
           resolution: 2,
         })
         .setOrigin(0, 0.5);
       const gemTxt = this.add
-        .text(bx + 262, y, gemLabel, {
+        .text(bx + 264, y, gemLabel, {
           fontFamily: PIXEL_FONT,
           fontSize: '12px',
           color: diamondsInLevel >= 3 ? '#68f4ff' : '#ffe869',
@@ -452,39 +666,71 @@ export class TitleScene extends Phaser.Scene {
         })
         .setOrigin(1, 0.5);
 
-      rect.on('pointerover', () => {
-        rect.setScale(1.02);
+      const onFocus = () => {
         previewImg.setTexture(lvl.storyCardKey).setDisplaySize(previewW, previewH);
         previewCaption.setText(lvl.subtitle);
+      };
+      const onConfirm = () => this.startAdventure(lvl.index);
+
+      rect.on('pointerover', () => {
+        this.worldFocusIndex = idx;
+        this.applyFocusStyles(this.modalFocusItems, this.worldFocusIndex);
       });
-      rect.on('pointerout', () => rect.setScale(1));
-      rect.on('pointerdown', () => this.startAdventure(lvl.index));
-      items.push(rect, txt, gemTxt);
+      rect.on('pointerdown', onConfirm);
+
+      this.modalFocusItems.push({ rect, cursor, onConfirm, onFocus });
+      items.push(rect, cursor, txt, gemTxt);
     });
 
-    const closeBtn = this.makeWideButton(cx, cy + 252, 260, 'BACK', 0x5c2b3d, () => {
-      this.modal?.destroy();
-      this.modal = undefined;
-      this.activeModalKind = 'none';
-    });
-    items.push(closeBtn);
+    // Focusable BACK button (index 4)
+    const backIdx = chapterLevels.length;
+    const { container: backBtn, focusable: backFocus } = this.makeFocusableButton(
+      cx,
+      cy + 226,
+      260,
+      'BACK',
+      0x5c2b3d,
+      () => {
+        soundEngine.playMenuMove();
+        this.closeModal();
+      },
+      () => {
+        this.worldFocusIndex = backIdx;
+        this.applyFocusStyles(this.modalFocusItems, this.worldFocusIndex);
+      },
+    );
+    this.modalFocusItems.push(backFocus);
+    items.push(backBtn);
+
+    const hint = this.add
+      .text(cx, cy + 282, '←/→ CHAPTER   ↑/↓ LEVEL   ENTER/SPACE PLAY   ESC BACK', {
+        fontFamily: PIXEL_FONT,
+        fontSize: '10px',
+        color: '#9cb3e0',
+        resolution: 2,
+      })
+      .setOrigin(0.5);
+    items.push(hint);
 
     this.modal = this.add.container(0, 0, items).setDepth(30);
+    this.worldFocusIndex = Math.max(0, Math.min(this.worldFocusIndex, this.modalFocusItems.length - 1));
+    this.applyFocusStyles(this.modalFocusItems, this.worldFocusIndex);
   }
 
   private openControlsModal(): void {
     this.modal?.destroy();
     this.activeModalKind = 'controls';
+    this.modalFocusItems = [];
     const w = this.scale.width;
     const cx = w / 2;
     const cy = GAME_HEIGHT / 2;
 
     const dimmer = this.add.rectangle(cx, cy, w, GAME_HEIGHT, 0x090e1f, 0.84).setInteractive();
     const bg = this.add
-      .rectangle(cx, cy, 980, 560, 0x141b38, 1)
+      .rectangle(cx, cy, 980, 580, 0x141b38, 1)
       .setStrokeStyle(5, 0x68f4ff);
     const title = this.add
-      .text(cx, cy - 224, "SÕSSU'S CONTROLS & GUIDE", {
+      .text(cx, cy - 234, "SÕSSU'S CONTROLS & GUIDE", {
         fontFamily: PIXEL_FONT,
         fontSize: '22px',
         color: '#68f4ff',
@@ -495,19 +741,19 @@ export class TitleScene extends Phaser.Scene {
     const body = this.add
       .text(
         cx,
-        cy - 24,
+        cy - 34,
         [
           'MOVE:     Arrows / WASD  (Gamepad Stick)',
           'JUMP:     Space / W / Up (Gamepad A) — Double Jump in mid-air!',
           'BOOF!:    Z / J / F      (Gamepad X) — High-pitched Sheltie bark',
           'ZOOMIES:  Shift / X / K  (Gamepad B) — Smash enemies & crates!',
+          'MENUS:    Arrows / WASD + Enter / Space + Esc',
           '',
           'SHELTIE TRAITS & TIPS:',
           '• Jump UP right through floating platforms & shelves from below!',
           '• Never barks at dogs — greets dog friends with ♥ hearts!',
           '• Bounce sky-high on backyard trampolines, cushions & snowbanks!',
           '• Bark at Mega Robo-Vac & snowballs first to stun or shatter them!',
-          '• Pause near hidden secrets to see Sõssu\'s curious "?" bubble!',
         ].join('\n'),
         {
           fontFamily: PIXEL_FONT,
@@ -521,64 +767,96 @@ export class TitleScene extends Phaser.Scene {
       .setOrigin(0.5);
 
     const touchForced = saveStore.get().touchControlsForced;
-    const touchBtn = this.makeWideButton(
+    const { container: touchBtn, focusable: touchFocus } = this.makeFocusableButton(
       cx - 180,
-      cy + 216,
+      cy + 204,
       360,
       `TOUCH UI: ${touchForced ? 'ON' : 'AUTO'}`,
       0x243466,
       () => {
+        soundEngine.playMenuSelect();
         const next = !saveStore.get().touchControlsForced;
         saveStore.setTouchControlsForced(next);
+        this.controlsFocusIndex = 0;
         this.openControlsModal();
+      },
+      () => {
+        this.controlsFocusIndex = 0;
+        this.applyFocusStyles(this.modalFocusItems, this.controlsFocusIndex);
       },
     );
 
-    const closeBtn = this.makeWideButton(cx + 220, cy + 216, 240, 'CLOSE', 0x5c2b3d, () => {
-      this.modal?.destroy();
-      this.modal = undefined;
-      this.activeModalKind = 'none';
-    });
+    const { container: closeBtn, focusable: closeFocus } = this.makeFocusableButton(
+      cx + 220,
+      cy + 204,
+      240,
+      'CLOSE',
+      0x5c2b3d,
+      () => {
+        soundEngine.playMenuMove();
+        this.closeModal();
+      },
+      () => {
+        this.controlsFocusIndex = 1;
+        this.applyFocusStyles(this.modalFocusItems, this.controlsFocusIndex);
+      },
+    );
 
+    const hint = this.add
+      .text(cx, cy + 260, '←/→ SELECT   ENTER/SPACE CONFIRM   ESC CLOSE', {
+        fontFamily: PIXEL_FONT,
+        fontSize: '10px',
+        color: '#9cb3e0',
+        resolution: 2,
+      })
+      .setOrigin(0.5);
+
+    this.modalFocusItems.push(touchFocus, closeFocus);
     this.modal = this.add
-      .container(0, 0, [dimmer, bg, title, body, touchBtn, closeBtn])
+      .container(0, 0, [dimmer, bg, title, body, touchBtn, closeBtn, hint])
       .setDepth(30);
+    this.controlsFocusIndex = Math.max(
+      0,
+      Math.min(this.controlsFocusIndex, this.modalFocusItems.length - 1),
+    );
+    this.applyFocusStyles(this.modalFocusItems, this.controlsFocusIndex);
   }
 
-  private makeButton(
-    x: number,
-    y: number,
-    label: string,
-    fill: number,
-    onClick: () => void,
-  ): Phaser.GameObjects.Container {
-    return this.makeWideButton(x, y, 448, label, fill, onClick);
-  }
-
-  private makeWideButton(
+  private makeFocusableButton(
     x: number,
     y: number,
     w: number,
     label: string,
     fill: number,
-    onClick: () => void,
-  ): Phaser.GameObjects.Container {
+    onConfirm: () => void,
+    onHover: () => void,
+  ): { container: Phaser.GameObjects.Container; focusable: FocusableButton } {
     const rect = this.add
-      .rectangle(0, 0, w, 58, fill)
-      .setStrokeStyle(4, 0xfff2b2)
+      .rectangle(0, 0, w, 56, fill)
+      .setStrokeStyle(3, 0x9cb3e0)
       .setInteractive({ useHandCursor: true });
+    const cursor = this.add
+      .text(-w / 2 + 20, 0, '▶', {
+        fontFamily: PIXEL_FONT,
+        fontSize: '15px',
+        color: '#ffe869',
+        resolution: 2,
+      })
+      .setOrigin(0, 0.5)
+      .setVisible(false);
     const txt = this.add
       .text(0, 0, label, {
         fontFamily: PIXEL_FONT,
-        fontSize: '16px',
+        fontSize: '15px',
         color: '#ffffff',
         resolution: 2,
       })
       .setOrigin(0.5);
 
-    rect.on('pointerover', () => rect.setScale(1.03));
-    rect.on('pointerout', () => rect.setScale(1));
-    rect.on('pointerdown', onClick);
-    return this.add.container(x, y, [rect, txt]);
+    rect.on('pointerover', onHover);
+    rect.on('pointerdown', onConfirm);
+
+    const container = this.add.container(x, y, [rect, cursor, txt]);
+    return { container, focusable: { rect, cursor, onConfirm } };
   }
 }
