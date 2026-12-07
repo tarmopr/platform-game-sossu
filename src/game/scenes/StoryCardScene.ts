@@ -68,9 +68,16 @@ export class StoryCardScene extends Phaser.Scene {
         .setOrigin(0.5),
     );
 
+    const isWideCard =
+      level.storyCardKey === 'card-pine-forest' ||
+      level.storyCardKey === 'card-living-room' ||
+      level.storyCardKey === 'card-winter-christmas';
+    const panelW = isWideCard ? 624 : 400;
+    const panelH = isWideCard ? 351 : 400;
+
     items.push(
-      this.add.rectangle(0, 322, 416, 416, 0x0d1329).setStrokeStyle(6, 0xe8f0ff),
-      this.add.image(0, 322, level.storyCardKey).setDisplaySize(400, 400),
+      this.add.rectangle(0, 314, panelW + 16, panelH + 16, 0x0d1329).setStrokeStyle(6, 0xe8f0ff),
+      this.add.image(0, 314, level.storyCardKey).setDisplaySize(panelW, panelH),
     );
 
     items.push(

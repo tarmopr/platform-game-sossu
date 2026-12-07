@@ -35,6 +35,12 @@ export const SPRITESHEET_ASSETS: readonly SpriteSheetEntry[] = [
     frameHeight: 116,
   },
   {
+    key: 'sossu-lounge-sheet',
+    path: 'assets/sprites/sossu-lounge-sheet.png',
+    frameWidth: 128,
+    frameHeight: 116,
+  },
+  {
     key: 'sossu-sleep-sheet',
     path: 'assets/sprites/sossu-sleep-sheet.png',
     frameWidth: 128,
@@ -84,6 +90,30 @@ export const SPRITESHEET_ASSETS: readonly SpriteSheetEntry[] = [
     frameWidth: 136,
     frameHeight: 84,
   },
+  {
+    key: 'enemy-frost-shroom-sheet',
+    path: 'assets/sprites/enemy-frost-shroom-sheet.png',
+    frameWidth: 76,
+    frameHeight: 84,
+  },
+  {
+    key: 'enemy-snowball-sheet',
+    path: 'assets/sprites/enemy-snowball-sheet.png',
+    frameWidth: 64,
+    frameHeight: 64,
+  },
+  {
+    key: 'npc-husky-sheet',
+    path: 'assets/sprites/npc-husky-sheet.png',
+    frameWidth: 92,
+    frameHeight: 80,
+  },
+  {
+    key: 'boss-snowman-sheet',
+    path: 'assets/sprites/boss-snowman-sheet.png',
+    frameWidth: 144,
+    frameHeight: 168,
+  },
 
   // Animated 4-frame collectible sheets
   {
@@ -104,9 +134,22 @@ export const SPRITESHEET_ASSETS: readonly SpriteSheetEntry[] = [
     frameWidth: 32,
     frameHeight: 28,
   },
+  {
+    key: 'item-candy-cane-sheet',
+    path: 'assets/items/candy-cane-sheet.png',
+    frameWidth: 40,
+    frameHeight: 48,
+  },
+  {
+    key: 'item-pink-heart-cushion-sheet',
+    path: 'assets/items/pink-heart-cushion-sheet.png',
+    frameWidth: 52,
+    frameHeight: 48,
+  },
 ] as const;
 
 export const IMAGE_ASSETS: readonly AssetEntry[] = [
+  { key: 'sossu-heart-victory', path: 'assets/sprites/sossu-heart-victory.png' },
   { key: 'enemy-chestnut', path: 'assets/sprites/enemy-chestnut.png' },
 
   // Seamless 64x64 HD tiles & special platforms
@@ -118,6 +161,9 @@ export const IMAGE_ASSETS: readonly AssetEntry[] = [
   { key: 'tile-living-carpet', path: 'assets/tiles/tile-living-carpet.png' },
   { key: 'tile-sofa-cushion', path: 'assets/tiles/tile-sofa-cushion.png' },
   { key: 'tile-water', path: 'assets/tiles/tile-water.png' },
+  { key: 'tile-snow-top', path: 'assets/tiles/snow-top.png' },
+  { key: 'tile-snow-fill', path: 'assets/tiles/snow-fill.png' },
+  { key: 'tile-ice-top', path: 'assets/tiles/ice-top.png' },
 
   // Static collectibles (HUD icons) & projectiles
   { key: 'item-bone', path: 'assets/items/bone.png' },
@@ -132,6 +178,10 @@ export const IMAGE_ASSETS: readonly AssetEntry[] = [
   { key: 'prop-checkpoint', path: 'assets/props/checkpoint-doghouse.png' },
   { key: 'prop-goal-bed', path: 'assets/props/goal-bed.png' },
   { key: 'prop-wildflower', path: 'assets/props/wildflower.png' },
+  { key: 'prop-fairy-fence', path: 'assets/props/fairy-fence.png' },
+  { key: 'prop-christmas-tree', path: 'assets/props/christmas-tree.png' },
+  { key: 'prop-snowbank-spring', path: 'assets/props/snowbank-spring.png' },
+  { key: 'prop-snow-crate', path: 'assets/props/snow-crate.png' },
 
   // UI & Particles (2x HD)
   { key: 'ui-portrait-sossu', path: 'assets/ui/portrait-sossu.png' },
@@ -141,14 +191,22 @@ export const IMAGE_ASSETS: readonly AssetEntry[] = [
   { key: 'particle-sparkle', path: 'assets/ui/particle-sparkle.png' },
   { key: 'particle-leaf', path: 'assets/ui/particle-leaf.png' },
   { key: 'particle-splash', path: 'assets/ui/particle-splash.png' },
+  { key: 'particle-snowflake', path: 'assets/particles/snowflake.png' },
 
-  // Seamless 720p HD Parallax Backgrounds (2560x720)
+  // Seamless 720p HD Parallax Backgrounds (2560x720) & Hero Title Key Art
   { key: 'bg-forest', path: 'assets/bg/bg-forest.png' },
   { key: 'bg-autumn', path: 'assets/bg/bg-autumn.png' },
   { key: 'bg-living-room', path: 'assets/bg/bg-living-room.png' },
+  { key: 'bg-winter', path: 'assets/bg/bg-winter.png' },
+  { key: 'title-hero', path: 'assets/bg/title-hero.png' },
 
-  // Crisp 400x400 Comic Story Cards
+  // Crisp HD Story Cards (real-Sõssu themed illustrations!)
   { key: 'card-sinking-carpet', path: 'assets/story/card-sinking-carpet.png' },
   { key: 'card-submerged-leaves', path: 'assets/story/card-submerged-leaves.png' },
   { key: 'card-tv-critic', path: 'assets/story/card-tv-critic.png' },
+  { key: 'card-pine-forest', path: 'assets/story/card-pine-forest.png' },
+  { key: 'card-living-room', path: 'assets/story/card-living-room.png' },
+  { key: 'card-winter-christmas', path: 'assets/story/card-winter-christmas.png' },
+  { key: 'card-courtyard', path: 'assets/story/card-courtyard.png' },
+  { key: 'card-nordic-bog', path: 'assets/story/card-nordic-bog.png' },
 ] as const;

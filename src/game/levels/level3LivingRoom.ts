@@ -14,8 +14,9 @@ export const LEVEL_3_LIVING_ROOM: LevelData = {
   subtitle: 'World 3 • Cozy Living Room Finale',
   theme: 'living',
   backgroundKey: 'bg-living-room',
-  storyCardKey: 'card-sinking-carpet',
-  storyCaption: 'Home at last! Cross the sinking carpets, scold Mega Robo-Vac, and claim nap time!',
+  storyCardKey: 'card-living-room',
+  storyCaption:
+    'Grab the shaggy pink heart cushion, cross the sinking carpets, and scold Mega Robo-Vac!',
   width: 3200,
   spawn: { x: 80, y: 224 },
   platforms: [

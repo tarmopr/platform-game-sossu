@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { soundEngine } from '../audio/SoundEngine';
-import { GAME_HEIGHT, PIXEL_FONT, TILE_SIZE } from '../config';
+import { GAME_HEIGHT, PIXEL_FONT } from '../config';
 import { LEVELS } from '../levels';
 import { formatScore } from '../systems/GameState';
 import { saveStore } from '../systems/SaveStore';
@@ -13,13 +13,8 @@ import { touchControls } from '../ui/TouchControls';
  * Fullscreen Landscape trigger, and PWA Install button when available.
  */
 export class TitleScene extends Phaser.Scene {
-  private bgTile!: Phaser.GameObjects.TileSprite;
-  private groundTile!: Phaser.GameObjects.TileSprite;
-  private flowerLeft!: Phaser.GameObjects.Image;
-  private flowerRight!: Phaser.GameObjects.Image;
-  private sossu!: Phaser.GameObjects.Sprite;
-  private bone!: Phaser.GameObjects.Sprite;
-  private friend!: Phaser.GameObjects.Sprite;
+  private heroBg!: Phaser.GameObjects.Image;
+  private scrimTop!: Phaser.GameObjects.Rectangle;
   private titleTop!: Phaser.GameObjects.Text;
   private titleSub!: Phaser.GameObjects.Text;
   private tagline!: Phaser.GameObjects.Text;
@@ -49,40 +44,15 @@ export class TitleScene extends Phaser.Scene {
 
     const w = this.scale.width;
 
-    // Seamless 2560x720 HD parallax forest backdrop + seamless 64x64 grass strip
-    this.bgTile = this.add.tileSprite(0, 0, w, GAME_HEIGHT, 'bg-forest').setOrigin(0, 0);
-    this.groundTile = this.add
-      .tileSprite(0, GAME_HEIGHT - TILE_SIZE, w, TILE_SIZE, 'tile-forest-top')
-      .setOrigin(0, 0);
+    // Gorgeous new Real-Sõssu Multi-Season Panoramic Hero Title Key Art (cover-scaled seamlessly!)
+    this.heroBg = this.add.image(w / 2, GAME_HEIGHT / 2, 'title-hero').setOrigin(0.5);
+    this.scrimTop = this.add
+      .rectangle(w / 2, GAME_HEIGHT / 2, w, GAME_HEIGHT, 0x0b1024, 0.24)
+      .setOrigin(0.5);
 
-    this.flowerLeft = this.add.image(186, GAME_HEIGHT - 74, 'prop-wildflower');
-    this.flowerRight = this.add.image(w - 240, GAME_HEIGHT - 74, 'prop-wildflower');
-
-    // Smoothly animated Sõssu running joyfully on the title meadow!
-    this.sossu = this.add
-      .sprite(260, GAME_HEIGHT - 120, 'sossu-run-sheet')
-      .setScale(1.1);
-    this.sossu.anims.play('sossu-run');
-
-    this.bone = this.add.sprite(390, GAME_HEIGHT - 146, 'item-bone-sheet').setScale(1.1);
-    this.bone.anims.play('item-bone-shine');
-    this.tweens.add({
-      targets: this.bone,
-      y: this.bone.y - 12,
-      angle: 10,
-      duration: 720,
-      yoyo: true,
-      repeat: -1,
-      ease: 'Sine.easeInOut',
-    });
-
-    // Friendly dog friend wagging happily on the right side
-    this.friend = this.add.sprite(w - 224, GAME_HEIGHT - 100, 'npc-dog-sheet');
-    this.friend.anims.play('npc-dog-wag');
-
-    // Crisp HD Title Banner (Estonian Õ!)
+    // Crisp HD Title Banner in the open sky above Sõssu's panoramic leap
     this.titleTop = this.add
-      .text(w / 2, 108, "SÕSSU'S", {
+      .text(w / 2, 96, "SÕSSU'S", {
         fontFamily: PIXEL_FONT,
         fontSize: '52px',
         color: '#ffe869',
@@ -93,9 +63,9 @@ export class TitleScene extends Phaser.Scene {
       .setOrigin(0.5);
 
     this.titleSub = this.add
-      .text(w / 2, 184, 'ADVENTURE', {
+      .text(w / 2, 170, 'ADVENTURE', {
         fontFamily: PIXEL_FONT,
-        fontSize: '40px',
+        fontSize: '38px',
         color: '#ffffff',
         stroke: '#141b38',
         strokeThickness: 10,
@@ -104,7 +74,7 @@ export class TitleScene extends Phaser.Scene {
       .setOrigin(0.5);
 
     this.tagline = this.add
-      .text(w / 2, 236, 'A European Shetland Sheepdog Platformer', {
+      .text(w / 2, 220, 'A European Shetland Sheepdog Platformer', {
         fontFamily: PIXEL_FONT,
         fontSize: '14px',
         color: '#d8f4ff',
@@ -116,10 +86,11 @@ export class TitleScene extends Phaser.Scene {
 
     // Save summary badge
     const save = saveStore.get();
+    const totalDiamondsAvailable = LEVELS.length * 3;
     this.saveBadge = this.add.text(
       28,
       26,
-      `BEST: ${formatScore(save.bestScore)}   ◆ ${save.diamondsFoundIds.length}/9`,
+      `BEST: ${formatScore(save.bestScore)}   ◆ ${save.diamondsFoundIds.length}/${totalDiamondsAvailable}`,
       {
         fontFamily: PIXEL_FONT,
         fontSize: '14px',
@@ -186,16 +157,16 @@ export class TitleScene extends Phaser.Scene {
     });
     this.installBtn = this.add.container(w - 112, 96, [installRect, installTxt]);
 
-    // Main Menu Buttons
+    // Main Menu Buttons tucked neatly in the lower band so Sõssu's leaping key art shines!
     this.menuButtons = [
-      this.makeButton(w / 2, 332, 'PLAY ADVENTURE', 0x2c8a4b, () => {
+      this.makeButton(w / 2, 470, 'PLAY ADVENTURE', 0x2c8a4b, () => {
         this.startAdventure(1);
       }),
-      this.makeButton(w / 2, 412, 'WORLD SELECT', 0x243466, () => {
+      this.makeButton(w / 2, 546, 'WORLD SELECT', 0x243466, () => {
         soundEngine.unlock();
         this.openWorldSelectModal();
       }),
-      this.makeButton(w / 2, 492, 'CONTROLS & GUIDE', 0x243466, () => {
+      this.makeButton(w / 2, 622, 'CONTROLS & GUIDE', 0x243466, () => {
         soundEngine.unlock();
         this.openControlsModal();
       }),
@@ -246,8 +217,10 @@ export class TitleScene extends Phaser.Scene {
     const leftEdge = safe.left;
     const rightEdge = width - safe.right;
 
-    this.bgTile.setSize(width, GAME_HEIGHT);
-    this.groundTile.setSize(width, TILE_SIZE);
+    // Cover-scale hero key art cleanly across 1280..1920 x 720
+    const coverScale = Math.max(width / this.heroBg.width, GAME_HEIGHT / this.heroBg.height);
+    this.heroBg.setPosition(cx, GAME_HEIGHT / 2).setScale(coverScale);
+    this.scrimTop.setPosition(cx, GAME_HEIGHT / 2).setSize(width, GAME_HEIGHT);
 
     this.titleTop.setX(cx);
     this.titleSub.setX(cx);
@@ -255,15 +228,6 @@ export class TitleScene extends Phaser.Scene {
     for (const btn of this.menuButtons) {
       btn.setX(cx);
     }
-
-    // Meadow characters scale outward gracefully on ultrawide screens while keeping balanced framing
-    const sideOffset = Math.min(460, Math.round(cx - 220));
-    this.sossu.setX(Math.max(150 + leftEdge, cx - sideOffset));
-    this.bone.setX(this.sossu.x + 130);
-    this.flowerLeft.setX(Math.max(84 + leftEdge, this.sossu.x - 74));
-
-    this.friend.setX(Math.min(rightEdge - 140, cx + sideOffset));
-    this.flowerRight.setX(this.friend.x - 16);
 
     // Top corners
     this.saveBadge.setX(28 + leftEdge);
@@ -283,8 +247,8 @@ export class TitleScene extends Phaser.Scene {
     }
   }
 
-  public update(_time: number, delta: number): void {
-    this.bgTile.tilePositionX += (delta / 1000) * 42;
+  public update(): void {
+    // Key art hero backdrop stays razor-sharp
   }
 
   private openWorldSelectModal(): void {
@@ -296,10 +260,10 @@ export class TitleScene extends Phaser.Scene {
 
     const dimmer = this.add.rectangle(cx, cy, w, GAME_HEIGHT, 0x090e1f, 0.84).setInteractive();
     const bg = this.add
-      .rectangle(cx, cy, 840, 480, 0x141b38, 1)
+      .rectangle(cx, cy, 860, 560, 0x141b38, 1)
       .setStrokeStyle(5, 0xffe869);
     const title = this.add
-      .text(cx, cy - 184, 'SELECT WORLD', {
+      .text(cx, cy - 224, 'SELECT WORLD', {
         fontFamily: PIXEL_FONT,
         fontSize: '24px',
         color: '#ffe869',
@@ -311,18 +275,19 @@ export class TitleScene extends Phaser.Scene {
     const save = saveStore.get();
 
     LEVELS.forEach((lvl, idx) => {
-      const y = cy - 84 + idx * 92;
+      const y = cy - 126 + idx * 80;
       const diamondsInWorld = save.diamondsFoundIds.filter((id) =>
         id.startsWith(`l${lvl.index}-`),
       ).length;
       const label = `W${lvl.index}: ${lvl.title.toUpperCase()}   ◆ ${diamondsInWorld}/3`;
-      const btn = this.makeWideButton(cx, y, 720, label, 0x243466, () => {
+      const fill = lvl.theme === 'winter' ? 0x1e5c7a : 0x243466;
+      const btn = this.makeWideButton(cx, y, 740, label, fill, () => {
         this.startAdventure(lvl.index);
       });
       items.push(btn);
     });
 
-    const closeBtn = this.makeWideButton(cx, cy + 188, 260, 'BACK', 0x5c2b3d, () => {
+    const closeBtn = this.makeWideButton(cx, cy + 216, 260, 'BACK', 0x5c2b3d, () => {
       this.modal?.destroy();
       this.modal = undefined;
       this.activeModalKind = 'none';
@@ -360,7 +325,7 @@ export class TitleScene extends Phaser.Scene {
           'MOVE:     Arrows / WASD  (Gamepad Stick)',
           'JUMP:     Space / W / Up (Gamepad A) — Double Jump in mid-air!',
           'BOOF!:    Z / J / F      (Gamepad X) — High-pitched Sheltie bark',
-          'ZOOMIES:  Shift / X / K  (Gamepad B) — Sprint dash across gaps',
+          'ZOOMIES:  Shift / X / K  (Gamepad B) — Smash enemies & crates!',
           '',
           'SHELTIE TRAITS & TIPS:',
           '• Jump UP right through floating platforms & shelves from below!',

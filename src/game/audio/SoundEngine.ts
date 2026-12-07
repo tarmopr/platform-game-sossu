@@ -1,6 +1,6 @@
 import { saveStore } from '../systems/SaveStore';
 
-export type BgmTrack = 'title' | 'forest' | 'autumn' | 'living' | 'victory';
+export type BgmTrack = 'title' | 'forest' | 'autumn' | 'living' | 'winter' | 'victory';
 
 interface SongDef {
   tempoMs: number;
@@ -184,6 +184,49 @@ const TRACK_SONGS: Record<BgmTrack, SongDef> = {
     ],
   },
 
+  // World 4: Christmas Snowdrift — joyful Nordic sleigh-bell & celesta holiday adventure (96 steps ≈ 18.7s loop!)
+  winter: {
+    tempoMs: 195,
+    melody: [
+      // Section A — crisp sparkling sleigh-bell motif (16)
+      E5, E5, E5, R, E5, E5, E5, R, E5, G5, C5, D5, E5, R, R, R,
+      // Section A' — festive winter bounce (16)
+      F5, F5, F5, F5, F5, E5, E5, E5, E5, D5, D5, E5, D5, R, G5, R,
+      // Section B — soaring Aurora Borealis celesta melody (16)
+      G5, A5, B5, C6, B5, A5, G5, E5, F5, G5, A5, G5, F5, E5, D5, R,
+      // Section B' — warm cozy cottage glow (16)
+      C5, E5, G5, C6, A5, G5, F5, E5, D5, F5, A5, G5, E5, R, R, R,
+      // Section C — playful snowdrift Sheltie romp (16)
+      E5, G5, A5, G5, C6, B5, A5, G5, F5, A5, G5, F5, E5, D5, C5, D5,
+      // Bridge & Resolve (16)
+      E5, F5, G5, C6, B5, A5, G5, E5, F5, D5, B4, G5, C5, R, R, R,
+    ],
+    harmony: [
+      C5, R, G4, R, C5, R, G4, R, C5, E5, G4, B4, C5, R, R, R,
+      A4, R, C5, R, A4, G4, C5, R, B4, G4, A4, B4, B4, R, D5, R,
+      E5, F5, G5, E5, D5, C5, B4, C5, A4, B4, C5, B4, A4, G4, F4, R,
+      E4, G4, C5, E5, C5, B4, A4, G4, F4, A4, C5, B4, G4, R, R, R,
+      C5, E5, F5, E5, E5, D5, C5, B4, A4, C5, B4, A4, G4, F4, E4, F4,
+      G4, A4, B4, E5, D5, C5, B4, G4, A4, F4, D4, B4, E4, R, R, R,
+    ],
+    bass: [
+      C3, G3, C3, G3, C3, G3, C3, G3, C3, E3, G3, B3, C3, G3, C3, R,
+      F3, C3, F3, C3, C3, G3, C3, G3, D3, A3, G3, D3, G3, B3, G3, R,
+      C3, G3, E3, C3, A3, E3, G3, C3, F3, C3, D3, A3, G3, D3, G3, R,
+      C3, G3, C3, E3, F3, C3, F3, C3, D3, A3, G3, D3, C3, G3, C3, R,
+      C3, G3, A3, E3, F3, C3, G3, D3, F3, C3, G3, D3, C3, G3, A3, G3,
+      C3, E3, G3, C3, F3, C3, G3, E3, D3, G3, B3, D3, C3, G3, C3, R,
+    ],
+    percussion: [
+      1, 1, 2, 1, 1, 1, 2, 1, 1, 0, 2, 1, 1, 1, 2, 0,
+      1, 1, 2, 1, 1, 1, 2, 1, 1, 1, 2, 1, 1, 0, 2, 1,
+      1, 0, 2, 1, 1, 0, 2, 1, 1, 0, 2, 1, 1, 0, 2, 0,
+      1, 1, 2, 1, 1, 1, 2, 1, 1, 1, 2, 1, 2, 0, 1, 0,
+      1, 1, 2, 1, 1, 1, 2, 1, 1, 1, 2, 1, 1, 1, 2, 1,
+      1, 0, 2, 1, 1, 0, 2, 1, 1, 1, 2, 0, 2, 0, 0, 0,
+    ],
+  },
+
   // Victory Lullaby — warm, dreamy sleepy-pup music box (64 steps ≈ 18s loop)
   victory: {
     tempoMs: 280,
@@ -323,6 +366,37 @@ class SoundEngine {
   public playZoomies(): void {
     this.tone(340, 920, 0.16, 'triangle', 0.09);
     this.noise(0.14, 0.045);
+  }
+
+  public playZoomiesSmash(combo = 1): void {
+    const pitchBoost = Math.min(4, Math.max(0, combo - 1)) * 120;
+    this.tone(300 + pitchBoost, 960 + pitchBoost, 0.13, 'square', 0.095);
+    this.tone(620 + pitchBoost, 1320 + pitchBoost, 0.11, 'triangle', 0.11, 0.03);
+    this.noise(0.08, 0.05);
+  }
+
+  public playJingleBell(): void {
+    [1318, 1760, 2093].forEach((f, i) => {
+      this.tone(f, f, 0.1, 'sine', 0.09, i * 0.045);
+    });
+    this.noise(0.05, 0.025);
+  }
+
+  public playShieldGain(): void {
+    [523, 659, 784, 1046, 1318].forEach((f, i) => {
+      this.tone(f, f, 0.12, 'triangle', 0.1, i * 0.055);
+    });
+  }
+
+  public playSnowPoof(): void {
+    this.noise(0.14, 0.06);
+    this.tone(320, 520, 0.1, 'sine', 0.075);
+  }
+
+  public playCrateSmash(): void {
+    this.noise(0.12, 0.08);
+    this.tone(240, 110, 0.11, 'sawtooth', 0.075);
+    this.tone(520, 880, 0.09, 'triangle', 0.07, 0.04);
   }
 
   public playLeafRustle(): void {

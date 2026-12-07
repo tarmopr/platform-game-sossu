@@ -9,11 +9,12 @@ import {
   WORLD_SCALE,
 } from '../config';
 import { getLevelByIndex, LEVELS } from '../levels';
-import type { EnemyDef, LeafPileDef, LevelData } from '../levels/types';
+import type { CrateDef, EnemyDef, LeafPileDef, LevelData } from '../levels/types';
 import { GameState } from '../systems/GameState';
 import { InputManager } from '../systems/InputManager';
 import { MovementController } from '../systems/MovementController';
 import { saveStore } from '../systems/SaveStore';
+import { mobileViewport } from '../ui/MobileViewport';
 import { touchControls } from '../ui/TouchControls';
 import { HUD_EVENTS } from './HudScene';
 
@@ -54,12 +55,19 @@ interface ActiveLeafPile {
   rustled: boolean;
 }
 
+interface ActiveCrate {
+  def: CrateDef;
+  sprite: Phaser.Physics.Arcade.Image;
+  smashed: boolean;
+}
+
 interface ActiveCheckpoint {
   id: string;
   x: number;
   y: number;
   house: Phaser.GameObjects.Image;
   dogNpc?: Phaser.GameObjects.Sprite;
+  dogType: 'golden' | 'husky';
   activated: boolean;
   greetedMs: number;
 }
@@ -80,10 +88,13 @@ export class PlayScene extends Phaser.Scene {
   private bgTile!: Phaser.GameObjects.TileSprite;
   private player!: Phaser.Physics.Arcade.Sprite;
   private solidPlatforms!: Phaser.Physics.Arcade.StaticGroup;
+  private icePlatforms!: Phaser.Physics.Arcade.StaticGroup;
   private oneWayPlatforms!: Phaser.Physics.Arcade.StaticGroup;
   private sofaCushions!: Phaser.Physics.Arcade.StaticGroup;
+  private snowbankSprings!: Phaser.Physics.Arcade.StaticGroup;
   private sinkingCarpets: ActiveSinkingCarpet[] = [];
   private leafPiles: ActiveLeafPile[] = [];
+  private crates: ActiveCrate[] = [];
   private checkpoints: ActiveCheckpoint[] = [];
   private enemies: ActiveEnemy[] = [];
   private projectiles!: Phaser.Physics.Arcade.Group;
@@ -98,14 +109,20 @@ export class PlayScene extends Phaser.Scene {
   private airborneMs = 0;
   private springCooldownMs = 0;
   private sleepZzzTimerMs = 0;
+  private zoomiesCombo = 0;
+  private onIceFrame = false;
+  private currentCamZoom = 1.28;
   private paused = false;
   private levelFinished = false;
   private gameOver = false;
   private muted = false;
 
   private bubbleText!: Phaser.GameObjects.Text;
+  private shieldAura!: Phaser.GameObjects.Arc;
+  private winterScarf?: Phaser.GameObjects.Graphics;
   private zoomiesGhostTimerMs = 0;
   private leafEmitTimerMs = 0;
+  private snowEmitTimerMs = 0;
 
   constructor() {
     super('PlayScene');
@@ -126,6 +143,9 @@ export class PlayScene extends Phaser.Scene {
     this.airborneMs = 0;
     this.springCooldownMs = 0;
     this.sleepZzzTimerMs = 0;
+    this.zoomiesCombo = 0;
+    this.onIceFrame = false;
+    this.currentCamZoom = mobileViewport.isTouchDevice() ? 1.38 : 1.28;
     this.paused = false;
     this.levelFinished = false;
     this.gameOver = false;
@@ -133,6 +153,7 @@ export class PlayScene extends Phaser.Scene {
     this.enemies = [];
     this.sinkingCarpets = [];
     this.leafPiles = [];
+    this.crates = [];
     this.checkpoints = [];
     this.waterZones = [];
   }
@@ -150,15 +171,22 @@ export class PlayScene extends Phaser.Scene {
     touchControls.mount((partial) => this.inputManager.setTouchState(partial));
     touchControls.setGameplayActive(true);
 
-    // Seamless 2560x720 HD parallax backdrop (resizes cleanly for ultrawide phones)
+    // Seamless 2560x720 HD parallax backdrop centered around camera zoom origin
     this.bgTile = this.add
-      .tileSprite(0, 0, this.scale.width, GAME_HEIGHT, this.levelData.backgroundKey)
-      .setOrigin(0, 0)
+      .tileSprite(
+        this.scale.width / 2,
+        GAME_HEIGHT / 2,
+        this.scale.width,
+        GAME_HEIGHT,
+        this.levelData.backgroundKey,
+      )
+      .setOrigin(0.5, 0.5)
       .setScrollFactor(0)
       .setDepth(0);
 
     const handleResize = (gameSize: Phaser.Structs.Size) => {
       if (this.bgTile?.active) {
+        this.bgTile.setPosition(gameSize.width / 2, GAME_HEIGHT / 2);
         this.bgTile.setSize(gameSize.width, GAME_HEIGHT);
       }
       this.cameras.main?.setViewport(0, 0, gameSize.width, gameSize.height);
@@ -168,10 +196,11 @@ export class PlayScene extends Phaser.Scene {
       this.scale.off(Phaser.Scale.Events.RESIZE, handleResize);
     });
 
-    // Build level geometry, hazards, props, collectibles, checkpoints, player & enemies
+    // Build level geometry, hazards, props, crates, collectibles, checkpoints, player & enemies
     this.buildPlatforms();
     this.buildWaterHazards();
     this.buildLeafPiles();
+    this.buildCrates();
     this.buildDecorations();
     this.buildCollectibles();
     this.buildCheckpoints();
@@ -179,19 +208,33 @@ export class PlayScene extends Phaser.Scene {
     this.buildPlayer();
     this.buildEnemies();
 
-    // Projectiles group (acorns & yarn balls)
+    // Projectiles group (acorns, yarn balls & snowman boss snowballs!)
     this.projectiles = this.physics.add.group({ allowGravity: true });
     this.physics.add.collider(this.projectiles, this.solidPlatforms, (proj) => {
       proj.destroy();
     });
-    this.physics.add.overlap(this.player, this.projectiles, (_p, proj) => {
+    this.physics.add.collider(this.projectiles, this.icePlatforms, (proj) => {
       proj.destroy();
+    });
+    this.physics.add.overlap(this.player, this.projectiles, (_p, proj) => {
+      const spriteProj = proj as Phaser.Physics.Arcade.Sprite;
+      if (this.movement.isZoomiesAttacking()) {
+        // Sõssu's Zoomies Dash bats projectiles right away!
+        soundEngine.playSnowPoof();
+        this.spawnSparkles(spriteProj.x, spriteProj.y, 6);
+        spriteProj.destroy();
+        return;
+      }
+      spriteProj.destroy();
       this.damagePlayer();
     });
 
-    // Smooth camera follow
-    this.cameras.main.setBounds(0, 0, this.worldWidth, GAME_HEIGHT);
-    this.cameras.main.startFollow(this.player, true, 0.14, 0.14);
+    // Option A/B Hybrid Hero Camera: eliminates wasted bottom bricks (~13% ground crust) & zooms dynamically!
+    this.cameras.main.setBounds(0, -180, this.worldWidth, 616 + 180);
+    this.cameras.main.setZoom(this.currentCamZoom);
+    this.cameras.main.startFollow(this.player, true, 0.14, 0.1);
+    this.cameras.main.setFollowOffset(0, 54);
+    this.bgTile.setScale(1 / this.currentCamZoom);
 
     // Crisp HD speech / curiosity bubble
     this.bubbleText = this.add
@@ -264,6 +307,12 @@ export class PlayScene extends Phaser.Scene {
         this.leafEmitTimerMs = 400;
         this.spawnAmbientLeaf();
       }
+    } else if (this.levelData.theme === 'winter') {
+      this.snowEmitTimerMs -= dtMs;
+      if (this.snowEmitTimerMs <= 0) {
+        this.snowEmitTimerMs = 150;
+        this.spawnAmbientSnowflake();
+      }
     }
 
     const body = this.player.body as Phaser.Physics.Arcade.Body;
@@ -288,7 +337,25 @@ export class PlayScene extends Phaser.Scene {
       nearFriendlyDog: Boolean(nearDogCp),
       nearSecret,
       chasingCat: this.catChaseBonusMs > 0,
+      onIce: this.onIceFrame,
     });
+    this.onIceFrame = false;
+
+    if (!stepRes.isZoomiesAttacking) {
+      this.zoomiesCombo = 0;
+    }
+
+    // Dynamic Hero Camera Zoom: prominent close-up while trotting/idling, smooth zoom-out while sprinting or Zoomies!
+    const isTouch = mobileViewport.isTouchDevice();
+    const baseZoom = isTouch ? 1.38 : 1.28;
+    const fastZoom = isTouch ? 1.18 : 1.12;
+    const wantsWideView =
+      stepRes.isZoomiesActive || Math.abs(stepRes.vx) > 350 || this.player.y < 300;
+    const targetZoom = wantsWideView ? fastZoom : baseZoom;
+    this.currentCamZoom += (targetZoom - this.currentCamZoom) * Math.min(1, dtMs / 260);
+    this.cameras.main.setZoom(this.currentCamZoom);
+    this.bgTile.setScale(1 / this.currentCamZoom);
+    this.bgTile.tilePositionX = this.cameras.main.scrollX * 0.18;
 
     if (stepRes.jumped) {
       // Gently lift off surface so ground collision never swallows a jump frame!
@@ -334,7 +401,7 @@ export class PlayScene extends Phaser.Scene {
 
     if (stepRes.zoomiesStarted) {
       soundEngine.playZoomies();
-      this.movement.triggerSheltieSpin(220);
+      this.zoomiesCombo = 0;
       this.spawnDust(this.player.x, this.player.y + 34);
     }
 
@@ -358,22 +425,28 @@ export class PlayScene extends Phaser.Scene {
 
   private buildPlatforms(): void {
     this.solidPlatforms = this.physics.add.staticGroup();
+    this.icePlatforms = this.physics.add.staticGroup();
     this.oneWayPlatforms = this.physics.add.staticGroup();
     this.sofaCushions = this.physics.add.staticGroup();
+    this.snowbankSprings = this.physics.add.staticGroup();
 
     const topKey =
-      this.levelData.theme === 'autumn'
-        ? 'tile-autumn-top'
-        : this.levelData.theme === 'living'
-          ? 'tile-living-wood'
-          : 'tile-forest-top';
+      this.levelData.theme === 'winter'
+        ? 'tile-snow-top'
+        : this.levelData.theme === 'autumn'
+          ? 'tile-autumn-top'
+          : this.levelData.theme === 'living'
+            ? 'tile-living-wood'
+            : 'tile-forest-top';
 
     const fillKey =
-      this.levelData.theme === 'autumn'
-        ? 'tile-autumn-dirt'
-        : this.levelData.theme === 'living'
-          ? 'tile-living-wood'
-          : 'tile-forest-dirt';
+      this.levelData.theme === 'winter'
+        ? 'tile-snow-fill'
+        : this.levelData.theme === 'autumn'
+          ? 'tile-autumn-dirt'
+          : this.levelData.theme === 'living'
+            ? 'tile-living-wood'
+            : 'tile-forest-dirt';
 
     for (const p of this.levelData.platforms) {
       const px = p.x * S;
@@ -409,17 +482,30 @@ export class PlayScene extends Phaser.Scene {
         continue;
       }
 
-      const isOneWay = p.kind === 'floating';
-      const targetGroup = isOneWay ? this.oneWayPlatforms : this.solidPlatforms;
+      if (p.kind === 'snowbank-spring') {
+        this.snowbankSprings
+          .create(px + 42, py + 22, 'prop-snowbank-spring')
+          .setDepth(6);
+        continue;
+      }
+
+      const isIce = p.kind === 'ice';
+      const isOneWay = p.kind === 'floating' || isIce;
+      const targetGroup = isIce
+        ? this.icePlatforms
+        : isOneWay
+          ? this.oneWayPlatforms
+          : this.solidPlatforms;
+      const tileTexture = isIce ? 'tile-ice-top' : topKey;
 
       for (let i = 0; i < p.widthTiles; i++) {
         const tx = px + i * TILE_SIZE + TILE_SIZE / 2;
         const tile = targetGroup
-          .create(tx, py + TILE_SIZE / 2, topKey)
+          .create(tx, py + TILE_SIZE / 2, tileTexture)
           .setDepth(5) as Phaser.Physics.Arcade.Image;
 
         if (isOneWay) {
-          // Classic Mario one-way floating platform: jump right through from below!
+          // Classic Mario one-way floating / ice platform: jump right through from below!
           const tBody = tile.body as Phaser.Physics.Arcade.StaticBody;
           tBody.checkCollision.up = true;
           tBody.checkCollision.down = false;
@@ -437,12 +523,14 @@ export class PlayScene extends Phaser.Scene {
   }
 
   private buildWaterHazards(): void {
+    // Sit water surface cleanly at y=584 so it stays visible inside the zoomed low-ground Hero Camera!
+    const waterY = 584;
     for (const w of this.levelData.waters) {
       const startX = w.x * S;
       const totalW = w.widthTiles * TILE_SIZE;
       for (let i = 0; i < w.widthTiles; i++) {
         const tile = this.add
-          .image(startX + i * TILE_SIZE + TILE_SIZE / 2, GAME_HEIGHT - TILE_SIZE / 2, 'tile-water')
+          .image(startX + i * TILE_SIZE + TILE_SIZE / 2, waterY, 'tile-water')
           .setDepth(7);
         this.tweens.add({
           targets: tile,
@@ -455,7 +543,7 @@ export class PlayScene extends Phaser.Scene {
       }
       if (w.dangerSign) {
         const sx = startX + totalW / 2;
-        const sy = GAME_HEIGHT - 72;
+        const sy = waterY - 40;
         this.add.image(sx, sy, 'prop-danger-sign').setDepth(6);
         this.add
           .text(sx, sy - 12, 'Danger', {
@@ -469,7 +557,7 @@ export class PlayScene extends Phaser.Scene {
           .setDepth(7);
       }
       this.waterZones.push(
-        new Phaser.Geom.Rectangle(startX + 8, GAME_HEIGHT - 52, totalW - 16, 96),
+        new Phaser.Geom.Rectangle(startX + 8, waterY - 12, totalW - 16, 140),
       );
     }
   }
@@ -483,15 +571,31 @@ export class PlayScene extends Phaser.Scene {
     }
   }
 
+  private buildCrates(): void {
+    for (const def of this.levelData.crates ?? []) {
+      const sprite = this.physics.add
+        .staticImage(def.x * S, def.y * S, 'prop-snow-crate')
+        .setDepth(7);
+      this.crates.push({ def, sprite, smashed: false });
+    }
+  }
+
   private buildDecorations(): void {
     for (const dec of this.levelData.decorations) {
-      this.add.image(dec.x * S, dec.y * S, dec.key).setDepth(6);
+      const dy =
+        dec.key === 'prop-christmas-tree'
+          ? dec.y * S - 70
+          : dec.key === 'prop-fairy-fence'
+            ? dec.y * S - 32
+            : dec.y * S;
+      this.add.image(dec.x * S, dy, dec.key).setDepth(5);
     }
   }
 
   private buildCollectibles(): void {
     this.collectibles = this.physics.add.staticGroup();
 
+    // Naturally sized crisp collectibles (0.80x) so Sõssu stands out heroically!
     for (const b of this.levelData.bones) {
       const bx = b.x * S;
       const by = b.y * S;
@@ -501,7 +605,7 @@ export class PlayScene extends Phaser.Scene {
         'item-bone-sheet',
         0,
       ) as Phaser.Physics.Arcade.Sprite;
-      bone.setData('kind', 'bone').setDepth(8);
+      bone.setScale(0.8).setData('kind', 'bone').setDepth(8);
       bone.anims.play('item-bone-shine');
       this.tweens.add({
         targets: bone,
@@ -522,7 +626,7 @@ export class PlayScene extends Phaser.Scene {
         'item-diamond-sheet',
         0,
       ) as Phaser.Physics.Arcade.Sprite;
-      gem.setData('kind', 'diamond').setData('diamondId', d.id).setDepth(9);
+      gem.setScale(0.82).setData('kind', 'diamond').setData('diamondId', d.id).setDepth(9);
       gem.anims.play('item-diamond-shine');
       this.tweens.add({
         targets: gem,
@@ -543,12 +647,54 @@ export class PlayScene extends Phaser.Scene {
         'item-heart-treat-sheet',
         0,
       ) as Phaser.Physics.Arcade.Sprite;
-      heart.setData('kind', 'heart').setDepth(9);
+      heart.setScale(0.85).setData('kind', 'heart').setDepth(9);
       heart.anims.play('item-heart-pulse');
       this.tweens.add({
         targets: heart,
         y: hy - 6,
         duration: 640,
+        yoyo: true,
+        repeat: -1,
+        ease: 'Sine.easeInOut',
+      });
+    }
+
+    for (const cc of this.levelData.candyCanes ?? []) {
+      const cx = cc.x * S;
+      const cy = cc.y * S;
+      const cane = this.collectibles.create(
+        cx,
+        cy,
+        'item-candy-cane-sheet',
+        0,
+      ) as Phaser.Physics.Arcade.Sprite;
+      cane.setScale(0.84).setData('kind', 'candy-cane').setDepth(9);
+      cane.anims.play('item-candy-cane-shine');
+      this.tweens.add({
+        targets: cane,
+        y: cy - 8,
+        duration: 700,
+        yoyo: true,
+        repeat: -1,
+        ease: 'Sine.easeInOut',
+      });
+    }
+
+    for (const hc of this.levelData.heartCushions ?? []) {
+      const hx = hc.x * S;
+      const hy = hc.y * S;
+      const pillow = this.collectibles.create(
+        hx,
+        hy,
+        'item-pink-heart-cushion-sheet',
+        0,
+      ) as Phaser.Physics.Arcade.Sprite;
+      pillow.setScale(0.95).setData('kind', 'heart-cushion').setDepth(9);
+      pillow.anims.play('item-pink-heart-pulse');
+      this.tweens.add({
+        targets: pillow,
+        y: hy - 9,
+        duration: 760,
         yoyo: true,
         repeat: -1,
         ease: 'Sine.easeInOut',
@@ -563,12 +709,16 @@ export class PlayScene extends Phaser.Scene {
       const house = this.add
         .image(cx, cy - 40, 'prop-checkpoint')
         .setDepth(6);
+      const dogType = cp.friendlyDogType ?? 'golden';
       let dogNpc: Phaser.GameObjects.Sprite | undefined;
       if (cp.friendlyDog) {
+        const sheetKey = dogType === 'husky' ? 'npc-husky-sheet' : 'npc-dog-sheet';
+        const animKey = dogType === 'husky' ? 'npc-husky-wag' : 'npc-dog-wag';
         dogNpc = this.add
-          .sprite(cx + 76, cy - 36, 'npc-dog-sheet')
+          .sprite(cx + 76, cy - 34, sheetKey)
+          .setScale(0.94)
           .setDepth(8);
-        dogNpc.anims.play('npc-dog-wag');
+        dogNpc.anims.play(animKey);
       }
       this.checkpoints.push({
         id: cp.id,
@@ -576,6 +726,7 @@ export class PlayScene extends Phaser.Scene {
         y: cy,
         house,
         dogNpc,
+        dogType,
         activated: false,
         greetedMs: 0,
       });
@@ -603,24 +754,69 @@ export class PlayScene extends Phaser.Scene {
   }
 
   private buildPlayer(): void {
+    // Prominent Hero Scale (1.22x) so Real-Sõssu's coat, snout, & expressions pop heroically!
     this.player = this.physics.add
       .sprite(this.levelData.spawn.x * S, this.levelData.spawn.y * S, 'sossu-action-sheet', 0)
+      .setScale(1.22)
       .setDepth(12);
     this.player.setCollideWorldBounds(true);
     this.player.anims.play('sossu-idle');
 
+    // Cozy Pink Heart Shield halo around Sõssu when active
+    this.shieldAura = this.add
+      .circle(this.player.x, this.player.y + 8, 56, 0xff4fa3, 0.14)
+      .setStrokeStyle(3, 0xff85c0, 0.85)
+      .setVisible(false)
+      .setDepth(11);
+
+    // Cute fluttering knit winter scarf in Christmas Snowdrift!
+    if (this.levelData.theme === 'winter') {
+      this.winterScarf = this.add.graphics().setDepth(13);
+    }
+
     const body = this.player.body as Phaser.Physics.Arcade.Body;
     body.setAllowGravity(false);
     // Cleanly aligns Sõssu's 4 paws (y=114 in 128x116 uniform frame) flush onto every platform!
-    body.setSize(60, 58).setOffset(34, 56);
+    body.setSize(58, 56).setOffset(35, 58);
 
     this.physics.add.collider(this.player, this.solidPlatforms);
     this.physics.add.collider(this.player, this.oneWayPlatforms);
+    this.physics.add.collider(this.player, this.icePlatforms, () => {
+      if (body.touching.down || body.blocked.down) {
+        this.onIceFrame = true;
+      }
+    });
     this.physics.add.collider(this.player, this.sofaCushions, () => {
       if (this.springCooldownMs <= 0 && (body.touching.down || body.blocked.down)) {
         this.launchFromSpring('BOING!');
       }
     });
+    this.physics.add.collider(this.player, this.snowbankSprings, () => {
+      if (this.springCooldownMs <= 0 && (body.touching.down || body.blocked.down)) {
+        soundEngine.playSnowPoof();
+        this.launchFromSpring('SNOW BOUNCE!');
+      }
+    });
+
+    for (const crate of this.crates) {
+      this.physics.add.collider(
+        this.player,
+        crate.sprite,
+        () => {
+          if (!crate.smashed && this.movement.isZoomiesAttacking()) {
+            this.smashCrate(crate);
+          }
+        },
+        () => {
+          // When Zoomies Dash is active, smash straight through without getting stopped!
+          if (!crate.smashed && this.movement.isZoomiesAttacking()) {
+            this.smashCrate(crate);
+            return false;
+          }
+          return !crate.smashed;
+        },
+      );
+    }
 
     for (const sc of this.sinkingCarpets) {
       this.physics.add.collider(this.player, sc.sprite, () => {
@@ -636,14 +832,22 @@ export class PlayScene extends Phaser.Scene {
   }
 
   private buildEnemies(): void {
-    const sheetMap: Record<EnemyDef['type'], { key: string; anim?: string }> = {
-      mushroom: { key: 'enemy-mushroom-sheet', anim: 'enemy-mushroom-walk' },
-      squirrel: { key: 'enemy-squirrel-sheet', anim: 'enemy-squirrel-hop' },
-      crow: { key: 'enemy-crow-sheet', anim: 'enemy-crow-fly' },
-      cat: { key: 'enemy-cat-sheet', anim: 'enemy-cat-walk' },
-      chestnut: { key: 'enemy-chestnut' },
-      robovac: { key: 'enemy-robovac-sheet', anim: 'enemy-robovac-glide' },
-      'mega-robovac': { key: 'boss-robovac-sheet', anim: 'boss-robovac-glide' },
+    // Natural real-world proportions: smaller woodland critters & mushrooms, towering bosses!
+    const sheetMap: Record<EnemyDef['type'], { key: string; anim?: string; scale: number }> = {
+      mushroom: { key: 'enemy-mushroom-sheet', anim: 'enemy-mushroom-walk', scale: 0.78 },
+      squirrel: { key: 'enemy-squirrel-sheet', anim: 'enemy-squirrel-hop', scale: 0.76 },
+      crow: { key: 'enemy-crow-sheet', anim: 'enemy-crow-fly', scale: 0.78 },
+      cat: { key: 'enemy-cat-sheet', anim: 'enemy-cat-walk', scale: 0.92 },
+      chestnut: { key: 'enemy-chestnut', scale: 0.8 },
+      robovac: { key: 'enemy-robovac-sheet', anim: 'enemy-robovac-glide', scale: 0.86 },
+      'mega-robovac': { key: 'boss-robovac-sheet', anim: 'boss-robovac-glide', scale: 1.08 },
+      'frost-shroom': {
+        key: 'enemy-frost-shroom-sheet',
+        anim: 'enemy-frost-shroom-walk',
+        scale: 0.82,
+      },
+      snowball: { key: 'enemy-snowball-sheet', anim: 'enemy-snowball-roll', scale: 0.82 },
+      'boss-snowman': { key: 'boss-snowman-sheet', anim: 'boss-snowman-stomp', scale: 1.12 },
     };
 
     for (const def of this.levelData.enemies) {
@@ -652,6 +856,7 @@ export class PlayScene extends Phaser.Scene {
       const spec = sheetMap[def.type];
       const sprite = this.physics.add
         .sprite(ex, ey, spec.key, 0)
+        .setScale(spec.scale)
         .setDepth(10);
       if (spec.anim) {
         sprite.anims.play(spec.anim);
@@ -664,11 +869,14 @@ export class PlayScene extends Phaser.Scene {
         body.setAllowGravity(true);
         body.setGravityY(PHYSICS_CONFIG.gravityY);
         this.physics.add.collider(sprite, this.solidPlatforms);
+        this.physics.add.collider(sprite, this.icePlatforms);
         this.physics.add.collider(sprite, this.oneWayPlatforms);
       }
 
       if (def.type === 'mega-robovac') {
         body.setSize(116, 68).setOffset(10, 14);
+      } else if (def.type === 'boss-snowman') {
+        body.setSize(94, 144).setOffset(26, 22);
       } else {
         body.setSize(sprite.width * 0.72, sprite.height * 0.78);
       }
@@ -676,12 +884,12 @@ export class PlayScene extends Phaser.Scene {
       let lootIcon: Phaser.GameObjects.Image | undefined;
       if (def.type === 'crow' && def.dropItem) {
         lootIcon = this.add
-          .image(ex, ey + 36, def.dropItem === 'diamond' ? 'item-diamond' : 'item-bone')
-          .setScale(0.75)
+          .image(ex, ey + 32, def.dropItem === 'diamond' ? 'item-diamond' : 'item-bone')
+          .setScale(0.68)
           .setDepth(9);
       }
 
-      const maxHp = def.type === 'mega-robovac' ? 3 : 1;
+      const maxHp = def.type === 'boss-snowman' ? 4 : def.type === 'mega-robovac' ? 3 : 1;
       const entry: ActiveEnemy = {
         def,
         sprite,
@@ -690,7 +898,7 @@ export class PlayScene extends Phaser.Scene {
         dir: -1,
         stunMs: 0,
         scaredMs: 0,
-        attackCooldownMs: 1400,
+        attackCooldownMs: def.type === 'boss-snowman' ? 1700 : 1400,
         lootDropped: false,
         dead: false,
         animPhase: Math.random() * Math.PI * 2,
@@ -701,6 +909,23 @@ export class PlayScene extends Phaser.Scene {
       this.physics.add.overlap(this.player, sprite, () => {
         this.handleEnemyContact(entry);
       });
+    }
+  }
+
+  private smashCrate(crate: ActiveCrate): void {
+    crate.smashed = true;
+    soundEngine.playCrateSmash();
+    const cx = crate.sprite.x;
+    const cy = crate.sprite.y;
+    crate.sprite.destroy();
+    this.cameras.main.shake(90, 0.004);
+    this.spawnSparkles(cx, cy, 8);
+    this.spawnDust(cx, cy);
+    this.movement.refundZoomiesCooldown(0.35);
+
+    if (crate.def.reward) {
+      this.spawnDroppedCollectible(cx, cy - 72, crate.def.reward, crate.def.diamondId);
+      this.showTimedBubble('SMASH!', cx, cy - 52, 550);
     }
   }
 
@@ -724,7 +949,10 @@ export class PlayScene extends Phaser.Scene {
     const isAirborneVisual = this.airborneMs >= 90;
     const speedAbs = Math.abs(stepRes.vx);
 
-    if (this.movement.isBoofActive()) {
+    if (stepRes.isZoomiesActive) {
+      this.player.anims.play('sossu-zoomies', true);
+      this.player.anims.timeScale = 1.0;
+    } else if (this.movement.isBoofActive()) {
       this.player.anims.play('sossu-boof', true);
       this.player.anims.timeScale = 1.0;
     } else if (isAirborneVisual) {
@@ -733,7 +961,7 @@ export class PlayScene extends Phaser.Scene {
       this.player.anims.timeScale = 1.0;
     } else if (speedAbs > 260) {
       this.player.anims.play('sossu-run', true);
-      this.player.anims.timeScale = stepRes.isZoomiesActive ? 1.35 : 1.0;
+      this.player.anims.timeScale = 1.0;
     } else if (speedAbs > 24) {
       this.player.anims.play('sossu-walk', true);
       this.player.anims.timeScale = 1.0;
@@ -745,6 +973,9 @@ export class PlayScene extends Phaser.Scene {
         this.sleepZzzTimerMs = 1050;
         this.spawnSleepZzz();
       }
+    } else if (stepRes.idleStage === 'lounge') {
+      this.player.anims.play('sossu-lounge', true);
+      this.player.anims.timeScale = 1.0;
     } else if (stepRes.idleStage === 'sit') {
       this.player.anims.play('sossu-sit', true);
       this.player.anims.timeScale = 1.0;
@@ -755,6 +986,33 @@ export class PlayScene extends Phaser.Scene {
 
     if (stepRes.idleStage !== 'sleep') {
       this.sleepZzzTimerMs = 0;
+    }
+
+    // Cozy Pink Heart Shield halo tracking
+    this.shieldAura.setVisible(this.state.hasHeartShield);
+    if (this.state.hasHeartShield) {
+      const pulse = 1 + Math.sin(this.time.now * 0.008) * 0.06;
+      this.shieldAura.setPosition(this.player.x, this.player.y + 12).setScale(pulse);
+    }
+
+    // Fluttering red-and-gold knit winter scarf on Sõssu in Christmas Snowdrift!
+    if (this.winterScarf) {
+      this.winterScarf.clear();
+      if (stepRes.idleStage !== 'sleep') {
+        const f = stepRes.facing;
+        const nx = this.player.x + f * 26;
+        const ny = this.player.y + 6;
+        const flutter = Math.sin(this.time.now * 0.015) * (speedAbs > 40 ? 6 : 2);
+        this.winterScarf.fillStyle(0xd92638, 1);
+        this.winterScarf.fillRoundedRect(nx - 12, ny - 4, 24, 8, 3);
+        this.winterScarf.fillStyle(0xffd84d, 1);
+        this.winterScarf.fillRect(nx - 8, ny - 1, 16, 2);
+        // Fluttering tail trailing behind Sõssu's mane
+        this.winterScarf.fillStyle(0xd92638, 1);
+        this.winterScarf.fillRect(nx - f * 24, ny - 1 + flutter * 0.5, 16, 6);
+        this.winterScarf.fillStyle(0xffd84d, 1);
+        this.winterScarf.fillRect(nx - f * 22, ny + 1 + flutter * 0.5, 10, 2);
+      }
     }
 
     // Invulnerability blink
@@ -836,6 +1094,26 @@ export class PlayScene extends Phaser.Scene {
         this.rustleLeafPile(lp);
       }
     }
+
+    // Barking BOOF! shatters incoming King Frosty-Bump snowballs into Zoomies-refilling Candy Canes!
+    for (const child of [...this.projectiles.getChildren()]) {
+      const proj = child as Phaser.Physics.Arcade.Sprite;
+      if (!proj.active) continue;
+      const dx = proj.x - this.player.x;
+      const dy = Math.abs(proj.y - this.player.y);
+      if ((Math.sign(dx) === facing || Math.abs(dx) < 60) && Math.abs(dx) <= 230 && dy <= 110) {
+        const isSnowball = proj.getData('kind') === 'snowball';
+        const px = proj.x;
+        const py = proj.y;
+        proj.destroy();
+        soundEngine.playSnowPoof();
+        this.spawnSparkles(px, py, 6);
+        if (isSnowball) {
+          this.spawnDroppedCollectible(px, py - 60, 'candy-cane');
+          this.showTimedBubble('CANDY CANE!', px, py - 44, 650);
+        }
+      }
+    }
   }
 
   private startleCrow(enemy: ActiveEnemy): void {
@@ -882,23 +1160,27 @@ export class PlayScene extends Phaser.Scene {
   private spawnDroppedCollectible(
     x: number,
     y: number,
-    kind: 'bone' | 'diamond' | 'heart',
+    kind: 'bone' | 'diamond' | 'heart' | 'candy-cane' | 'heart-cushion',
     diamondId?: string,
   ): void {
     const spec =
       kind === 'diamond'
-        ? { key: 'item-diamond-sheet', anim: 'item-diamond-shine' }
+        ? { key: 'item-diamond-sheet', anim: 'item-diamond-shine', scale: 0.82 }
         : kind === 'heart'
-          ? { key: 'item-heart-treat-sheet', anim: 'item-heart-pulse' }
-          : { key: 'item-bone-sheet', anim: 'item-bone-shine' };
-    const targetY = Math.min(GAME_HEIGHT - 128, y + 84);
+          ? { key: 'item-heart-treat-sheet', anim: 'item-heart-pulse', scale: 0.85 }
+          : kind === 'candy-cane'
+            ? { key: 'item-candy-cane-sheet', anim: 'item-candy-cane-shine', scale: 0.84 }
+            : kind === 'heart-cushion'
+              ? { key: 'item-pink-heart-cushion-sheet', anim: 'item-pink-heart-pulse', scale: 0.95 }
+              : { key: 'item-bone-sheet', anim: 'item-bone-shine', scale: 0.8 };
+    const targetY = Math.min(508, y + 76);
     const item = this.collectibles.create(
       x,
       targetY,
       spec.key,
       0,
     ) as Phaser.Physics.Arcade.Sprite;
-    item.setData('kind', kind).setDepth(9);
+    item.setScale(spec.scale).setData('kind', kind).setDepth(9);
     item.anims.play(spec.anim);
     if (diamondId) item.setData('diamondId', diamondId);
     this.spawnSparkles(x, targetY, 6);
@@ -907,7 +1189,13 @@ export class PlayScene extends Phaser.Scene {
   private greetFriendlyDog(cp: ActiveCheckpoint): void {
     cp.greetedMs = 1500;
     this.activateCheckpoint(cp);
-    this.showTimedBubble('♥ friend!', cp.dogNpc!.x, cp.dogNpc!.y - 56, 850);
+    if (cp.dogType === 'husky') {
+      soundEngine.playJingleBell();
+      this.movement.refundZoomiesCooldown(1);
+      this.showTimedBubble('♥ ZOOMIES FULL!', cp.dogNpc!.x, cp.dogNpc!.y - 56, 950);
+    } else {
+      this.showTimedBubble('♥ friend!', cp.dogNpc!.x, cp.dogNpc!.y - 56, 850);
+    }
     for (let i = 0; i < 3; i++) {
       const h = this.add
         .image(
@@ -942,12 +1230,62 @@ export class PlayScene extends Phaser.Scene {
     if (enemy.dead || this.levelFinished || this.gameOver) return;
     const pBody = this.player.body as Phaser.Physics.Arcade.Body;
     const isStomping = pBody.velocity.y > 60 && this.player.y < enemy.sprite.y - 14;
+    const isZoomiesAttack = this.movement.isZoomiesAttacking();
+
+    // 1. ZOOMIES DASH SMASH — Invulnerable charge that defeats smashable & Frost-Spiky enemies AND hurts bosses!
+    if (isZoomiesAttack) {
+      const isBoss = enemy.def.type === 'mega-robovac' || enemy.def.type === 'boss-snowman';
+      if (isBoss) {
+        if (this.invulnMs > 0) return;
+        this.invulnMs = 480;
+        const bounceDir = this.player.x < enemy.sprite.x ? -1 : 1;
+        pBody.setVelocity(bounceDir * 320, -340);
+        this.movement.syncVelocity(bounceDir * 320, -340);
+        soundEngine.playZoomiesSmash(2);
+        this.cameras.main.shake(110, 0.005);
+        this.applyEnemyDamage(enemy, true);
+        return;
+      }
+
+      this.zoomiesCombo += 1;
+      soundEngine.playZoomiesSmash(this.zoomiesCombo);
+      this.movement.refundZoomiesCooldown(0.35);
+      this.cameras.main.shake(70, 0.0035);
+      enemy.dead = true;
+      enemy.lootIcon?.destroy();
+      const pts = 200 * this.zoomiesCombo;
+      this.state.addBonusScore(pts);
+      const label =
+        this.zoomiesCombo >= 2 ? `ZOOMIES ×${this.zoomiesCombo}! +${pts}` : `SMASH! +${pts}`;
+      this.showTimedBubble(label, enemy.sprite.x, enemy.sprite.y - 48, 650);
+      this.spawnSparkles(enemy.sprite.x, enemy.sprite.y, 9);
+      this.tweens.add({
+        targets: enemy.sprite,
+        x: enemy.sprite.x + this.movement.facing * 180,
+        y: enemy.sprite.y - 110,
+        angle: this.movement.facing * 540,
+        alpha: 0,
+        duration: 360,
+        onComplete: () => enemy.sprite.destroy(),
+      });
+      return;
+    }
+
+    // 2. Spiky enemies punish jumping on them without Zoomies!
+    if (enemy.def.type === 'frost-shroom') {
+      if (isStomping) {
+        this.showTimedBubble('ICY SPIKES! USE ZOOMIES!', enemy.sprite.x, enemy.sprite.y - 54, 900);
+      }
+      this.damagePlayer();
+      return;
+    }
 
     if (enemy.def.type === 'chestnut' && enemy.stunMs <= 0) {
       this.damagePlayer();
       return;
     }
 
+    // 3. Classic Mario Stomp
     if (isStomping) {
       soundEngine.playStomp();
       const input = this.inputManager.poll();
@@ -956,42 +1294,11 @@ export class PlayScene extends Phaser.Scene {
       this.spawnDust(enemy.sprite.x, enemy.sprite.y);
 
       if (enemy.def.type === 'mega-robovac' && enemy.stunMs <= 0) {
-        this.showTimedBubble('BOOF FIRST!', enemy.sprite.x, enemy.sprite.y - 64, 700);
+        this.showTimedBubble('BOOF OR ZOOMIES!', enemy.sprite.x, enemy.sprite.y - 64, 700);
         return;
       }
 
-      enemy.hp -= 1;
-      enemy.stunMs = 0;
-
-      if (enemy.hp <= 0) {
-        enemy.dead = true;
-        enemy.lootIcon?.destroy();
-        const pts = this.state.addStompKill();
-        this.showTimedBubble(`+${pts}`, enemy.sprite.x, enemy.sprite.y - 44, 550);
-        this.spawnSparkles(enemy.sprite.x, enemy.sprite.y, 7);
-
-        if (enemy.def.type === 'mega-robovac') {
-          this.movement.triggerSheltieSpin(700);
-          this.state.addBonusScore(1000);
-        }
-
-        this.tweens.add({
-          targets: enemy.sprite,
-          scaleY: 0.2,
-          alpha: 0,
-          duration: 240,
-          onComplete: () => enemy.sprite.destroy(),
-        });
-      } else {
-        enemy.sprite.setTint(0xff9ea8);
-        this.time.delayedCall(260, () => enemy.sprite.clearTint());
-        this.showTimedBubble(
-          `HIT! (${enemy.hp} LEFT)`,
-          enemy.sprite.x,
-          enemy.sprite.y - 64,
-          750,
-        );
-      }
+      this.applyEnemyDamage(enemy, false);
       return;
     }
 
@@ -1002,16 +1309,63 @@ export class PlayScene extends Phaser.Scene {
     this.damagePlayer();
   }
 
+  private applyEnemyDamage(enemy: ActiveEnemy, viaZoomies: boolean): void {
+    enemy.hp -= 1;
+    enemy.stunMs = 0;
+
+    if (enemy.hp <= 0) {
+      enemy.dead = true;
+      enemy.lootIcon?.destroy();
+      const pts = viaZoomies ? 400 : this.state.addStompKill();
+      if (viaZoomies) this.state.addBonusScore(pts);
+      this.showTimedBubble(`+${pts}`, enemy.sprite.x, enemy.sprite.y - 48, 600);
+      this.spawnSparkles(enemy.sprite.x, enemy.sprite.y, 12);
+
+      if (enemy.def.type === 'mega-robovac' || enemy.def.type === 'boss-snowman') {
+        this.movement.triggerSheltieSpin(850);
+        this.state.addBonusScore(enemy.def.type === 'boss-snowman' ? 1500 : 1000);
+        if (enemy.def.type === 'boss-snowman') {
+          soundEngine.playJingleBell();
+          this.showTimedBubble('FROSTY TOPPLED! ★', enemy.sprite.x, enemy.sprite.y - 84, 1100);
+        }
+      }
+
+      this.tweens.add({
+        targets: enemy.sprite,
+        scaleY: 0.15,
+        alpha: 0,
+        duration: 280,
+        onComplete: () => enemy.sprite.destroy(),
+      });
+    } else {
+      enemy.sprite.setTint(0xff9ea8);
+      this.time.delayedCall(260, () => enemy.sprite.clearTint());
+      this.showTimedBubble(
+        `HIT! (${enemy.hp} LEFT)`,
+        enemy.sprite.x,
+        enemy.sprite.y - 72,
+        750,
+      );
+    }
+  }
+
   private damagePlayer(): void {
     if (this.invulnMs > 0 || this.levelFinished || this.gameOver) return;
-    soundEngine.playHurt();
     this.invulnMs = PHYSICS_CONFIG.invulnerableMs;
-    const { isDead } = this.state.takeDamage(1);
+    const { isDead, shieldBroken } = this.state.takeDamage(1);
+
+    if (shieldBroken) {
+      soundEngine.playSnowPoof();
+      this.spawnSparkles(this.player.x, this.player.y, 10);
+      this.showTimedBubble('HEART SHIELD SAVED!', this.player.x, this.player.y - 54, 850);
+    } else {
+      soundEngine.playHurt();
+    }
 
     const body = this.player.body as Phaser.Physics.Arcade.Body;
-    body.setVelocity(-this.movement.facing * 280, -420);
-    this.movement.syncVelocity(-this.movement.facing * 280, -420);
-    this.cameras.main.shake(140, 0.006);
+    body.setVelocity(-this.movement.facing * 260, -390);
+    this.movement.syncVelocity(-this.movement.facing * 260, -390);
+    this.cameras.main.shake(130, 0.005);
 
     if (isDead) {
       this.showGameOverOverlay();
@@ -1019,7 +1373,12 @@ export class PlayScene extends Phaser.Scene {
   }
 
   private collectItem(item: Phaser.Physics.Arcade.Image): void {
-    const kind = item.getData('kind') as 'bone' | 'diamond' | 'heart';
+    const kind = item.getData('kind') as
+      | 'bone'
+      | 'diamond'
+      | 'heart'
+      | 'candy-cane'
+      | 'heart-cushion';
     const x = item.x;
     const y = item.y;
     item.destroy();
@@ -1045,6 +1404,18 @@ export class PlayScene extends Phaser.Scene {
       this.state.heal(1);
       this.spawnSparkles(x, y, 6);
       this.showTimedBubble('+1 ♥', x, y - 36, 650);
+    } else if (kind === 'candy-cane') {
+      soundEngine.playJingleBell();
+      this.movement.refundZoomiesCooldown(1);
+      this.state.addBonusScore(150);
+      this.spawnSparkles(x, y, 8);
+      this.showTimedBubble('ZOOMIES FULL!', x, y - 42, 750);
+    } else if (kind === 'heart-cushion') {
+      soundEngine.playShieldGain();
+      this.state.grantHeartShield();
+      this.movement.triggerSheltieSpin(360);
+      this.spawnSparkles(x, y, 12);
+      this.showTimedBubble('♥ COZY SHIELD +2 HP!', x, y - 48, 950);
     }
   }
 
@@ -1087,7 +1458,7 @@ export class PlayScene extends Phaser.Scene {
         s.anims.timeScale = 1.0;
       }
 
-      // Smooth patrol driven by genuine multi-frame character animations (no lazy stretching!)
+      // Smooth patrol driven by genuine multi-frame character animations
       const speedMap: Record<EnemyDef['type'], number> = {
         mushroom: 96,
         squirrel: 144,
@@ -1096,6 +1467,9 @@ export class PlayScene extends Phaser.Scene {
         chestnut: 224,
         robovac: 208,
         'mega-robovac': 250,
+        'frost-shroom': 102,
+        snowball: 186,
+        'boss-snowman': enemy.hp <= 2 ? 190 : 124,
       };
       const speed = speedMap[enemy.def.type];
       if (s.x <= minX) enemy.dir = 1;
@@ -1107,10 +1481,40 @@ export class PlayScene extends Phaser.Scene {
       if (enemy.def.type === 'crow') {
         s.y = enemy.def.y * S + Math.sin(nowSec * 3.1 + enemy.animPhase) * 16;
         if (enemy.lootIcon) {
-          enemy.lootIcon.setPosition(s.x, s.y + 36);
+          enemy.lootIcon.setPosition(s.x, s.y + 32);
         }
       } else if (enemy.def.type === 'chestnut') {
         s.setAngle(s.angle + enemy.dir * dtMs * 0.42);
+      } else if (enemy.def.type === 'boss-snowman') {
+        // King Frosty-Bump hops rhythmically & throws rolling mini snowballs!
+        const bBody = s.body as Phaser.Physics.Arcade.Body;
+        enemy.attackCooldownMs -= dtMs;
+        const dist = Phaser.Math.Distance.Between(this.player.x, this.player.y, s.x, s.y);
+        if (enemy.attackCooldownMs <= 0 && dist < 760) {
+          enemy.attackCooldownMs = enemy.hp <= 2 ? 1550 : 2200;
+          if (bBody.blocked.down || bBody.touching.down) {
+            bBody.setVelocityY(enemy.hp <= 2 ? -540 : -390);
+          }
+          const dirToPlayer = Math.sign(this.player.x - s.x) || -1;
+          const snowball = this.projectiles.create(
+            s.x + dirToPlayer * 36,
+            s.y - 16,
+            'enemy-snowball-sheet',
+            0,
+          ) as Phaser.Physics.Arcade.Sprite;
+          snowball.setScale(0.62).setData('kind', 'snowball').setDepth(11);
+          snowball.setVelocity(dirToPlayer * 300, -340);
+          (snowball.body as Phaser.Physics.Arcade.Body).setGravityY(980);
+          this.tweens.add({
+            targets: snowball,
+            angle: dirToPlayer * 360,
+            duration: 580,
+            repeat: -1,
+          });
+          this.time.delayedCall(2600, () => {
+            if (snowball.active) snowball.destroy();
+          });
+        }
       }
 
       if (enemy.def.type === 'squirrel' || enemy.def.type === 'cat') {
@@ -1273,7 +1677,7 @@ export class PlayScene extends Phaser.Scene {
 
   private checkGoalReached(): void {
     const bossAlive = this.enemies.some(
-      (e) => e.def.type === 'mega-robovac' && !e.dead,
+      (e) => (e.def.type === 'mega-robovac' || e.def.type === 'boss-snowman') && !e.dead,
     );
     if (bossAlive) return;
 
@@ -1324,8 +1728,12 @@ export class PlayScene extends Phaser.Scene {
   }
 
   private emitHud(zoomiesReadyRatio: number): void {
-    const boss = this.enemies.find((e) => e.def.type === 'mega-robovac');
+    const boss = this.enemies.find(
+      (e) => e.def.type === 'mega-robovac' || e.def.type === 'boss-snowman',
+    );
     const inBossArena = Boolean(boss && !boss.dead && this.player.x >= 2320 * S);
+    const bossName =
+      boss?.def.type === 'boss-snowman' ? 'KING FROSTY-BUMP' : 'MEGA ROBO-VAC';
     this.game.events.emit(HUD_EVENTS.UPDATE, {
       hp: this.state.hp,
       maxHp: this.state.maxHp,
@@ -1336,9 +1744,11 @@ export class PlayScene extends Phaser.Scene {
       levelIndex: this.levelData.index,
       levelTitle: this.levelData.title,
       zoomiesReadyRatio,
+      hasHeartShield: this.state.hasHeartShield,
       muted: this.muted,
       bossHp: inBossArena ? boss?.hp : 0,
       bossMaxHp: inBossArena ? boss?.maxHp : 0,
+      bossName,
     });
   }
 
@@ -1534,6 +1944,27 @@ export class PlayScene extends Phaser.Scene {
     });
   }
 
+  private spawnAmbientSnowflake(): void {
+    const cam = this.cameras.main;
+    const flake = this.add
+      .image(
+        cam.worldView.x + Phaser.Math.Between(-40, Math.ceil(cam.worldView.width) + 80),
+        cam.worldView.y - 16,
+        'particle-snowflake',
+      )
+      .setScale(Phaser.Math.FloatBetween(0.55, 1.05))
+      .setAlpha(Phaser.Math.FloatBetween(0.6, 0.95))
+      .setDepth(16);
+    this.tweens.add({
+      targets: flake,
+      x: flake.x + Phaser.Math.Between(-65, 35),
+      y: cam.worldView.bottom + 36,
+      angle: Phaser.Math.Between(-140, 140),
+      duration: Phaser.Math.Between(3200, 4800),
+      onComplete: () => flake.destroy(),
+    });
+  }
+
   private spawnZoomiesGhost(): void {
     const ghost = this.add
       .image(
@@ -1542,8 +1973,9 @@ export class PlayScene extends Phaser.Scene {
         this.player.texture.key,
         this.player.frame.name,
       )
+      .setScale(this.player.scaleX, this.player.scaleY)
       .setFlipX(this.player.flipX)
-      .setTint(0xffffff)
+      .setTint(0x68f4ff)
       .setAlpha(0.45)
       .setDepth(11);
     this.tweens.add({

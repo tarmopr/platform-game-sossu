@@ -45,4 +45,20 @@ describe('GameState (HP, Golden Bones, Score, Blue Diamonds, Combos)', () => {
     expect(gs.stompCombo).toBe(0);
     expect(gs.addStompKill()).toBe(200);
   });
+
+  it('grants Shaggy Pink Heart Cushion shield (+2 HP) that absorbs the next hit cleanly', () => {
+    const gs = new GameState();
+    gs.takeDamage(3);
+    expect(gs.hp).toBe(5);
+
+    gs.grantHeartShield();
+    expect(gs.hasHeartShield).toBe(true);
+    expect(gs.hp).toBe(7);
+
+    const hit = gs.takeDamage(1);
+    expect(hit.shieldBroken).toBe(true);
+    expect(hit.isDead).toBe(false);
+    expect(gs.hasHeartShield).toBe(false);
+    expect(gs.hp).toBe(7);
+  });
 });

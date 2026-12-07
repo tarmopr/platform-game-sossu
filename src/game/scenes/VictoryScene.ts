@@ -65,9 +65,9 @@ export class VictoryScene extends Phaser.Scene {
     const save = saveStore.get();
     const totalDiamonds = save.diamondsFoundIds.length;
     const rank =
-      totalDiamonds >= 9
+      totalDiamonds >= 12
         ? 'S — SUPER SHELTIE!'
-        : totalDiamonds >= 6
+        : totalDiamonds >= 8
           ? 'A — CLEVER HERDER'
           : 'B — GOOD GIRL!';
 
@@ -81,7 +81,7 @@ export class VictoryScene extends Phaser.Scene {
             '',
             `FINAL SCORE:  ${formatScore(this.initData.totalScore)}`,
             `GOLDEN BONES: ${this.initData.totalBones}`,
-            `BLUE DIAMONDS: ${totalDiamonds} / 9`,
+            `BLUE DIAMONDS: ${totalDiamonds} / 12`,
             '',
             `RANK: ${rank}`,
           ].join('\n'),

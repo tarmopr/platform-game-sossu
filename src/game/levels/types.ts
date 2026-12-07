@@ -1,6 +1,12 @@
-export type LevelTheme = 'forest' | 'autumn' | 'living';
+export type LevelTheme = 'forest' | 'autumn' | 'living' | 'winter';
 
-export type PlatformKind = 'solid' | 'floating' | 'sinking-carpet' | 'sofa-cushion';
+export type PlatformKind =
+  | 'solid'
+  | 'floating'
+  | 'sinking-carpet'
+  | 'sofa-cushion'
+  | 'ice'
+  | 'snowbank-spring';
 
 export type EnemyType =
   | 'mushroom'
@@ -9,10 +15,13 @@ export type EnemyType =
   | 'cat'
   | 'chestnut'
   | 'robovac'
-  | 'mega-robovac';
+  | 'mega-robovac'
+  | 'frost-shroom'
+  | 'snowball'
+  | 'boss-snowman';
 
 export interface PlatformDef {
-  x: number; // left edge in px (multiple of 32 recommended)
+  x: number; // left edge in px (logical 640x360 coordinates, scaled 2x to native HD)
   y: number; // top surface in px
   widthTiles: number;
   kind?: PlatformKind;
@@ -34,6 +43,14 @@ export interface LeafPileDef {
   diamondId?: string;
 }
 
+export interface CrateDef {
+  id: string;
+  x: number;
+  y: number;
+  reward?: 'bone' | 'diamond' | 'heart-cushion' | 'candy-cane';
+  diamondId?: string;
+}
+
 export interface CollectibleDef {
   x: number;
   y: number;
@@ -50,6 +67,7 @@ export interface CheckpointDef {
   x: number;
   y: number;
   friendlyDog?: boolean;
+  friendlyDogType?: 'golden' | 'husky';
 }
 
 export interface EnemyDef {
@@ -64,28 +82,37 @@ export interface EnemyDef {
 }
 
 export interface DecorationDef {
-  key: 'prop-wildflower';
+  key: 'prop-wildflower' | 'prop-fairy-fence' | 'prop-christmas-tree';
   x: number;
   y: number;
 }
 
 export interface LevelData {
-  id: 'pine-forest' | 'autumn-leaves' | 'living-room';
-  index: 1 | 2 | 3;
+  id: 'pine-forest' | 'autumn-leaves' | 'living-room' | 'christmas-snowdrift';
+  index: 1 | 2 | 3 | 4;
   title: string;
   subtitle: string;
   theme: LevelTheme;
-  backgroundKey: 'bg-forest' | 'bg-autumn' | 'bg-living-room';
-  storyCardKey: 'card-tv-critic' | 'card-submerged-leaves' | 'card-sinking-carpet';
+  backgroundKey: 'bg-forest' | 'bg-autumn' | 'bg-living-room' | 'bg-winter';
+  storyCardKey:
+    | 'card-tv-critic'
+    | 'card-submerged-leaves'
+    | 'card-sinking-carpet'
+    | 'card-pine-forest'
+    | 'card-living-room'
+    | 'card-winter-christmas';
   storyCaption: string;
   width: number;
   spawn: { x: number; y: number };
   platforms: PlatformDef[];
   waters: WaterHazardDef[];
   leafPiles: LeafPileDef[];
+  crates?: CrateDef[];
   bones: CollectibleDef[];
   diamonds: DiamondDef[];
   heartTreats: CollectibleDef[];
+  candyCanes?: CollectibleDef[];
+  heartCushions?: CollectibleDef[];
   checkpoints: CheckpointDef[];
   enemies: EnemyDef[];
   decorations: DecorationDef[];

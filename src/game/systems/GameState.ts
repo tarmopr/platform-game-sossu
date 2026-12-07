@@ -10,18 +10,21 @@ export interface HudSnapshot {
   levelIndex: number;
   levelTitle: string;
   zoomiesReadyRatio: number; // 0..1 (1 = ready)
+  hasHeartShield?: boolean;
   muted: boolean;
   bossHp?: number;
   bossMaxHp?: number;
+  bossName?: string;
 }
 
 /**
- * Pure, unit-testable run/level state tracking HP, Golden Bones, Score,
- * secret Blue Diamonds, and stomp combos.
+ * Pure, unit-testable run/level state tracking HP, Cozy Pink Heart Shield,
+ * Golden Bones, Score, secret Blue Diamonds, and stomp/zoomies combos.
  */
 export class GameState {
   public hp: number = PHYSICS_CONFIG.maxHp;
   public readonly maxHp: number = PHYSICS_CONFIG.maxHp;
+  public hasHeartShield = false;
   public bones = 0;
   public score = 0;
   public stompCombo = 0;
@@ -30,6 +33,7 @@ export class GameState {
 
   public resetForLevel(carryScore = 0, carryBones = 0): void {
     this.hp = this.maxHp;
+    this.hasHeartShield = false;
     this.bones = carryBones;
     this.score = carryScore;
     this.stompCombo = 0;
@@ -75,10 +79,21 @@ export class GameState {
     this.stompCombo = 0;
   }
 
-  public takeDamage(amount = 1): { isDead: boolean } {
+  public grantHeartShield(): void {
+    this.hasHeartShield = true;
+    this.heal(2);
+    this.score += 300;
+  }
+
+  public takeDamage(amount = 1): { isDead: boolean; shieldBroken: boolean } {
+    if (this.hasHeartShield && amount > 0) {
+      this.hasHeartShield = false;
+      this.stompCombo = 0;
+      return { isDead: false, shieldBroken: true };
+    }
     this.hp = Math.max(0, this.hp - amount);
     this.stompCombo = 0;
-    return { isDead: this.hp <= 0 };
+    return { isDead: this.hp <= 0, shieldBroken: false };
   }
 
   public computeClearBonus(elapsedMs: number): number {
