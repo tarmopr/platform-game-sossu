@@ -6,6 +6,14 @@ All notable features shipped to **Sõssu's Adventure** are recorded here, organi
 
 ---
 
+## [v2.2.0] — Official Illustrated Art Book (In-Game Interactive Web Edition & GitHub Edition) (`feat/v2.2.0-official-art-book`)
+- **Interactive HTML Official Art Book (`public/artbook.html`):** Built a collector-edition interactive browser Art Book featuring Sõssu's detailed heroine character bible (appearance, authentic European Tricolour Sheltie markings, personality, likes & dislikes, moveset, and 3-stage cozy idle), all 6 hand-crafted 16-bit worlds with color palettes, story postcards & seamless parallax backdrops, the full 20-level 5-chapter journey chronicle, friends/critters/boss dossiers, 8-track Web Audio chiptune guide, making-of concept archive, and a native `<dialog>` fullscreen lightbox zoom viewer (`←`/`→` gallery browsing + `Esc` / backdrop dismiss).
+- **Accessible Directly From Inside the Game (`TitleScene.ts`, `ArtBookModal.ts`, `index.html`):** Added an **`ART BOOK`** button beside `CONTROLS` on the Title Screen (full keyboard `↑`/`↓`/`←`/`→` + `Enter`/`Space` and mouse/touch support) that opens the interactive Art Book smoothly inside a native `<dialog>` overlay without losing game state — with one-click `✕ BACK TO GAME` (`Esc`) and `↗ FULL PAGE` standalone access (`./artbook.html`).
+- **Four Museum-Grade Pixel-Art Showcase Plates (`scripts/build-artbook-plates.mjs`):** Generated crisp nearest-neighbor showcase plates for *Sõssu's Pose & Animation Sheet*, *Friends & Mischief-Makers Roster*, *The Grand Bosses*, and *Treasures, Interactive Props & Biome Tiles*.
+- **GitHub Markdown Art Book & Updated README (`docs/ARTBOOK.md`, `README.md`):** Published a richly illustrated Markdown companion Art Book in `docs/ARTBOOK.md` and referenced both the interactive web edition and GitHub edition prominently from `README.md`.
+
+---
+
 ## [v2.1.1] — Full Keyboard Navigation Across Title, Level Select, Controls & Overlays (`feat/v2.1.1-full-keyboard-menu-navigation`)
 - **Full Title Screen Keyboard Navigation (`TitleScene.ts`):** Navigate `PLAY ADVENTURE`, `LEVEL SELECT (20)`, and `CONTROLS & GUIDE` with `↑`/`↓` or `W`/`S` (golden highlight + animated `▶` cursor), confirm with `Enter`/`Space`, manually cycle rotating title backdrops with `←`/`→` or `A`/`D`, and toggle audio mute with `M`.
 - **5-Chapter Level Select Keyboard Navigation (`TitleScene.ts`):** Switch chapters (`CH 1: PINE` .. `CH 5: FINAL`) with `←`/`→` or `A`/`D`, step through all 4 levels and `BACK` with `↑`/`↓` or `W`/`S` (auto-updating the live 16:9 postcard preview on every step), launch stages with `Enter`/`Space`, and return with `Esc`/`Backspace`.

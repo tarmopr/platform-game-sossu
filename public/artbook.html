@@ -1,0 +1,1509 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0f152b" />
+    <title>The Art &amp; World of Sõssu's Adventure — Official Art Book</title>
+    <link rel="icon" type="image/png" sizes="64x64" href="./favicon-64x64.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-deep: #0b1024;
+        --bg-navy: #121a36;
+        --bg-card: #182245;
+        --bg-card-soft: #1e2a54;
+        --border-subtle: #32467c;
+        --border-bright: #5e82d1;
+        --gold: #ffd866;
+        --gold-soft: #fff2b8;
+        --cyan: #6ceeff;
+        --pink: #ff85b8;
+        --mint: #6ef0a6;
+        --coral: #ff7a7a;
+        --text: #eef3ff;
+        --text-muted: #b0c2e8;
+        --font-pixel: 'Silkscreen', 'Press Start 2P', monospace;
+        --font-body: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        --radius: 14px;
+        --shadow-card: 0 14px 36px rgba(4, 8, 24, 0.45);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        background: var(--bg-deep);
+        color: var(--text);
+        font-family: var(--font-body);
+        line-height: 1.65;
+      }
+
+      body {
+        margin: 0;
+        background:
+          radial-gradient(circle at 18% 8%, rgba(86, 138, 255, 0.14), transparent 42%),
+          radial-gradient(circle at 82% 22%, rgba(255, 198, 92, 0.1), transparent 38%),
+          linear-gradient(180deg, #0d132b 0%, #090e20 100%);
+        min-height: 100dvh;
+      }
+
+      img {
+        display: block;
+        max-width: 100%;
+        height: auto;
+      }
+
+      .pixel-art {
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+      }
+
+      /* Sticky Top Navigation */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: rgba(11, 16, 36, 0.92);
+        backdrop-filter: blur(12px);
+        border-bottom: 2px solid rgba(255, 216, 102, 0.35);
+      }
+
+      .topbar-inner {
+        max-width: 1220px;
+        margin: 0 auto;
+        padding: 10px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        color: var(--gold);
+        font-family: var(--font-pixel);
+        font-size: 0.92rem;
+        letter-spacing: 0.5px;
+        flex-shrink: 0;
+      }
+
+      .brand img {
+        width: 36px;
+        height: 36px;
+        border-radius: 6px;
+        border: 2px solid var(--gold);
+        background: #141b38;
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding: 2px 0;
+      }
+
+      .nav-links::-webkit-scrollbar {
+        display: none;
+      }
+
+      .nav-links a {
+        color: var(--text-muted);
+        text-decoration: none;
+        font-family: var(--font-pixel);
+        font-size: 0.72rem;
+        padding: 6px 10px;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        white-space: nowrap;
+        transition: color 0.15s, border-color 0.15s, background 0.15s;
+      }
+
+      .nav-links a:hover,
+      .nav-links a:focus-visible {
+        color: var(--gold);
+        background: rgba(255, 216, 102, 0.1);
+        border-color: rgba(255, 216, 102, 0.45);
+        outline: none;
+      }
+
+      .topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 14px;
+        border-radius: 8px;
+        font-family: var(--font-pixel);
+        font-size: 0.76rem;
+        text-decoration: none;
+        cursor: pointer;
+        border: 2px solid var(--gold);
+        background: linear-gradient(180deg, #2e9952 0%, #206e3a 100%);
+        color: #ffffff;
+        transition: transform 0.12s, filter 0.15s;
+      }
+
+      .btn:hover,
+      .btn:focus-visible {
+        filter: brightness(1.12);
+        transform: translateY(-1px);
+        outline: none;
+      }
+
+      .btn-secondary {
+        background: #1e2c59;
+        border-color: var(--cyan);
+        color: var(--cyan);
+      }
+
+      .btn-close-embed {
+        background: linear-gradient(180deg, #7d2f45 0%, #592030 100%);
+        border-color: var(--gold);
+        color: #fff6d6;
+      }
+
+      /* Main Layout */
+      .container {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 28px 20px 72px;
+      }
+
+      section {
+        scroll-margin-top: 84px;
+        margin-top: 64px;
+      }
+
+      /* Hero Cover */
+      .hero {
+        margin-top: 4px;
+        background: linear-gradient(180deg, #162044 0%, #101733 100%);
+        border: 3px solid var(--gold);
+        border-radius: 18px;
+        padding: 24px;
+        box-shadow: var(--shadow-card);
+      }
+
+      .hero-frame {
+        position: relative;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 2px solid rgba(255, 216, 102, 0.55);
+        background: #0b1024;
+      }
+
+      .hero-frame img {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+      }
+
+      .hero-copy {
+        text-align: center;
+        padding: 24px 12px 8px;
+      }
+
+      .eyebrow {
+        font-family: var(--font-pixel);
+        font-size: 0.78rem;
+        letter-spacing: 2px;
+        color: var(--cyan);
+        text-transform: uppercase;
+        margin: 0 0 10px;
+      }
+
+      .hero h1 {
+        font-family: var(--font-pixel);
+        font-size: clamp(1.55rem, 3.6vw, 2.55rem);
+        line-height: 1.25;
+        color: var(--gold);
+        text-shadow: 0 4px 0 #141b38;
+        margin: 0 0 10px;
+      }
+
+      .tagline {
+        font-family: var(--font-pixel);
+        font-size: clamp(0.95rem, 2vw, 1.2rem);
+        color: var(--gold-soft);
+        margin: 0 0 18px;
+      }
+
+      .lead {
+        max-width: 780px;
+        margin: 0 auto 22px;
+        color: var(--text-muted);
+        font-size: 1.03rem;
+      }
+
+      .stat-pills {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+      }
+
+      .pill {
+        background: rgba(255, 216, 102, 0.1);
+        border: 1.5px solid rgba(255, 216, 102, 0.45);
+        color: var(--gold-soft);
+        font-family: var(--font-pixel);
+        font-size: 0.74rem;
+        padding: 7px 13px;
+        border-radius: 999px;
+      }
+
+      /* Chapter Headings */
+      .chapter-head {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: 24px;
+        border-bottom: 2px solid var(--border-subtle);
+        padding-bottom: 14px;
+      }
+
+      .chapter-kicker {
+        font-family: var(--font-pixel);
+        font-size: 0.74rem;
+        letter-spacing: 1.8px;
+        color: var(--cyan);
+        text-transform: uppercase;
+      }
+
+      .chapter-head h2 {
+        margin: 0;
+        font-family: var(--font-pixel);
+        font-size: clamp(1.25rem, 2.5vw, 1.85rem);
+        color: var(--gold);
+      }
+
+      .chapter-head p {
+        margin: 4px 0 0;
+        color: var(--text-muted);
+        max-width: 820px;
+      }
+
+      /* Cards & Grids */
+      .card {
+        background: linear-gradient(180deg, var(--bg-card) 0%, #131b38 100%);
+        border: 2px solid var(--border-subtle);
+        border-radius: var(--radius);
+        padding: 20px;
+        box-shadow: var(--shadow-card);
+      }
+
+      .card h3 {
+        margin: 0 0 10px;
+        font-family: var(--font-pixel);
+        font-size: 1.02rem;
+        color: var(--gold-soft);
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+        gap: 18px;
+      }
+
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 16px;
+      }
+
+      /* Clickable Art Frame (Lightbox Trigger) */
+      .art-btn {
+        appearance: none;
+        display: block;
+        width: 100%;
+        padding: 0;
+        margin: 0;
+        background: #0d132a;
+        border: 2px solid var(--border-subtle);
+        border-radius: 12px;
+        overflow: hidden;
+        cursor: zoom-in;
+        text-align: left;
+        transition: border-color 0.16s, transform 0.16s, box-shadow 0.16s;
+      }
+
+      .art-btn:hover,
+      .art-btn:focus-visible {
+        border-color: var(--gold);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 28px rgba(255, 216, 102, 0.18);
+        outline: none;
+      }
+
+      .art-btn img {
+        width: 100%;
+      }
+
+      .art-caption {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 14px;
+        background: rgba(11, 16, 36, 0.94);
+        border-top: 1px solid var(--border-subtle);
+        color: var(--text-muted);
+        font-size: 0.84rem;
+      }
+
+      .art-caption strong {
+        color: var(--gold-soft);
+        font-family: var(--font-pixel);
+        font-size: 0.76rem;
+      }
+
+      .zoom-hint {
+        font-family: var(--font-pixel);
+        font-size: 0.68rem;
+        color: var(--cyan);
+        white-space: nowrap;
+      }
+
+      /* Profile Spec Table */
+      .spec-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 12px;
+        margin: 20px 0;
+      }
+
+      .spec-item {
+        background: rgba(11, 16, 36, 0.6);
+        border: 1.5px solid var(--border-subtle);
+        border-radius: 10px;
+        padding: 12px 14px;
+      }
+
+      .spec-item dt {
+        font-family: var(--font-pixel);
+        font-size: 0.7rem;
+        color: var(--cyan);
+        text-transform: uppercase;
+        margin-bottom: 4px;
+      }
+
+      .spec-item dd {
+        margin: 0;
+        font-size: 0.92rem;
+        color: var(--text);
+      }
+
+      /* Likes & Dislikes */
+      .loves-card {
+        border-color: rgba(110, 240, 166, 0.55);
+      }
+
+      .loves-card h3 {
+        color: var(--mint);
+      }
+
+      .dislikes-card {
+        border-color: rgba(255, 122, 122, 0.55);
+      }
+
+      .dislikes-card h3 {
+        color: var(--coral);
+      }
+
+      .trait-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .trait-list li {
+        padding-left: 22px;
+        position: relative;
+        font-size: 0.94rem;
+        color: var(--text-muted);
+      }
+
+      .trait-list li strong {
+        color: var(--text);
+      }
+
+      .loves-card .trait-list li::before {
+        content: '♥';
+        position: absolute;
+        left: 0;
+        color: var(--pink);
+      }
+
+      .dislikes-card .trait-list li::before {
+        content: '✕';
+        position: absolute;
+        left: 1px;
+        color: var(--coral);
+        font-weight: 700;
+      }
+
+      /* World Showcase Blocks */
+      .world-block {
+        background: linear-gradient(180deg, #162044 0%, #101733 100%);
+        border: 2px solid var(--border-subtle);
+        border-radius: 16px;
+        padding: 20px;
+        margin-bottom: 24px;
+        box-shadow: var(--shadow-card);
+      }
+
+      .world-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+
+      .world-header h3 {
+        margin: 0;
+        font-family: var(--font-pixel);
+        font-size: 1.12rem;
+        color: var(--gold);
+      }
+
+      .world-subtitle {
+        margin: 4px 0 0;
+        color: var(--text-muted);
+        font-size: 0.94rem;
+        font-style: italic;
+      }
+
+      .swatches {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .swatch {
+        width: 22px;
+        height: 22px;
+        border-radius: 6px;
+        border: 1.5px solid rgba(255, 255, 255, 0.35);
+      }
+
+      .world-media {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+        gap: 14px;
+        margin-bottom: 14px;
+      }
+
+      .world-media img {
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+      }
+
+      .world-notes {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 12px;
+        font-size: 0.91rem;
+        color: var(--text-muted);
+      }
+
+      .world-notes strong {
+        color: var(--gold-soft);
+      }
+
+      /* Campaign Chapters */
+      .chapter-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 16px;
+      }
+
+      .chapter-card {
+        background: linear-gradient(180deg, #182246 0%, #111834 100%);
+        border: 2px solid var(--border-subtle);
+        border-radius: 14px;
+        padding: 18px;
+      }
+
+      .chapter-card h3 {
+        margin: 0 0 6px;
+        font-family: var(--font-pixel);
+        font-size: 0.96rem;
+        color: var(--gold);
+      }
+
+      .chapter-arc {
+        margin: 0 0 12px;
+        font-size: 0.89rem;
+        color: var(--text-muted);
+      }
+
+      .stage-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .stage-list li {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        padding: 8px 10px;
+        border-radius: 8px;
+        background: rgba(11, 16, 36, 0.65);
+        border: 1px solid rgba(94, 130, 209, 0.25);
+        font-size: 0.88rem;
+      }
+
+      .stage-code {
+        font-family: var(--font-pixel);
+        font-size: 0.72rem;
+        color: var(--cyan);
+        min-width: 34px;
+      }
+
+      .stage-boss {
+        color: var(--gold);
+        font-family: var(--font-pixel);
+        font-size: 0.68rem;
+        margin-left: auto;
+        white-space: nowrap;
+      }
+
+      /* Soundtrack Chips */
+      .bgm-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 12px;
+        margin-top: 18px;
+      }
+
+      .bgm-item {
+        background: rgba(11, 16, 36, 0.65);
+        border: 1.5px solid var(--border-subtle);
+        border-radius: 10px;
+        padding: 12px 14px;
+      }
+
+      .bgm-item strong {
+        display: block;
+        font-family: var(--font-pixel);
+        font-size: 0.78rem;
+        color: var(--gold-soft);
+        margin-bottom: 4px;
+      }
+
+      .bgm-item span {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+      }
+
+      /* Footer */
+      footer {
+        margin-top: 72px;
+        padding-top: 28px;
+        border-top: 2px solid var(--border-subtle);
+        text-align: center;
+        color: var(--text-muted);
+        font-size: 0.92rem;
+      }
+
+      footer .footer-actions {
+        margin-top: 16px;
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      /* Native <dialog> Lightbox (modern-web-guidance compliant) */
+      dialog.lightbox {
+        padding: 0;
+        border: 3px solid var(--gold);
+        border-radius: 14px;
+        background: #0d132a;
+        color: var(--text);
+        max-width: min(94vw, 1240px);
+        max-height: 92dvh;
+        width: auto;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78);
+      }
+
+      dialog.lightbox:modal {
+        overscroll-behavior: contain;
+      }
+
+      dialog.lightbox::backdrop {
+        background: rgba(5, 8, 20, 0.86);
+        backdrop-filter: blur(5px);
+        overflow: hidden;
+        overscroll-behavior: contain;
+      }
+
+      dialog.lightbox[open] {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .lightbox-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 16px;
+        background: #141c3c;
+        border-bottom: 1.5px solid var(--border-subtle);
+      }
+
+      .lightbox-head h1 {
+        margin: 0;
+        font-family: var(--font-pixel);
+        font-size: 0.9rem;
+        color: var(--gold);
+      }
+
+      .lightbox-controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .lb-btn {
+        font-family: var(--font-pixel);
+        font-size: 0.74rem;
+        padding: 6px 11px;
+        border-radius: 7px;
+        border: 1.5px solid var(--border-bright);
+        background: #1c2854;
+        color: var(--text);
+        cursor: pointer;
+      }
+
+      .lb-btn:hover,
+      .lb-btn:focus-visible {
+        border-color: var(--gold);
+        color: var(--gold);
+        outline: none;
+      }
+
+      .lightbox-stage {
+        padding: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: auto;
+        background: #080c1c;
+      }
+
+      .lightbox-stage img {
+        max-height: 72dvh;
+        max-width: 100%;
+        width: auto;
+        border-radius: 8px;
+      }
+
+      .lightbox-foot {
+        padding: 10px 16px 14px;
+        background: #141c3c;
+        border-top: 1.5px solid var(--border-subtle);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        font-size: 0.88rem;
+        color: var(--text-muted);
+      }
+
+      .lightbox-counter {
+        font-family: var(--font-pixel);
+        font-size: 0.72rem;
+        color: var(--cyan);
+      }
+
+      @media (max-width: 680px) {
+        .hero {
+          padding: 14px;
+        }
+        .world-block,
+        .card {
+          padding: 15px;
+        }
+        .topbar-inner {
+          padding: 8px 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="#top">
+          <img class="pixel-art" src="./assets/ui/portrait-sossu.png" alt="Sõssu portrait" />
+          <span>SÕSSU ART BOOK</span>
+        </a>
+        <nav class="nav-links" aria-label="Art book chapters">
+          <a href="#sossu">Meet Sõssu</a>
+          <a href="#worlds">6 Worlds</a>
+          <a href="#journey">20 Levels</a>
+          <a href="#cast">Cast &amp; Bosses</a>
+          <a href="#worldcraft">World Craft</a>
+          <a href="#archive">Archive</a>
+        </nav>
+        <div class="topbar-actions" id="topbar-actions">
+          <a class="btn" href="./">▶ PLAY GAME</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="top" class="container">
+      <!-- HERO COVER -->
+      <section class="hero" aria-label="Art Book Cover">
+        <div class="hero-frame">
+          <button
+            type="button"
+            class="art-btn"
+            data-gallery
+            data-title="Hero Title Key Art — Sõssu's Adventure"
+            data-desc="Full panoramic 16-bit key art uniting all seasons of Sõssu's journey, from sunlit pine meadows to snow-dusted peaks."
+            data-pixel="1"
+          >
+            <img class="pixel-art" src="./assets/bg/title-hero.png" alt="Sõssu's Adventure Hero Title Key Art" />
+          </button>
+        </div>
+        <div class="hero-copy">
+          <p class="eyebrow">Official Illustrated Companion &amp; Collector's Guide</p>
+          <h1>The Art &amp; World of Sõssu's Adventure</h1>
+          <p class="tagline">"Small Paws. Big Zoomies."</p>
+          <p class="lead">
+            A 16-bit SNES pixel-art love letter to a real-life European Tricolour Shetland Sheepdog. Explore the
+            character design, real-life quirks, six hand-crafted Nordic &amp; cozy home worlds, 20-level four-season
+            campaign, friends, bosses, and craft behind every single pixel.
+          </p>
+          <div class="stat-pills">
+            <span class="pill">6 HAND-CRAFTED BIOMES</span>
+            <span class="pill">20 CAMPAIGN LEVELS</span>
+            <span class="pill">60 BLUE DIAMONDS</span>
+            <span class="pill">8 CHIPTUNE TRACKS</span>
+            <span class="pill">1:1 CRISP PIXEL ART</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHAPTER I: MEET SÕSSU -->
+      <section id="sossu">
+        <div class="chapter-head">
+          <span class="chapter-kicker">Chapter I · Heroine Character Bible</span>
+          <h2>Meet Sõssu — The Clever Little Watchdog</h2>
+          <p>
+            Every animation, bark, idle pose, and gameplay interaction began with one golden rule:
+            <strong>let Sõssu be authentically Sõssu.</strong> Click any artwork below to inspect it up close.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          class="art-btn"
+          data-gallery
+          data-title="Plate I · Sõssu — Heroine Character & Animation Sheet"
+          data-desc="Uniform-scale 1:1 pixel sprites showcasing Sõssu's HUD portrait, alert stance, 3-stage idle (Proud Sit, Royal Crossed-Paws Lounge, Cozy Sleep), gallop, double-jump, high-pitched BOOF!, Zoomies dash, and Shaggy Pink Heart Cushion victory."
+          data-pixel="1"
+        >
+          <img
+            class="pixel-art"
+            src="./artbook/plate-sossu-showcase.png"
+            alt="Plate I — Sõssu Heroine Character and Animation Showcase"
+          />
+          <span class="art-caption">
+            <span><strong>PLATE I</strong> · Sõssu's Full 1:1 Sprite &amp; 3-Stage Cozy Idle Roster</span>
+            <span class="zoom-hint">CLICK TO ZOOM ⤢</span>
+          </span>
+        </button>
+
+        <dl class="spec-list">
+          <div class="spec-item">
+            <dt>Full Name</dt>
+            <dd><strong>Sõssu</strong> — spelled with Estonian <code>õ</code> / <code>Õ</code> in crisp pixel typography</dd>
+          </div>
+          <div class="spec-item">
+            <dt>Breed &amp; Build</dt>
+            <dd>Female <strong>European Shetland Sheepdog</strong> — compact, nimble, fine-boned agility champion</dd>
+          </div>
+          <div class="spec-item">
+            <dt>Authentic Markings</dt>
+            <dd>Jet-black coat, snow-white chest mane, golden eyebrow pips, tiny white shoulder-nape spot &amp; smoky-silver plume tail</dd>
+          </div>
+          <div class="spec-item">
+            <dt>Signature Voice</dt>
+            <dd>Bright, melodic, <strong>high-pitched Sheltie "yip-boof!"</strong> — crisp watchdog call, never a deep bass growl</dd>
+          </div>
+          <div class="spec-item">
+            <dt>3-Stage Cozy Idle</dt>
+            <dd><code>5s</code> Proud Sit → <code>10s</code> Royal Crossed-Paws Lounge → <code>15s</code> Curled Sleep (<code>ZzZ</code>)</dd>
+          </div>
+          <div class="spec-item">
+            <dt>Winter Wardrobe</dt>
+            <dd>Fluttering red-and-gold hand-knit wool scarf worn throughout the Aurora Snowdrift levels</dd>
+          </div>
+        </dl>
+
+        <div class="grid-2">
+          <article class="card loves-card">
+            <h3>What Sõssu Loves ♥</h3>
+            <ul class="trait-list">
+              <li><strong>Fellow Dogs (Golden Puppies &amp; Winter Huskies):</strong> Sõssu <em>never</em> barks at other dogs — greeting them spawns happy play-bows and floating pink hearts.</li>
+              <li><strong>Backyard Trampolines &amp; Plush Cushions:</strong> Loves launching sky-high into sunlit garden breezes and across cozy living rooms.</li>
+              <li><strong>Autumn Leaf Piles:</strong> Bursts happily out of golden foliage (<code>! ♥</code>) to uncover hidden treats and canopy shortcuts.</li>
+              <li><strong>Her Shaggy Pink Heart Cushion:</strong> Ultimate comfort treasure — grants a 1-hit Cozy Shield + <code>2 HP</code> and stars in her victory pose.</li>
+              <li><strong>Estonian <em>Raba</em> Bog Dusk Walks:</strong> Wooden duckboards, wild blueberries, and softly drifting twilight fireflies.</li>
+              <li><strong>Royal Resting &amp; Golden Treats:</strong> Crossing her dainty white front paws like royalty after collecting Golden Milk-Bones and Blue Diamonds.</li>
+            </ul>
+          </article>
+
+          <article class="card dislikes-card">
+            <h3>What Sõssu Dislikes ✖</h3>
+            <ul class="trait-list">
+              <li><strong>Noisy Robo-Vacuums &amp; Mega Robo-Vac:</strong> Uninvited whirring intruders invading her beloved Persian carpet — must be scolded with <code>BOOF!</code> first!</li>
+              <li><strong>Cheeky Loot-Thieving Crows:</strong> Swooping birds clutching shiny bones and Blue Diamonds immediately earn a stern high-pitched bark.</li>
+              <li><strong>Mischievous Tabby Cats:</strong> Perching on fences and bookshelves tossing yarn balls — Sõssu barks them off and gets a joyful chase burst!</li>
+              <li><strong>Chilly Water Pits ("DANGER"):</strong> Soaking her billowing white ruff in cold streams is strictly off the itinerary.</li>
+              <li><strong>Spiky Chestnuts &amp; Frost-Shrooms:</strong> Prickly troublemakers requiring clever <code>BOOF!</code> stuns or fearless Zoomies smashes.</li>
+              <li><strong>King Frosty-Bump's Shenanigans:</strong> A towering snowman waving a candy-cane scepter between Sõssu and her holiday nap.</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="grid-3" style="margin-top: 18px">
+          <div class="card">
+            <h3>Agility Double-Jump</h3>
+            <p style="margin: 0; color: var(--text-muted); font-size: 0.92rem">
+              Snappy ground takeoffs with <code>100 ms</code> coyote time, <code>120 ms</code> jump buffering, variable arc
+              height, and strictly one crisp mid-air Sheltie Double Jump.
+            </p>
+          </div>
+          <div class="card">
+            <h3>High-Pitched "BOOF!"</h3>
+            <p style="margin: 0; color: var(--text-muted); font-size: 0.92rem">
+              Her watchdog instinct turned signature move: halts mischief-makers, startles crows, chases cats, rustles
+              leaf piles, shatters snowballs, and stuns Mega Robo-Vac!
+            </p>
+          </div>
+          <div class="card">
+            <h3>Zoomies Smash Dash</h3>
+            <p style="margin: 0; color: var(--text-muted); font-size: 0.92rem">
+              Blazes forward in golden-cyan afterimages, smashing enemies, Frost-Shrooms, and gift crates while refunding
+              <code>35%</code> cooldown per smash!
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHAPTER II: THE SIX WORLDS -->
+      <section id="worlds">
+        <div class="chapter-head">
+          <span class="chapter-kicker">Chapter II · Biomes, Palettes &amp; Rotating Postcards</span>
+          <h2>The Six Hand-Crafted 16-Bit Worlds</h2>
+          <p>
+            Every world pairs a bespoke <strong>16:9 Widescreen Story Postcard</strong> (also featured in the 6-slide
+            rotating Title Gallery &amp; Level Select preview) with a seamless <strong>320×180 SNES-grid parallax
+            gameplay backdrop</strong>.
+          </p>
+        </div>
+
+        <!-- World 1 -->
+        <article class="world-block">
+          <div class="world-header">
+            <div>
+              <h3>1. Sunny Pine Forest — Morning Dew &amp; Mountain Breeze</h3>
+              <p class="world-subtitle">Tall Nordic spruces, sunlit mossy logs, wildflowers, and crisp blue mountain peaks.</p>
+            </div>
+            <div class="swatches" title="Pine Forest Palette">
+              <span class="swatch" style="background: #5ba8f0"></span>
+              <span class="swatch" style="background: #2f7d42"></span>
+              <span class="swatch" style="background: #77c454"></span>
+              <span class="swatch" style="background: #7b4e2d"></span>
+              <span class="swatch" style="background: #ffd866"></span>
+            </div>
+          </div>
+          <div class="world-media">
+            <button type="button" class="art-btn" data-gallery data-pixel="1" data-title="Pine Forest — 16:9 Story Postcard" data-desc="Sõssu gazing proudly across misty alpine valleys from a mossy forest log.">
+              <img class="pixel-art" src="./assets/story/card-pine-forest.png" alt="Pine Forest Story Postcard" />
+              <span class="art-caption"><span><strong>STORY POSTCARD</strong> · Mossy Log Overlook</span><span class="zoom-hint">⤢</span></span>
+            </button>
+            <button type="button" class="art-btn" data-gallery data-pixel="1" data-title="Pine Forest — Seamless Parallax Backdrop" data-desc="Lush sunlit pine silhouettes, drifting clouds, distant peaks, and meadow wildflowers.">
+              <img class="pixel-art" src="./assets/bg/bg-forest.png" alt="Pine Forest Parallax Backdrop" />
+              <span class="art-caption"><span><strong>GAME BACKDROP</strong> · Parallax Pine Woods</span><span class="zoom-hint">⤢</span></span>
+            </button>
+          </div>
+          <div class="world-notes">
+            <div><strong>Atmosphere:</strong> Bright morning Nordic sunshine, clear cerulean sky, and inviting Mario-style onboarding jump arcs.</div>
+            <div><strong>Signature Features:</strong> Wildflower meadows, Grumpy Shrooms, Acorn Squirrels, loot-carrying Crows, and Sõssu's first Golden Puppy checkpoint friend.</div>
+          </div>
+        </article>
+
+        <!-- World 2 -->
+        <article class="world-block">
+          <div class="world-header">
+            <div>
+              <h3>2. Golden Summer Courtyard — Sunlit Stone &amp; Trampolines</h3>
+              <p class="world-subtitle">Cobbled garden flagstones, festive party string lights, a red timber shed, and sky-high bounces.</p>
+            </div>
+            <div class="swatches" title="Summer Courtyard Palette">
+              <span class="swatch" style="background: #ffcf75"></span>
+              <span class="swatch" style="background: #78bd44"></span>
+              <span class="swatch" style="background: #b83a34"></span>
+              <span class="swatch" style="background: #3591e8"></span>
+              <span class="swatch" style="background: #8f7a68"></span>
+            </div>
+          </div>
+          <div class="world-media">
+            <button type="button" class="art-btn" data-gallery data-pixel="1" data-title="Summer Courtyard — Story & Grand Victory Postcard" data-desc="Sõssu relaxing royally with crossed paws on warm patio stones beside her Golden Puppy friend, blue backyard trampoline, and gleaming Blue Diamond.">
+              <img class="pixel-art" src="./assets/story/card-courtyard.png" alt="Summer Courtyard Story Postcard" />
+              <span class="art-caption"><span><strong>POSTCARD &amp; VICTORY ART</strong> · Golden Courtyard</span><span class="zoom-hint">⤢</span></span>
+            </button>
+            <button type="button" class="art-btn" data-gallery data-pixel="1" data-title="Summer Courtyard — Seamless Parallax Backdrop" data-desc="Golden-hour garden patio, flowerbeds, red garden shed, swaying trees, and colorful party string lights.">
+              <img class="pixel-art" src="./assets/bg/bg-courtyard.png" alt="Summer Courtyard Parallax Backdrop" />
+              <span class="art-caption"><span><strong>GAME BACKDROP</strong> · Sunlit Garden Patio</span><span class="zoom-hint">⤢</span></span>
+            </button>
+          </div>
+          <div class="world-notes">
+            <div><strong>Atmosphere:</strong> Late-afternoon apricot glow inspired directly by Sõssu's real-life summer sun-lounging snapshots; doubles as the Grand Victory Postcard!</div>
+            <div><strong>Signature Features:</strong> <strong>Blue Backyard Trampolines</strong> launching Sõssu sky-high across aerial bone chains and sunlit garden-party terraces.</div>
+          </div>
+        </article>
+
+        <!-- World 3 -->
+        <article class="world-block">
+          <div class="world-header">
+            <div>
+              <h3>3. Golden Autumn Woods — Submerged in Leaves</h3>
+              <p class="world-subtitle">Fiery crimson and amber canopies, drifting autumn foliage, and spirited woodland chases.</p>
+            </div>
+            <div class="swatches" title="Autumn Woods Palette">
+              <span class="swatch" style="background: #f09c42"></span>
+              <span class="swatch" style="background: #c7472c"></span>
+              <span class="swatch" style="background: #e8c252"></span>
+              <span class="swatch" style="background: #6b3d26"></span>
+              <span class="swatch" style="background: #3d6343"></span>
+            </div>
+          </div>
+          <div class="world-media">
+            <button type="button" class="art-btn" data-gallery data-pixel="1" data-title="Autumn Woods — 16:9 Story Postcard" data-desc="Hand-crafted 16-bit storybook autumn meadow inspired by Sõssu's real Estonian autumn walk, complete with a mossy stump and watchful Tabby Cat.">
+              <img class="pixel-art" src="./assets/story/card-autumn-world.png" alt="Autumn Woods Story Postcard" />
+              <span class="art-caption"><span><strong>STORY POSTCARD</strong> · Golden Birch Meadow</span><span class="zoom-hint">⤢</span></span>
+            </button>
+            <button type="button" class="art-btn" data-gallery data-pixel="1" data-title="Autumn Woods — Seamless Parallax Backdrop" data-desc="Warm golden-amber autumn horizon, layered red-orange trees, and drifting pixel leaf particles.">
+              <img class="pixel-art" src="./assets/bg/bg-autumn.png" alt="Autumn Woods Parallax Backdrop" />
+              <span class="art-caption"><span><strong>GAME BACKDROP</strong> · Crimson Maple Woods</span><span class="zoom-hint">⤢</span></span>
+            </button>
+          </div>
+          <div class="world-notes">
+            <div><strong>Atmosphere:</strong> Crisp Estonian autumn twilight bathed in amber sunbeams and drifting maple leaves.</div>
+            <div><strong>Signature Features:</strong> <strong>Interactive Leaf Piles</strong> (rustle with <code>BOOF!</code> for secrets or leap in for canopy springs), Fence Cats, and spiky Chestnut Rollers.</div>
+          </div>
+        </article>
+
+        <!-- World 4 -->
+        <article class="world-block">
+          <div class="world-header">
+            <div>
+              <h3>4. Twilight Pine Bog — Misty Estonian Raba</h3>
+              <p class="world-subtitle">Lavender-peach dusk reflections, weathered wooden duckboards, wild blueberries, and glowing fireflies.</p>
+            </div>
+            <div class="swatches" title="Twilight Pine Bog Palette">
+              <span class="swatch" style="background: #c8a2d6"></span>
+              <span class="swatch" style="background: #f5caa6"></span>
+              <span class="swatch" style="background: #355449"></span>
+              <span class="swatch" style="background: #3b7be8"></span>
+              <span class="swatch" style="background: #d4ff6b"></span>
+            </div>
+          </div>
+          <div class="world-media">
+            <button type="button" class="art-btn" data-gallery data-pixel="1" data-title="Twilight Pine Bog — 16:9 Story Postcard" data-desc="Sõssu trotting along a weathered Estonian raba boardwalk surrounded by blueberry bushes, drifting fireflies, a grumpy mushroom, and a crow on a wooden trail post.">
+              <img class="pixel-art" src="./assets/story/card-nordic-bog.png" alt="Twilight Pine Bog Story Postcard" />
+              <span class="art-caption"><span><strong>STORY POSTCARD</strong> · Estonian Raba Dusk</span><span class="zoom-hint">⤢</span></span>
+            </button>
+            <button type="button" class="art-btn" data-gallery data-pixel="1" data-title="Twilight Pine Bog — Seamless Parallax Backdrop" data-desc="Mirror-still dusk bog lakes reflecting misty spruce silhouettes, silver birch trunks, and floating twilight glow.">
+              <img class="pixel-art" src="./assets/bg/bg-bog.png" alt="Twilight Pine Bog Parallax Backdrop" />
+              <span class="art-caption"><span><strong>GAME BACKDROP</strong> · Misty Bog Reflections</span><span class="zoom-hint">⤢</span></span>
+            </button>
+          </div>
+          <div class="world-notes">
+            <div><strong>Atmosphere:</strong> A serene, dreamlike tribute to Estonia's raised pine bogs at sunset — misty stillness lit by gently bobbing lime-gold fireflies.</div>
+            <div><strong>Signature Features:</strong> Weathered timber duckboard planks (<code>tile-bog-top</code>), wild <strong>Blueberry Bushes</strong>, drifting firefly particles, and hauntingly peaceful chiptune harmony.</div>
+          </div>
+        </article>
+
+        <!-- World 5 -->
+        <article class="world-block">
+          <div class="world-header">
+            <div>
+              <h3>5. Cozy Nordic Living Room — The Sinking Carpet</h3>
+              <p class="world-subtitle">Crackling brick hearth, fairy-lit walnut beams, tufted velvet sofa, and the Mega Robo-Vac showdown.</p>
+            </div>
+            <div class="swatches" title="Cozy Living Room Palette">
+              <span class="swatch" style="background: #4e3428"></span>
+              <span class="swatch" style="background: #c9864c"></span>
+              <span class="swatch" style="background: #a83242"></span>
+              <span class="swatch" style="background: #3e6b66"></span>
+              <span class="swatch" style="background: #ff7ab8"></span>
+            </div>
+          </div>
+          <div class="world-media">
+            <button type="button" class="art-btn" data-gallery data-pixel="1" data-title="Cozy Living Room — 16:9 Story Postcard" data-desc="Sõssu proudly hugging her shaggy pink heart cushion in a warm twilight living room while a tabby cat peeks from the sofa and a Robo-Vac glides across the rug.">
+              <img class="pixel-art" src="./assets/story/card-living-room.png" alt="Cozy Living Room Story Postcard" />
+              <span class="art-caption"><span><strong>STORY POSTCARD</strong> · Shaggy Pink Heart Cushion</span><span class="zoom-hint">⤢</span></span>
+            </button>
+            <button type="button" class="art-btn" data-gallery data-pixel="1" data-title="Cozy Living Room — 320x180 SNES Pixel Backdrop" data-desc="Hand-pixeled cozy interior featuring walnut ceiling beams, fairy lights, twilight pine windows, hearth flames, framed mini paintings of Worlds 1 and 2, bookshelves, and olive-teal sofa.">
+              <img class="pixel-art" src="./assets/bg/bg-living-room.png" alt="Cozy Living Room Parallax Backdrop" />
+              <span class="art-caption"><span><strong>GAME BACKDROP</strong> · Hearth &amp; Nordic Interior</span><span class="zoom-hint">⤢</span></span>
+            </button>
+          </div>
+          <div class="world-notes">
+            <div><strong>Atmosphere:</strong> Warm evening sanctuary — look closely above the terracotta hearth to spot tiny framed paintings of World 1 and World 2!</div>
+            <div><strong>Signature Features:</strong> <strong>Sinking Persian Carpets</strong>, bouncy velvet sofa cushions, yarn-tossing shelf cats, House Robo-Vacs, and the armored <strong>Mega Robo-Vac</strong> boss.</div>
+          </div>
+        </article>
+
+        <!-- World 6 -->
+        <article class="world-block">
+          <div class="world-header">
+            <div>
+              <h3>6. Christmas Snowdrift — Aurora Borealis &amp; King Frosty-Bump</h3>
+              <p class="world-subtitle">Emerald northern lights, snow-roofed Nordic cottages, fluttering knit scarf, and the grand holiday finale.</p>
+            </div>
+            <div class="swatches" title="Christmas Snowdrift Palette">
+              <span class="swatch" style="background: #14224a"></span>
+              <span class="swatch" style="background: #46e8a8"></span>
+              <span class="swatch" style="background: #9f6ef5"></span>
+              <span class="swatch" style="background: #b8ecff"></span>
+              <span class="swatch" style="background: #d93848"></span>
+            </div>
+          </div>
+          <div class="world-media">
+            <button type="button" class="art-btn" data-gallery data-pixel="1" data-title="Christmas Snowdrift — 16:9 Story Postcard" data-desc="Sõssu in her red-and-gold knit winter scarf bounding across moonlit snowdrifts beside decorated evergreens and Aurora Borealis skies.">
+              <img class="pixel-art" src="./assets/story/card-winter-christmas.png" alt="Christmas Snowdrift Story Postcard" />
+              <span class="art-caption"><span><strong>STORY POSTCARD</strong> · Knit Scarf &amp; Northern Lights</span><span class="zoom-hint">⤢</span></span>
+            </button>
+            <button type="button" class="art-btn" data-gallery data-pixel="1" data-title="Christmas Snowdrift — 320x180 SNES Pixel Backdrop" data-desc="Bayer-dithered emerald and violet Aurora Borealis curtains above snow-capped alpine peaks, glowing red Nordic cottages with smoking chimneys, fairy-lit fences, and moonlit snowdrifts.">
+              <img class="pixel-art" src="./assets/bg/bg-winter.png" alt="Christmas Snowdrift Parallax Backdrop" />
+              <span class="art-caption"><span><strong>GAME BACKDROP</strong> · Aurora Borealis Village</span><span class="zoom-hint">⤢</span></span>
+            </button>
+          </div>
+          <div class="world-notes">
+            <div><strong>Atmosphere:</strong> Festive Nordic winter magic lit by Bayer-dithered Aurora curtains, warm cottage windows, and gently drifting pixel snow.</div>
+            <div><strong>Signature Features:</strong> Slippery Glacier Ice, Snowbank Springs, Peppermint Candy Canes (<code>100%</code> Zoomies), Gift Crates, Winter Husky friend, and <strong>King Frosty-Bump</strong>.</div>
+          </div>
+        </article>
+      </section>
+
+      <!-- CHAPTER III: THE 20-LEVEL JOURNEY -->
+      <section id="journey">
+        <div class="chapter-head">
+          <span class="chapter-kicker">Chapter III · 5-Chapter Campaign Chronicle</span>
+          <h2>The 20-Level Four-Season Journey</h2>
+          <p>
+            From morning pine trails to the starlight snowdrift summit — 20 handcrafted stages across 5 chapters,
+            hiding <strong>60 Blue Diamonds</strong> and culminating in Sõssu's Golden Courtyard Victory Nap.
+          </p>
+        </div>
+
+        <div class="chapter-grid">
+          <article class="chapter-card">
+            <h3>Chapter 1 · Sunny Pine &amp; Courtyard</h3>
+            <p class="chapter-arc">Morning dew in the Estonian pines opens into sunlit summer garden trampolines and lofty timberline ridges.</p>
+            <ul class="stage-list">
+              <li><span class="stage-code">1-1</span><span><strong>Pine Forest Run</strong> — Wildflowers, Crows &amp; Golden Puppy</span></li>
+              <li><span class="stage-code">1-2</span><span><strong>Sunny Courtyard Bounce</strong> — First Blue Backyard Trampolines</span></li>
+              <li><span class="stage-code">1-3</span><span><strong>Garden Party Zoomies</strong> — High-Flying Trampoline Chains</span></li>
+              <li><span class="stage-code">1-4</span><span><strong>Pine Ridge Canopy</strong> — Chapter 1 High Timber Finale</span></li>
+            </ul>
+          </article>
+
+          <article class="chapter-card">
+            <h3>Chapter 2 · Autumn &amp; Twilight Bog</h3>
+            <p class="chapter-arc">Rustling maple leaves lead into the serene, firefly-lit Estonian <em>raba</em> bog before a crimson canopy storm.</p>
+            <ul class="stage-list">
+              <li><span class="stage-code">2-1</span><span><strong>Submerged in Leaves</strong> — Leaf Piles, Cats &amp; Chestnuts</span></li>
+              <li><span class="stage-code">2-2</span><span><strong>Twilight Bog Boardwalk</strong> — Misty Raba &amp; Blueberries</span></li>
+              <li><span class="stage-code">2-3</span><span><strong>Firefly Blueberry Marsh</strong> — Dusk Reflections &amp; Crows</span></li>
+              <li><span class="stage-code">2-4</span><span><strong>Crimson Canopy Storm</strong> — Chapter 2 Autumn Ridge Finale</span></li>
+            </ul>
+          </article>
+
+          <article class="chapter-card">
+            <h3>Chapter 3 · Living Room Showdown</h3>
+            <p class="chapter-arc">Stepping indoors for warmth turns into high-wire carpet acrobatics and a hearthside boss clash.</p>
+            <ul class="stage-list">
+              <li><span class="stage-code">3-1</span><span><strong>The Sinking Carpet</strong> — Sagging Persian Rugs</span></li>
+              <li><span class="stage-code">3-2</span><span><strong>Sofa Cushion Acrobatics</strong> — High Shelves &amp; Yarn Cats</span></li>
+              <li><span class="stage-code">3-3</span><span><strong>Robo-Vac Hallway Blitz</strong> — Sweeper Carpet Gauntlet</span></li>
+              <li><span class="stage-code">3-4</span><span><strong>Mega Robo-Vac Showdown</strong></span><span class="stage-boss">★ BOSS</span></li>
+            </ul>
+          </article>
+
+          <article class="chapter-card">
+            <h3>Chapter 4 · Christmas Snowdrift</h3>
+            <p class="chapter-arc">Wrapped in her red-and-gold knit scarf, Sõssu races under the Aurora toward King Frosty-Bump's castle.</p>
+            <ul class="stage-list">
+              <li><span class="stage-code">4-1</span><span><strong>Snowflake Trail</strong> — Aurora Meadow &amp; Winter Husky ♥</span></li>
+              <li><span class="stage-code">4-2</span><span><strong>Glacier Ice Rapids</strong> — Ice Bridges &amp; Frost-Shrooms</span></li>
+              <li><span class="stage-code">4-3</span><span><strong>Rolling Snowball Ridge</strong> — Springs &amp; Gift Crates</span></li>
+              <li><span class="stage-code">4-4</span><span><strong>King Frosty-Bump's Castle</strong></span><span class="stage-boss">★ BOSS</span></li>
+            </ul>
+          </article>
+
+          <article class="chapter-card" style="grid-column: 1 / -1">
+            <h3>Chapter 5 · Four-Season Grand Finale</h3>
+            <p class="chapter-arc">
+              The championship encore uniting Sõssu's finest skills across Sunset Courtyard, Midnight Bog, Mega Robo-Vac
+              Overdrive, and the Starlight Snowdrift Grand Finale!
+            </p>
+            <ul class="stage-list" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr))">
+              <li><span class="stage-code">5-1</span><span><strong>Sunset Courtyard Sprint</strong> — Master Garden Gauntlet</span></li>
+              <li><span class="stage-code">5-2</span><span><strong>Midnight Bog Crossing</strong> — Master Raba Boardwalk</span></li>
+              <li><span class="stage-code">5-3</span><span><strong>Living Room Overdrive</strong></span><span class="stage-boss">★ REMATCH</span></li>
+              <li><span class="stage-code">5-4</span><span><strong>Starlight Snowdrift Finale</strong></span><span class="stage-boss">★ LEVEL 20</span></li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- CHAPTER IV: CAST & BOSSES -->
+      <section id="cast">
+        <div class="chapter-head">
+          <span class="chapter-kicker">Chapter IV · Character Gallery</span>
+          <h2>Friends, Mischief-Makers &amp; Grand Bosses</h2>
+          <p>
+            Every ally, woodland critter, and boss obeys the same Tier-A 16-bit shading language and is scaled naturally
+            relative to Sõssu so her hero silhouette always takes center stage.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          class="art-btn"
+          data-gallery
+          data-pixel="1"
+          data-title="Plate II · Friends & Mischief-Makers Roster"
+          data-desc="Sõssu's beloved dog friends (Golden Puppy & Winter Husky) alongside all eight forest, autumn, living-room, and snowdrift critters."
+        >
+          <img
+            class="pixel-art"
+            src="./artbook/plate-friends-and-critters.png"
+            alt="Plate II — Friends and Mischief-Makers Roster"
+          />
+          <span class="art-caption">
+            <span><strong>PLATE II</strong> · Loyal Dog Friends (♥) &amp; 8 Woodland / Home / Winter Critters</span>
+            <span class="zoom-hint">CLICK TO ZOOM ⤢</span>
+          </span>
+        </button>
+
+        <div style="height: 22px"></div>
+
+        <button
+          type="button"
+          class="art-btn"
+          data-gallery
+          data-pixel="1"
+          data-title="Plate III · The Grand Bosses"
+          data-desc="Mega Robo-Vac (armored gold bumpers & crimson siren — must BOOF! first!) and King Frosty-Bump (3-phase top-hatted Snowman Sovereign with candy-cane scepter)."
+        >
+          <img class="pixel-art" src="./artbook/plate-grand-bosses.png" alt="Plate III — The Grand Bosses" />
+          <span class="art-caption">
+            <span><strong>PLATE III</strong> · Mega Robo-Vac &amp; King Frosty-Bump Boss Dossiers</span>
+            <span class="zoom-hint">CLICK TO ZOOM ⤢</span>
+          </span>
+        </button>
+
+        <div class="grid-2" style="margin-top: 18px">
+          <article class="card">
+            <h3>Mega Robo-Vac · Living Room Dreadnought</h3>
+            <p style="margin: 0; color: var(--text-muted); font-size: 0.93rem">
+              Armored in gunmetal plates, hazard-striped gold bumpers, dual crimson laser eyes, and a glowing siren dome.
+              Reckless stomps or Zoomies bounce straight off with <code>"BOOF FIRST!"</code> — Sõssu must unleash her
+              high-pitched bark to short-circuit its sensors before striking!
+            </p>
+          </article>
+          <article class="card">
+            <h3>King Frosty-Bump · Snowman Sovereign</h3>
+            <p style="margin: 0; color: var(--text-muted); font-size: 0.93rem">
+              Sculpted in five-tone Nordic snow shading with a holly-trimmed silk top hat, knit scarf, and peppermint
+              candy-cane scepter. Across three escalating phases beneath the Aurora, he tests Sõssu's double-jumps,
+              snowball-shattering <code>BOOF!</code>s, and fearless Zoomies dashes.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- CHAPTER V: WORLD CRAFT & SOUNDSCAPE -->
+      <section id="worldcraft">
+        <div class="chapter-head">
+          <span class="chapter-kicker">Chapter V · Collectibles, Tiles &amp; Original Chiptunes</span>
+          <h2>Treasures, Interactive World Craft &amp; Soundscape</h2>
+          <p>
+            Every collectible, interactive spring, biome tileset, and Web Audio synthesizer melody works together to
+            make running, bouncing, and exploring feel joyous and unmistakable.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          class="art-btn"
+          data-gallery
+          data-pixel="1"
+          data-title="Plate IV · Treasures, Interactive Props & Biome Tiles"
+          data-desc="Collectibles (Golden Bone, Blue Diamond, Heart Treat, Candy Cane, Pink Heart Cushion, Luxury Goal Bed), interactive props (Trampoline, Blueberry Bush, Leaf Pile, Doghouse, Christmas Tree, Gift Crate), and all six biome tilesets."
+        >
+          <img
+            class="pixel-art"
+            src="./artbook/plate-treasures-and-worldcraft.png"
+            alt="Plate IV — Treasures, Interactive Props and Biome Tiles"
+          />
+          <span class="art-caption">
+            <span><strong>PLATE IV</strong> · Collectibles, Interactive Props &amp; All 6 Biome Tilesets</span>
+            <span class="zoom-hint">CLICK TO ZOOM ⤢</span>
+          </span>
+        </button>
+
+        <div class="card" style="margin-top: 20px">
+          <h3>8 Original Zero-Dependency Web Audio Chiptune Tracks</h3>
+          <p style="margin: 0; color: var(--text-muted); font-size: 0.93rem">
+            Synthesized live in the browser (<code>SoundEngine.ts</code>) with multi-section 64–96 step melodies,
+            harmony, walking basslines, soft retro percussion, and Sõssu's custom high-pitched <code>"yip-boof!"</code>
+            voice:
+          </p>
+          <div class="bgm-grid">
+            <div class="bgm-item"><strong>1. Title Theme</strong><span>Warm, heroic 64-step opening fanfare</span></div>
+            <div class="bgm-item"><strong>2. Pine Forest</strong><span>Upbeat 96-step Mario-inspired meadow gallop</span></div>
+            <div class="bgm-item"><strong>3. Summer Courtyard</strong><span>Sunny golden-hour backyard bounce melody</span></div>
+            <div class="bgm-item"><strong>4. Autumn Woods</strong><span>Crisp, playful falling-leaf groove</span></div>
+            <div class="bgm-item"><strong>5. Twilight Pine Bog</strong><span>Dreamy, serene Estonian raba dusk harmony</span></div>
+            <div class="bgm-item"><strong>6. Cozy Living Room</strong><span>Swinging hearthside carpet &amp; sofa rhythm</span></div>
+            <div class="bgm-item"><strong>7. Christmas Snowdrift</strong><span>Festive 96-step sleigh-bell winter quest</span></div>
+            <div class="bgm-item"><strong>8. Victory Lullaby</strong><span>Gentle, celebratory courtyard nap resolution</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHAPTER VI: MAKING-OF & EARLY ARCHIVE -->
+      <section id="archive">
+        <div class="chapter-head">
+          <span class="chapter-kicker">Chapter VI · Making-Of Archive</span>
+          <h2>From Early Sketches to Finished 16-Bit Art</h2>
+          <p>
+            A look back at the original reference artwork and classic three-panel comic vignettes that sparked Sõssu's
+            world and guided every round of polish from <code>v1.0</code> through <code>v2.2</code>.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <button type="button" class="art-btn" data-gallery data-title="Original Hero Concept Reference" data-desc="The earliest character design study capturing Sõssu's glossy tricolour coat, white chest ruff, golden eyebrows, and bright smile.">
+            <img src="./artbook/hero-sossu.jpg" alt="Original Hero Concept Reference" />
+            <span class="art-caption"><span><strong>CONCEPT</strong> · Original Hero Study</span><span class="zoom-hint">⤢</span></span>
+          </button>
+          <button type="button" class="art-btn" data-gallery data-title="Original 3-Panel Story Vignettes" data-desc="The beloved comic trio that inspired Levels 1–3: The Sinking Carpet, Submerged in Leaves, and The TV Critic.">
+            <img src="./artbook/vignettes-story.jpg" alt="Original Story Vignettes" />
+            <span class="art-caption"><span><strong>CONCEPT</strong> · 3-Panel Vignettes</span><span class="zoom-hint">⤢</span></span>
+          </button>
+          <button type="button" class="art-btn" data-gallery data-title="Early Gameplay Vision Mockup" data-desc="The original target mockup for Pine Forest Run, wildflowers, Danger water gap, golden bones, blue diamond, and top HUD.">
+            <img src="./artbook/gameplay-mockup.jpg" alt="Early Gameplay Vision Mockup" />
+            <span class="art-caption"><span><strong>CONCEPT</strong> · Early Gameplay Vision</span><span class="zoom-hint">⤢</span></span>
+          </button>
+        </div>
+
+        <div class="grid-3" style="margin-top: 16px">
+          <button type="button" class="art-btn" data-gallery data-pixel="1" data-title="Classic Comic Card — The TV Critic" data-desc="Sõssu watching a retro platformer on TV ('boof?') before bounding into her own adventure.">
+            <img class="pixel-art" src="./assets/story/card-tv-critic.png" alt="Classic Comic Card — The TV Critic" />
+            <span class="art-caption"><span><strong>VIGNETTE</strong> · The TV Critic</span><span class="zoom-hint">⤢</span></span>
+          </button>
+          <button type="button" class="art-btn" data-gallery data-pixel="1" data-title="Classic Comic Card — Submerged in Leaves" data-desc="Sõssu popping gleefully out of a mound of golden autumn leaves (! ♥).">
+            <img class="pixel-art" src="./assets/story/card-submerged-leaves.png" alt="Classic Comic Card — Submerged in Leaves" />
+            <span class="art-caption"><span><strong>VIGNETTE</strong> · Submerged in Leaves</span><span class="zoom-hint">⤢</span></span>
+          </button>
+          <button type="button" class="art-btn" data-gallery data-pixel="1" data-title="Classic Comic Card — The Sinking Carpet" data-desc="Sõssu curled up into a warm tricolour ball asleep on a patterned rug (ZzZ).">
+            <img class="pixel-art" src="./assets/story/card-sinking-carpet.png" alt="Classic Comic Card — The Sinking Carpet" />
+            <span class="art-caption"><span><strong>VIGNETTE</strong> · The Sinking Carpet</span><span class="zoom-hint">⤢</span></span>
+          </button>
+        </div>
+      </section>
+
+      <footer>
+        <p><strong>Sõssu's Adventure</strong> — Made with care, imagination, and endless Sheltie Zoomies. ♥</p>
+        <div class="footer-actions" id="footer-actions">
+          <a class="btn" href="./">▶ PLAY SÕSSU'S ADVENTURE</a>
+          <a class="btn btn-secondary" href="#top">↑ BACK TO TOP</a>
+        </div>
+      </footer>
+    </main>
+
+    <!-- Native Modal Lightbox (<dialog closedby="any"> per modern-web-guidance) -->
+    <dialog id="lightbox" class="lightbox" closedby="any" aria-labelledby="lightbox-title">
+      <div class="lightbox-head">
+        <h1 id="lightbox-title">Artwork</h1>
+        <div class="lightbox-controls">
+          <button type="button" class="lb-btn" id="lb-prev" aria-label="Previous artwork">← PREV</button>
+          <button type="button" class="lb-btn" id="lb-next" aria-label="Next artwork">NEXT →</button>
+          <form method="dialog" style="margin: 0">
+            <button type="submit" class="lb-btn" autofocus>✕ CLOSE</button>
+          </form>
+        </div>
+      </div>
+      <div class="lightbox-stage">
+        <img id="lightbox-img" src="" alt="" />
+      </div>
+      <div class="lightbox-foot">
+        <span id="lightbox-desc"></span>
+        <span class="lightbox-counter" id="lightbox-counter">1 / 1</span>
+      </div>
+    </dialog>
+
+    <script>
+      (() => {
+        const params = new URLSearchParams(window.location.search);
+        const isEmbedded = params.get('embedded') === '1' || window.parent !== window;
+
+        function requestReturnToGame() {
+          if (window.parent !== window) {
+            window.parent.postMessage({ type: 'sossu-close-artbook' }, '*');
+          } else {
+            window.location.href = './';
+          }
+        }
+
+        if (isEmbedded) {
+          const topbarActions = document.getElementById('topbar-actions');
+          if (topbarActions) {
+            topbarActions.innerHTML = '';
+            const openTab = document.createElement('a');
+            openTab.className = 'btn btn-secondary';
+            openTab.href = './artbook.html';
+            openTab.target = '_blank';
+            openTab.rel = 'noopener';
+            openTab.textContent = '↗ FULL PAGE';
+
+            const backBtn = document.createElement('button');
+            backBtn.type = 'button';
+            backBtn.className = 'btn btn-close-embed';
+            backBtn.textContent = '✕ BACK TO GAME';
+            backBtn.addEventListener('click', requestReturnToGame);
+
+            topbarActions.append(openTab, backBtn);
+          }
+
+          const footerActions = document.getElementById('footer-actions');
+          if (footerActions) {
+            const firstLink = footerActions.querySelector('a.btn');
+            if (firstLink) {
+              const backFooter = document.createElement('button');
+              backFooter.type = 'button';
+              backFooter.className = 'btn btn-close-embed';
+              backFooter.textContent = '✕ RETURN TO GAME';
+              backFooter.addEventListener('click', requestReturnToGame);
+              firstLink.replaceWith(backFooter);
+            }
+          }
+        }
+
+        // Native Lightbox Gallery
+        const triggers = Array.from(document.querySelectorAll('[data-gallery]'));
+        const dialog = document.getElementById('lightbox');
+        const lbTitle = document.getElementById('lightbox-title');
+        const lbImg = document.getElementById('lightbox-img');
+        const lbDesc = document.getElementById('lightbox-desc');
+        const lbCounter = document.getElementById('lightbox-counter');
+        const lbPrev = document.getElementById('lb-prev');
+        const lbNext = document.getElementById('lb-next');
+
+        let currentIndex = 0;
+
+        function showArtwork(index) {
+          currentIndex = (index + triggers.length) % triggers.length;
+          const btn = triggers[currentIndex];
+          const img = btn.querySelector('img');
+          lbTitle.textContent = btn.dataset.title || img?.alt || 'Artwork';
+          lbDesc.textContent = btn.dataset.desc || '';
+          lbImg.src = img?.getAttribute('src') || '';
+          lbImg.alt = img?.alt || lbTitle.textContent;
+          lbImg.classList.toggle('pixel-art', btn.dataset.pixel === '1');
+          lbCounter.textContent = `${currentIndex + 1} / ${triggers.length}`;
+        }
+
+        triggers.forEach((btn, idx) => {
+          btn.addEventListener('click', () => {
+            showArtwork(idx);
+            if (!dialog.open) dialog.showModal();
+          });
+        });
+
+        lbPrev?.addEventListener('click', () => showArtwork(currentIndex - 1));
+        lbNext?.addEventListener('click', () => showArtwork(currentIndex + 1));
+
+        dialog?.addEventListener('close', () => {
+          dialog.returnValue = '';
+        });
+
+        // Safari fallback for <dialog closedby="any"> light dismiss
+        if (dialog && !('closedBy' in HTMLDialogElement.prototype)) {
+          const outside = (e) => {
+            const r = dialog.getBoundingClientRect();
+            return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+          };
+          let pressedOutside = false;
+          dialog.addEventListener('pointerdown', (e) => {
+            pressedOutside = outside(e);
+          });
+          dialog.addEventListener('pointerup', (e) => {
+            if (pressedOutside && outside(e)) dialog.close();
+          });
+        }
+
+        window.addEventListener('keydown', (e) => {
+          if (dialog?.open) {
+            if (e.key === 'ArrowLeft') {
+              e.preventDefault();
+              showArtwork(currentIndex - 1);
+            } else if (e.key === 'ArrowRight') {
+              e.preventDefault();
+              showArtwork(currentIndex + 1);
+            }
+            return;
+          }
+          if (isEmbedded && e.key === 'Escape') {
+            e.preventDefault();
+            requestReturnToGame();
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

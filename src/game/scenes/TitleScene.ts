@@ -4,6 +4,7 @@ import { GAME_HEIGHT, PIXEL_FONT } from '../config';
 import { CHAPTERS, getLevelsByChapter, LEVELS } from '../levels';
 import { formatScore } from '../systems/GameState';
 import { saveStore } from '../systems/SaveStore';
+import { artBookModal } from '../ui/ArtBookModal';
 import { mobileViewport } from '../ui/MobileViewport';
 import { touchControls } from '../ui/TouchControls';
 
@@ -45,7 +46,7 @@ export class TitleScene extends Phaser.Scene {
   private fsRect?: Phaser.GameObjects.Rectangle;
   private fsLabel?: Phaser.GameObjects.Text;
   private installBtn?: Phaser.GameObjects.Container;
-  private menuButtons: Phaser.GameObjects.Container[] = [];
+  private menuButtons: Array<{ container: Phaser.GameObjects.Container; offsetX: number }> = [];
   private mainFocusItems: FocusableButton[] = [];
   private mainFocusIndex = 0;
 
@@ -223,15 +224,26 @@ export class TitleScene extends Phaser.Scene {
     this.menuButtons = [];
     this.mainFocusItems = [];
 
-    const mainSpecs: Array<{ y: number; label: string; fill: number; onClick: () => void }> = [
+    const mainSpecs: Array<{
+      y: number;
+      offsetX: number;
+      width: number;
+      label: string;
+      fill: number;
+      onClick: () => void;
+    }> = [
       {
         y: 466,
+        offsetX: 0,
+        width: 448,
         label: 'PLAY ADVENTURE',
         fill: 0x2c8a4b,
         onClick: () => this.startAdventure(1),
       },
       {
         y: 540,
+        offsetX: 0,
+        width: 448,
         label: 'LEVEL SELECT (20)',
         fill: 0x243466,
         onClick: () => {
@@ -243,7 +255,9 @@ export class TitleScene extends Phaser.Scene {
       },
       {
         y: 614,
-        label: 'CONTROLS & GUIDE',
+        offsetX: -116,
+        width: 216,
+        label: 'CONTROLS',
         fill: 0x243466,
         onClick: () => {
           soundEngine.unlock();
@@ -252,13 +266,25 @@ export class TitleScene extends Phaser.Scene {
           this.openControlsModal();
         },
       },
+      {
+        y: 614,
+        offsetX: 116,
+        width: 216,
+        label: 'ART BOOK',
+        fill: 0x52316e,
+        onClick: () => {
+          soundEngine.unlock();
+          soundEngine.playMenuSelect();
+          artBookModal.open();
+        },
+      },
     ];
 
     mainSpecs.forEach((spec, idx) => {
       const { container, focusable } = this.makeFocusableButton(
-        w / 2,
+        w / 2 + spec.offsetX,
         spec.y,
-        448,
+        spec.width,
         spec.label,
         spec.fill,
         spec.onClick,
@@ -268,7 +294,7 @@ export class TitleScene extends Phaser.Scene {
           }
         },
       );
-      this.menuButtons.push(container);
+      this.menuButtons.push({ container, offsetX: spec.offsetX });
       this.mainFocusItems.push(focusable);
     });
 
@@ -309,6 +335,9 @@ export class TitleScene extends Phaser.Scene {
   }
 
   private handleKeyDown(event: KeyboardEvent): void {
+    // Pause Phaser menu keyboard handling while the native HTML Art Book dialog is open
+    if (artBookModal.isOpen()) return;
+
     const code = event.code;
     const isUp = code === 'ArrowUp' || code === 'KeyW';
     const isDown = code === 'ArrowDown' || code === 'KeyS';
@@ -337,12 +366,20 @@ export class TitleScene extends Phaser.Scene {
         this.setMainFocus((this.mainFocusIndex + 1) % this.mainFocusItems.length);
         soundEngine.playMenuMove();
       } else if (isLeft) {
-        this.crossFadeToSlide(
-          (this.slideIndex - 1 + TITLE_BACKDROP_SLIDES.length) % TITLE_BACKDROP_SLIDES.length,
-        );
+        if (this.mainFocusIndex === 2 || this.mainFocusIndex === 3) {
+          this.setMainFocus(this.mainFocusIndex === 2 ? 3 : 2);
+        } else {
+          this.crossFadeToSlide(
+            (this.slideIndex - 1 + TITLE_BACKDROP_SLIDES.length) % TITLE_BACKDROP_SLIDES.length,
+          );
+        }
         soundEngine.playMenuMove();
       } else if (isRight) {
-        this.crossFadeToSlide((this.slideIndex + 1) % TITLE_BACKDROP_SLIDES.length);
+        if (this.mainFocusIndex === 2 || this.mainFocusIndex === 3) {
+          this.setMainFocus(this.mainFocusIndex === 2 ? 3 : 2);
+        } else {
+          this.crossFadeToSlide((this.slideIndex + 1) % TITLE_BACKDROP_SLIDES.length);
+        }
         soundEngine.playMenuMove();
       } else if (isConfirm) {
         this.mainFocusItems[this.mainFocusIndex]?.onConfirm();
@@ -514,7 +551,7 @@ export class TitleScene extends Phaser.Scene {
     this.titleSub.setX(cx);
     this.tagline.setX(cx);
     for (const btn of this.menuButtons) {
-      btn.setX(cx);
+      btn.container.setX(cx + btn.offsetX);
     }
 
     this.saveBadge.setX(28 + leftEdge);
@@ -835,19 +872,20 @@ export class TitleScene extends Phaser.Scene {
       .rectangle(0, 0, w, 56, fill)
       .setStrokeStyle(3, 0x9cb3e0)
       .setInteractive({ useHandCursor: true });
+    const compact = w <= 240;
     const cursor = this.add
-      .text(-w / 2 + 20, 0, '▶', {
+      .text(-w / 2 + (compact ? 14 : 20), 0, '▶', {
         fontFamily: PIXEL_FONT,
-        fontSize: '15px',
+        fontSize: compact ? '13px' : '15px',
         color: '#ffe869',
         resolution: 2,
       })
       .setOrigin(0, 0.5)
       .setVisible(false);
     const txt = this.add
-      .text(0, 0, label, {
+      .text(compact ? 6 : 0, 0, label, {
         fontFamily: PIXEL_FONT,
-        fontSize: '15px',
+        fontSize: compact ? '14px' : '15px',
         color: '#ffffff',
         resolution: 2,
       })
