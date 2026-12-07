@@ -1,4 +1,4 @@
-export type LevelTheme = 'forest' | 'autumn' | 'living' | 'winter';
+export type LevelTheme = 'forest' | 'courtyard' | 'autumn' | 'bog' | 'living' | 'winter';
 
 export type PlatformKind =
   | 'solid'
@@ -6,7 +6,8 @@ export type PlatformKind =
   | 'sinking-carpet'
   | 'sofa-cushion'
   | 'ice'
-  | 'snowbank-spring';
+  | 'snowbank-spring'
+  | 'trampoline';
 
 export type EnemyType =
   | 'mushroom'
@@ -82,24 +83,35 @@ export interface EnemyDef {
 }
 
 export interface DecorationDef {
-  key: 'prop-wildflower' | 'prop-fairy-fence' | 'prop-christmas-tree';
+  key: 'prop-wildflower' | 'prop-fairy-fence' | 'prop-christmas-tree' | 'prop-blueberry-bush';
   x: number;
   y: number;
 }
 
 export interface LevelData {
-  id: 'pine-forest' | 'autumn-leaves' | 'living-room' | 'christmas-snowdrift';
-  index: 1 | 2 | 3 | 4;
+  id: string;
+  index: number;
+  chapter?: 1 | 2 | 3 | 4 | 5;
+  stage?: 1 | 2 | 3 | 4;
+  isBossLevel?: boolean;
   title: string;
   subtitle: string;
   theme: LevelTheme;
-  backgroundKey: 'bg-forest' | 'bg-autumn' | 'bg-living-room' | 'bg-winter';
+  backgroundKey:
+    | 'bg-forest'
+    | 'bg-courtyard'
+    | 'bg-autumn'
+    | 'bg-bog'
+    | 'bg-living-room'
+    | 'bg-winter';
   storyCardKey:
     | 'card-tv-critic'
     | 'card-submerged-leaves'
     | 'card-sinking-carpet'
     | 'card-pine-forest'
+    | 'card-courtyard'
     | 'card-autumn-world'
+    | 'card-nordic-bog'
     | 'card-living-room'
     | 'card-winter-christmas';
   storyCaption: string;

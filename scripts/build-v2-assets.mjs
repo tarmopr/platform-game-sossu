@@ -747,10 +747,45 @@ async function buildAuthenticRealSossuSprites({ RAW_DIR, OUT_DIR }) {
 }
 
 async function buildNewTitleAndStoryCards({ RAW_DIR, OUT_DIR }) {
-  // 1. Main Hero Title Screen Key Art (1376x768)
+  // 1. Main Hero Title Screen Key Art & Rotating 1280x720 Title Backdrops!
   await sharp(path.join(RAW_DIR, 'title-hero-raw.jpg'))
     .png()
     .toFile(path.join(OUT_DIR, 'bg', 'title-hero.png'));
+
+  const titleSlides = [
+    ['card-courtyard-raw.jpg', 'title-slide-courtyard.png'],
+    ['card-nordic-bog-raw.jpg', 'title-slide-bog.png'],
+    ['card-autumn-raw.jpg', 'title-slide-autumn.png'],
+    ['card-living-room-raw.jpg', 'title-slide-living.png'],
+    ['card-winter-raw.jpg', 'title-slide-winter.png'],
+  ];
+  for (const [src, dst] of titleSlides) {
+    await sharp(path.join(RAW_DIR, src))
+      .resize(1280, 720, { fit: 'cover', position: 'center', kernel: sharp.kernel.lanczos3 })
+      .png()
+      .toFile(path.join(OUT_DIR, 'bg', dst));
+  }
+
+  // 1b. Seamless 2560x720 Mirrored Parallax Backdrops for Summer Courtyard & Twilight Pine Bog!
+  for (const [src, dst] of [
+    ['bg-courtyard-raw.jpg', 'bg-courtyard.png'],
+    ['bg-bog-raw.jpg', 'bg-bog.png'],
+  ]) {
+    const leftBuf = await sharp(path.join(RAW_DIR, src))
+      .resize(1280, 720, { fit: 'cover', position: 'center', kernel: sharp.kernel.lanczos3 })
+      .png()
+      .toBuffer();
+    const rightBuf = await sharp(leftBuf).flop().png().toBuffer();
+    await sharp({
+      create: { width: 2560, height: 720, channels: 4, background: { r: 20, g: 27, b: 56, alpha: 1 } },
+    })
+      .composite([
+        { input: leftBuf, left: 0, top: 0 },
+        { input: rightBuf, left: 1280, top: 0 },
+      ])
+      .png()
+      .toFile(path.join(OUT_DIR, 'bg', dst));
+  }
 
   // 2. Widescreen 16:9 HD Pixel-Art Story Cards (560x315 — 100% IDENTICAL high-craft pipeline across ALL worlds!)
   const storyCards = [

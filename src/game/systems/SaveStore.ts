@@ -7,6 +7,7 @@ export interface SaveData {
 }
 
 const STORAGE_KEY = 'sossus-adventure-save-v1';
+const MAX_CAMPAIGN_LEVELS = 20;
 
 const DEFAULT_SAVE: SaveData = {
   unlockedLevel: 1,
@@ -60,7 +61,10 @@ export class SaveStore {
     ]);
     this.cache = {
       ...this.cache,
-      unlockedLevel: Math.min(3, Math.max(this.cache.unlockedLevel, levelIndex + 1)),
+      unlockedLevel: Math.min(
+        MAX_CAMPAIGN_LEVELS,
+        Math.max(this.cache.unlockedLevel, levelIndex + 1),
+      ),
       bestScore: Math.max(this.cache.bestScore, Math.floor(score)),
       diamondsFoundIds: Array.from(mergedDiamonds),
     };
@@ -92,7 +96,7 @@ export class SaveStore {
       return {
         unlockedLevel:
           typeof parsed.unlockedLevel === 'number'
-            ? Math.max(1, Math.min(3, parsed.unlockedLevel))
+            ? Math.max(1, Math.min(MAX_CAMPAIGN_LEVELS, parsed.unlockedLevel))
             : 1,
         bestScore: typeof parsed.bestScore === 'number' ? Math.max(0, parsed.bestScore) : 0,
         diamondsFoundIds: Array.isArray(parsed.diamondsFoundIds)

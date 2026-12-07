@@ -164,6 +164,10 @@ export const IMAGE_ASSETS: readonly AssetEntry[] = [
   { key: 'tile-snow-top', path: 'assets/tiles/snow-top.png' },
   { key: 'tile-snow-fill', path: 'assets/tiles/snow-fill.png' },
   { key: 'tile-ice-top', path: 'assets/tiles/ice-top.png' },
+  { key: 'tile-courtyard-top', path: 'assets/tiles/tile-courtyard-top.png' },
+  { key: 'tile-courtyard-fill', path: 'assets/tiles/tile-courtyard-fill.png' },
+  { key: 'tile-bog-top', path: 'assets/tiles/tile-bog-top.png' },
+  { key: 'tile-bog-fill', path: 'assets/tiles/tile-bog-fill.png' },
 
   // Static collectibles (HUD icons) & projectiles
   { key: 'item-bone', path: 'assets/items/bone.png' },
@@ -182,6 +186,8 @@ export const IMAGE_ASSETS: readonly AssetEntry[] = [
   { key: 'prop-christmas-tree', path: 'assets/props/christmas-tree.png' },
   { key: 'prop-snowbank-spring', path: 'assets/props/snowbank-spring.png' },
   { key: 'prop-snow-crate', path: 'assets/props/snow-crate.png' },
+  { key: 'prop-trampoline', path: 'assets/props/trampoline.png' },
+  { key: 'prop-blueberry-bush', path: 'assets/props/blueberry-bush.png' },
 
   // UI & Particles (2x HD)
   { key: 'ui-portrait-sossu', path: 'assets/ui/portrait-sossu.png' },
@@ -192,13 +198,21 @@ export const IMAGE_ASSETS: readonly AssetEntry[] = [
   { key: 'particle-leaf', path: 'assets/ui/particle-leaf.png' },
   { key: 'particle-splash', path: 'assets/ui/particle-splash.png' },
   { key: 'particle-snowflake', path: 'assets/particles/snowflake.png' },
+  { key: 'particle-firefly', path: 'assets/particles/firefly.png' },
 
-  // Seamless 720p HD Parallax Backgrounds (2560x720) & Hero Title Key Art
+  // Seamless 720p HD Parallax Backgrounds (2560x720) & Rotating Hero Title Slides
   { key: 'bg-forest', path: 'assets/bg/bg-forest.png' },
+  { key: 'bg-courtyard', path: 'assets/bg/bg-courtyard.png' },
   { key: 'bg-autumn', path: 'assets/bg/bg-autumn.png' },
+  { key: 'bg-bog', path: 'assets/bg/bg-bog.png' },
   { key: 'bg-living-room', path: 'assets/bg/bg-living-room.png' },
   { key: 'bg-winter', path: 'assets/bg/bg-winter.png' },
   { key: 'title-hero', path: 'assets/bg/title-hero.png' },
+  { key: 'title-slide-courtyard', path: 'assets/bg/title-slide-courtyard.png' },
+  { key: 'title-slide-bog', path: 'assets/bg/title-slide-bog.png' },
+  { key: 'title-slide-autumn', path: 'assets/bg/title-slide-autumn.png' },
+  { key: 'title-slide-living', path: 'assets/bg/title-slide-living.png' },
+  { key: 'title-slide-winter', path: 'assets/bg/title-slide-winter.png' },
 
   // Crisp HD Story Cards (real-Sõssu themed illustrations!)
   { key: 'card-sinking-carpet', path: 'assets/story/card-sinking-carpet.png' },

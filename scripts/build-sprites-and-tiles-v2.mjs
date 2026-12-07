@@ -436,6 +436,94 @@ export async function buildUpgradedTiles({ OUT_DIR }) {
     }
   }
   await save2x(water, path.join(tilesDir, 'tile-water.png'));
+
+  // 9. NEW Summer Courtyard Stone Patio & Flowered Lawn Tiles (32x32 -> 64x64)
+  const paintCourtyardPavers = (c, startY) => {
+    rect(c, 0, startY, 32, 32 - startY, 0x45393d); // warm garden grout
+    const rows = [
+      { y: startY, h: 7, blocks: [[0, 11, 0x99796a], [12, 10, 0x8a7578], [23, 9, 0xa88267]] },
+      { y: startY + 8, h: 7, blocks: [[0, 7, 0x8a7578], [8, 12, 0xa88267], [21, 11, 0x91746b]] },
+      { y: startY + 16, h: 8, blocks: [[0, 12, 0xa88267], [13, 10, 0x8a7578], [24, 8, 0x99796a]] },
+    ];
+    for (const r of rows) {
+      if (r.y >= 32) continue;
+      for (const [bx, bw, col] of r.blocks) {
+        const hh = Math.min(r.h, 32 - r.y);
+        rect(c, bx, r.y, bw, hh, col);
+        rect(c, bx + 1, r.y, Math.max(1, bw - 2), 1, 0xc9a892);
+        rect(c, bx, r.y + hh - 1, bw, 1, 0x634f4d);
+        if (bw >= 9 && hh >= 5) setPx(c, bx + 3, r.y + 2, 0xb89680);
+      }
+    }
+  };
+  const cTop = createCanvas(32, 32);
+  paintCourtyardPavers(cTop, 9);
+  rect(cTop, 0, 9, 32, 2, 0x362a2e);
+  for (let x = 0; x < 32; x++) {
+    const drop = 8 + Math.round(Math.sin(x * 0.65) * 1.4 + Math.cos(x * 1.3) * 0.9);
+    setPx(cTop, x, 0, 0x162b18);
+    setPx(cTop, x, 1, x % 3 === 0 ? 0xa3f55b : 0x72e043);
+    for (let y = 2; y <= drop; y++) {
+      let col = y < 4 ? 0x52c736 : y < 7 ? 0x2f9c2e : 0x1d7026;
+      if (y === drop) col = 0x162b18;
+      setPx(cTop, x, y, col);
+    }
+  }
+  // Tiny blooming pink & golden garden petals dotted along the courtyard grass rim!
+  for (const [fx, fy, fcol] of [[5, 3, 0xff70a6], [14, 4, 0xffe45e], [24, 3, 0xd97cff]]) {
+    setPx(cTop, fx, fy, fcol);
+    setPx(cTop, fx + 1, fy, 0xffffff);
+  }
+  await save2x(cTop, path.join(tilesDir, 'tile-courtyard-top.png'));
+
+  const cFill = createCanvas(32, 32);
+  paintCourtyardPavers(cFill, 0);
+  paintCourtyardPavers(cFill, 24);
+  await save2x(cFill, path.join(tilesDir, 'tile-courtyard-fill.png'));
+
+  // 10. NEW Twilight Pine Bog Wooden Boardwalk & Mossy Peat Tiles (32x32 -> 64x64)
+  const paintBogPeat = (c, startY) => {
+    for (let y = startY; y < 32; y++) {
+      for (let x = 0; x < 32; x++) {
+        const n = hash2d(x, y);
+        let col = 0x2b2436;
+        if (n > 0.8) col = 0x453b4f;
+        else if (n < 0.2) col = 0x1c1726;
+        else if (n > 0.62) col = 0x344736; // mossy bog streaks
+        setPx(c, x, y, col);
+      }
+    }
+    // Weathered vertical wooden boardwalk pilings supporting the duckboards
+    for (const px of [4, 22]) {
+      rect(c, px, startY, 6, 32 - startY, 0x4a342c);
+      rect(c, px + 1, startY, 2, 32 - startY, 0x6b4e42);
+      rect(c, px + 5, startY, 1, 32 - startY, 0x241818);
+    }
+  };
+  const bTop = createCanvas(32, 32);
+  paintBogPeat(bTop, 10);
+  // Rustic Estonian bog wooden boardwalk duckboards with nail heads & mossy edges
+  rect(bTop, 0, 0, 32, 1, 0x1c1524);
+  rect(bTop, 0, 1, 32, 2, 0xa8927c); // moonlit weathered silver-oak plank top
+  rect(bTop, 0, 3, 32, 4, 0x7d6554);
+  rect(bTop, 0, 7, 32, 2, 0x544038);
+  rect(bTop, 0, 9, 32, 1, 0x1c1524);
+  // Plank seams & rusty nail heads
+  for (let px = 7; px < 32; px += 8) {
+    rect(bTop, px, 1, 1, 8, 0x362624);
+    setPx(bTop, px - 2, 3, 0x24181c);
+    setPx(bTop, px - 2, 6, 0x24181c);
+  }
+  // Tiny emerald moss tufts clinging to the boardwalk edges
+  for (const mx of [2, 13, 25]) {
+    rect(bTop, mx, 8, 3, 2, 0x3b7d42);
+    setPx(bTop, mx + 1, 8, 0x62b858);
+  }
+  await save2x(bTop, path.join(tilesDir, 'tile-bog-top.png'));
+
+  const bFill = createCanvas(32, 32);
+  paintBogPeat(bFill, 0);
+  await save2x(bFill, path.join(tilesDir, 'tile-bog-fill.png'));
 }
 
 /**
@@ -692,6 +780,51 @@ export async function buildUpgradedPropsAndItems({ OUT_DIR }) {
   line(yarn, 5, 5, 12, 13, 0xffa8c4, 1);
   outline(yarn, 0x240c18);
   await save2x(yarn, path.join(itemsDir, 'yarn-ball.png'));
+
+  // 9. NEW Summer Courtyard Blue Backyard Trampoline (56x22 -> 112x44) — matches card-courtyard.png!
+  const tramp = createCanvas(56, 22);
+  // Steel frame legs
+  for (const lx of [8, 26, 44]) {
+    rect(tramp, lx, 12, 3, 9, 0x6b7a94);
+    rect(tramp, lx + 1, 12, 1, 9, 0xb8c8e0);
+    rect(tramp, lx - 1, 19, 5, 2, 0x3b475e);
+  }
+  // Curved royal-blue padded safety rim
+  ellipse(tramp, 28, 11, 25, 5.5, 0x1659a8);
+  ellipse(tramp, 28, 9.5, 24.5, 5, 0x2682e8);
+  ellipse(tramp, 28, 8.5, 23, 3.8, 0x54b4ff);
+  // Taut dark-indigo bounce mat in center + crisp cyan upward super-bounce chevron!
+  ellipse(tramp, 28, 9, 18, 3, 0x1a223b);
+  ellipse(tramp, 28, 8.5, 15, 2.2, 0x283459);
+  line(tramp, 23, 10, 28, 6.5, 0x68f4ff, 1.4);
+  line(tramp, 28, 6.5, 33, 10, 0x68f4ff, 1.4);
+  setPx(tramp, 28, 6, 0xffffff);
+  outline(tramp, 0x101829);
+  await save2x(tramp, path.join(propsDir, 'trampoline.png'));
+
+  // 10. NEW Twilight Pine Bog Wild Blueberry Bush (36x26 -> 72x52) — matches card-nordic-bog.png!
+  const bush = createCanvas(36, 26);
+  circle(bush, 11, 17, 7, 0x16422c);
+  circle(bush, 25, 17, 7, 0x16422c);
+  circle(bush, 18, 13, 9, 0x1f5c3a);
+  circle(bush, 12, 15, 5.5, 0x2a7846);
+  circle(bush, 24, 15, 5.5, 0x246b3e);
+  circle(bush, 18, 11, 6, 0x389452);
+  // Glowing cerulean Estonian wild blueberries!
+  for (const [bx, by] of [[10, 16], [15, 11], [21, 10], [26, 15], [18, 17], [13, 20], [23, 19]]) {
+    circle(bush, bx, by, 1.8, 0x1648a8);
+    circle(bush, bx - 0.3, by - 0.3, 1.2, 0x3b9eff);
+    setPx(bush, bx - 1, by - 1, 0xc9f4ff);
+  }
+  outline(bush, 0x0e1f1c);
+  await save2x(bush, path.join(propsDir, 'blueberry-bush.png'));
+
+  // 11. NEW Glowing Twilight Firefly Particle (10x10 -> 20x20)
+  const firefly = createCanvas(10, 10);
+  circle(firefly, 5, 5, 4.2, 0x7cff5c, 90);
+  circle(firefly, 5, 5, 2.5, 0xc4ff6b, 200);
+  circle(firefly, 5, 5, 1.3, 0xffffff, 255);
+  await save2x(firefly, path.join(OUT_DIR, 'particles', 'firefly.png'));
 }
 
 /**
