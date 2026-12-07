@@ -24,14 +24,14 @@ export const LEVEL_1_PINE_FOREST: LevelData = {
     { x: 0, y: 264, widthTiles: 9, kind: 'solid', fillToBottom: true },
     { x: 0, y: 176, widthTiles: 5, kind: 'floating' },
 
-    // Right landing cliff (with grumpy mushroom) + stepped upper hill
+    // Right landing cliff (with grumpy mushroom) + stepped upper hill (cleanly joined — no narrow 1-tile seam!)
     { x: 384, y: 256, widthTiles: 7, kind: 'solid', fillToBottom: true },
-    { x: 576, y: 216, widthTiles: 5, kind: 'solid', fillToBottom: true },
+    { x: 576, y: 216, widthTiles: 6, kind: 'solid', fillToBottom: true },
 
     // Rolling pine glade & floating ledges
     { x: 768, y: 272, widthTiles: 8, kind: 'solid', fillToBottom: true },
     { x: 896, y: 184, widthTiles: 4, kind: 'floating' },
-    { x: 1088, y: 240, widthTiles: 6, kind: 'solid', fillToBottom: true },
+    { x: 1088, y: 240, widthTiles: 7, kind: 'solid', fillToBottom: true },
 
     // Mid-level Checkpoint Meadow (with Friendly Trail Dog NPC!)
     { x: 1312, y: 264, widthTiles: 9, kind: 'solid', fillToBottom: true },

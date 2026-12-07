@@ -44,9 +44,9 @@ export const LEVEL_4_CHRISTMAS_SNOWDRIFT: LevelData = {
     { x: 1312, y: 268, widthTiles: 10, kind: 'solid', fillToBottom: true },
     { x: 1472, y: 172, widthTiles: 4, kind: 'floating' },
 
-    // Rolling Snowball Slopes & Candy-Cane Chain-Dash Runway!
-    { x: 1696, y: 252, widthTiles: 6, kind: 'ice' },
-    { x: 1920, y: 220, widthTiles: 6, kind: 'solid', fillToBottom: true },
+    // Rolling Snowball Slopes & Candy-Cane Chain-Dash Runway (clean >=64px water pits — never un-fallable!)
+    { x: 1696, y: 252, widthTiles: 5, kind: 'ice' },
+    { x: 1920, y: 220, widthTiles: 5, kind: 'solid', fillToBottom: true },
     { x: 2144, y: 260, widthTiles: 7, kind: 'solid', fillToBottom: true },
     { x: 2240, y: 156, widthTiles: 4, kind: 'floating' },
     { x: 2192, y: 240, widthTiles: 1, kind: 'snowbank-spring' },
@@ -59,7 +59,8 @@ export const LEVEL_4_CHRISTMAS_SNOWDRIFT: LevelData = {
   waters: [
     { x: 288, widthTiles: 9, dangerSign: true },
     { x: 896, widthTiles: 13, dangerSign: false },
-    { x: 1632, widthTiles: 2, dangerSign: true },
+    { x: 1632, widthTiles: 9, dangerSign: true },
+    { x: 2080, widthTiles: 2, dangerSign: false },
     { x: 2368, widthTiles: 2, dangerSign: true },
   ],
   leafPiles: [],
@@ -120,18 +121,18 @@ export const LEVEL_4_CHRISTMAS_SNOWDRIFT: LevelData = {
     { id: 'l4-e2', type: 'snowball', x: 432, y: 256, patrolMinX: 364, patrolMaxX: 500 },
     { id: 'l4-e3', type: 'crow', x: 960, y: 126, patrolMinX: 880, patrolMaxX: 1100, dropItem: 'bone' },
     { id: 'l4-e4', type: 'cat', x: 1500, y: 172, patrolMinX: 1476, patrolMaxX: 1592 },
-    { id: 'l4-e5', type: 'snowball', x: 1790, y: 252, patrolMinX: 1704, patrolMaxX: 1872 },
-    { id: 'l4-e6', type: 'frost-shroom', x: 1980, y: 220, patrolMinX: 1932, patrolMaxX: 2040 },
+    { id: 'l4-e5', type: 'snowball', x: 1770, y: 252, patrolMinX: 1704, patrolMaxX: 1840 },
+    { id: 'l4-e6', type: 'frost-shroom', x: 1980, y: 220, patrolMinX: 1932, patrolMaxX: 2060 },
     { id: 'l4-e7', type: 'frost-shroom', x: 2260, y: 260, patrolMinX: 2210, patrolMaxX: 2348 },
     { id: 'l4-e8', type: 'crow', x: 2180, y: 112, patrolMinX: 2080, patrolMaxX: 2320, dropItem: 'bone' },
     // KING FROSTY-BUMP — Giant 3-Phase Snowman Boss!
     {
       id: 'l4-boss',
       type: 'boss-snowman',
-      x: 2820,
+      x: 2760,
       y: 268,
-      patrolMinX: 2520,
-      patrolMaxX: 2980,
+      patrolMinX: 2500,
+      patrolMaxX: 2960,
     },
   ],
   decorations: [

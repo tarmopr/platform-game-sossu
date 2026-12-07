@@ -205,6 +205,7 @@ export const IMAGE_ASSETS: readonly AssetEntry[] = [
   { key: 'card-submerged-leaves', path: 'assets/story/card-submerged-leaves.png' },
   { key: 'card-tv-critic', path: 'assets/story/card-tv-critic.png' },
   { key: 'card-pine-forest', path: 'assets/story/card-pine-forest.png' },
+  { key: 'card-autumn-world', path: 'assets/story/card-autumn-world.png' },
   { key: 'card-living-room', path: 'assets/story/card-living-room.png' },
   { key: 'card-winter-christmas', path: 'assets/story/card-winter-christmas.png' },
   { key: 'card-courtyard', path: 'assets/story/card-courtyard.png' },

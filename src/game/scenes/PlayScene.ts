@@ -108,10 +108,12 @@ export class PlayScene extends Phaser.Scene {
   private levelElapsedMs = 0;
   private airborneMs = 0;
   private springCooldownMs = 0;
+  private jumpTakeoffCooldownMs = 0;
+  private groundedOnCarpetFrame = false;
   private sleepZzzTimerMs = 0;
   private zoomiesCombo = 0;
   private onIceFrame = false;
-  private currentCamZoom = 1.28;
+  private currentCamZoom = 1.26;
   private paused = false;
   private levelFinished = false;
   private gameOver = false;
@@ -142,10 +144,12 @@ export class PlayScene extends Phaser.Scene {
     this.levelElapsedMs = 0;
     this.airborneMs = 0;
     this.springCooldownMs = 0;
+    this.jumpTakeoffCooldownMs = 0;
+    this.groundedOnCarpetFrame = false;
     this.sleepZzzTimerMs = 0;
     this.zoomiesCombo = 0;
     this.onIceFrame = false;
-    this.currentCamZoom = mobileViewport.isTouchDevice() ? 1.38 : 1.28;
+    this.currentCamZoom = mobileViewport.isTouchDevice() ? 1.34 : 1.26;
     this.paused = false;
     this.levelFinished = false;
     this.gameOver = false;
@@ -229,11 +233,13 @@ export class PlayScene extends Phaser.Scene {
       this.damagePlayer();
     });
 
-    // Option A/B Hybrid Hero Camera: eliminates wasted bottom bricks (~13% ground crust) & zooms dynamically!
-    this.cameras.main.setBounds(0, -180, this.worldWidth, 616 + 180);
+    // Hero Camera vertical bounds (0..660 = 660px > 643px at 1.12x zoom):
+    // Zero dark edge on zoom-out, while bottom landing platforms (y=528) stay 100% visible even when jumping high!
+    this.cameras.main.setBounds(0, 0, this.worldWidth, 660);
     this.cameras.main.setZoom(this.currentCamZoom);
-    this.cameras.main.startFollow(this.player, true, 0.14, 0.1);
-    this.cameras.main.setFollowOffset(0, 54);
+    this.cameras.main.startFollow(this.player, true, 0.14, 0.08);
+    this.cameras.main.setDeadzone(80, 180);
+    this.cameras.main.setFollowOffset(0, 36);
     this.bgTile.setScale(1 / this.currentCamZoom);
 
     // Crisp HD speech / curiosity bubble
@@ -296,6 +302,7 @@ export class PlayScene extends Phaser.Scene {
     this.invulnMs = Math.max(0, this.invulnMs - dtMs);
     this.catChaseBonusMs = Math.max(0, this.catChaseBonusMs - dtMs);
     this.springCooldownMs = Math.max(0, this.springCooldownMs - dtMs);
+    this.jumpTakeoffCooldownMs = Math.max(0, this.jumpTakeoffCooldownMs - dtMs);
 
     // Subtle parallax scroll
     this.bgTile.tilePositionX = this.cameras.main.scrollX * 0.18;
@@ -331,7 +338,14 @@ export class PlayScene extends Phaser.Scene {
 
     const nearSecret = this.isNearSecret();
 
-    const grounded = (body.blocked.down || body.touching.down) && body.velocity.y >= -20;
+    // Strictly detect real platform landings only (body.blocked.down for StaticGroup tiles or
+    // explicit sinkingCarpet collider callback) — NEVER body.touching.down from mid-air overlaps!
+    const grounded =
+      (body.blocked.down || this.groundedOnCarpetFrame) &&
+      body.velocity.y >= -10 &&
+      this.jumpTakeoffCooldownMs <= 0;
+    this.groundedOnCarpetFrame = false;
+
     const stepRes = this.movement.step(dtMs, input, {
       grounded,
       nearFriendlyDog: Boolean(nearDogCp),
@@ -345,12 +359,12 @@ export class PlayScene extends Phaser.Scene {
       this.zoomiesCombo = 0;
     }
 
-    // Dynamic Hero Camera Zoom: prominent close-up while trotting/idling, smooth zoom-out while sprinting or Zoomies!
+    // Dynamic Hero Camera Zoom: prominent close-up while trotting/idling, smooth zoom-out while sprinting, Zoomies, or jumping high!
     const isTouch = mobileViewport.isTouchDevice();
-    const baseZoom = isTouch ? 1.38 : 1.28;
-    const fastZoom = isTouch ? 1.18 : 1.12;
+    const baseZoom = isTouch ? 1.34 : 1.26;
+    const fastZoom = isTouch ? 1.16 : 1.12;
     const wantsWideView =
-      stepRes.isZoomiesActive || Math.abs(stepRes.vx) > 350 || this.player.y < 300;
+      stepRes.isZoomiesActive || Math.abs(stepRes.vx) > 350 || this.player.y < 330;
     const targetZoom = wantsWideView ? fastZoom : baseZoom;
     this.currentCamZoom += (targetZoom - this.currentCamZoom) * Math.min(1, dtMs / 260);
     this.cameras.main.setZoom(this.currentCamZoom);
@@ -358,10 +372,11 @@ export class PlayScene extends Phaser.Scene {
     this.bgTile.tilePositionX = this.cameras.main.scrollX * 0.18;
 
     if (stepRes.jumped) {
-      // Gently lift off surface so ground collision never swallows a jump frame!
+      // Gently lift off surface & lock out ground re-arm for 85ms so double-jump never resets on takeoff!
       if (grounded) {
         this.player.y -= 4;
       }
+      this.jumpTakeoffCooldownMs = 85;
       this.airborneMs = 120;
       this.state.resetCombo();
     } else if (grounded) {
@@ -556,6 +571,9 @@ export class PlayScene extends Phaser.Scene {
           .setOrigin(0.5)
           .setDepth(7);
       }
+      this.add
+        .rectangle(startX + totalW / 2, waterY + 96, totalW, 180, 0x2d68b8)
+        .setDepth(6);
       this.waterZones.push(
         new Phaser.Geom.Rectangle(startX + 8, waterY - 12, totalW - 16, 140),
       );
@@ -754,17 +772,17 @@ export class PlayScene extends Phaser.Scene {
   }
 
   private buildPlayer(): void {
-    // Prominent Hero Scale (1.22x) so Real-Sõssu's coat, snout, & expressions pop heroically!
+    // Sleek, harmonious Hero Scale (1.08x) matching Sõssu's agile running/jumping proportions across every state!
     this.player = this.physics.add
       .sprite(this.levelData.spawn.x * S, this.levelData.spawn.y * S, 'sossu-action-sheet', 0)
-      .setScale(1.22)
+      .setScale(1.08)
       .setDepth(12);
     this.player.setCollideWorldBounds(true);
     this.player.anims.play('sossu-idle');
 
     // Cozy Pink Heart Shield halo around Sõssu when active
     this.shieldAura = this.add
-      .circle(this.player.x, this.player.y + 8, 56, 0xff4fa3, 0.14)
+      .circle(this.player.x, this.player.y + 16, 46, 0xff4fa3, 0.14)
       .setStrokeStyle(3, 0xff85c0, 0.85)
       .setVisible(false)
       .setDepth(11);
@@ -776,8 +794,9 @@ export class PlayScene extends Phaser.Scene {
 
     const body = this.player.body as Phaser.Physics.Arcade.Body;
     body.setAllowGravity(false);
-    // Cleanly aligns Sõssu's 4 paws (y=114 in 128x116 uniform frame) flush onto every platform!
-    body.setSize(58, 56).setOffset(35, 58);
+    // Cleanly aligns Sõssu's 4 paws (y=114 in 128x116 uniform frame) flush onto every platform,
+    // with sleek width (48px) so she falls naturally into missed bottom gaps!
+    body.setSize(48, 44).setOffset(40, 70);
 
     this.physics.add.collider(this.player, this.solidPlatforms);
     this.physics.add.collider(this.player, this.oneWayPlatforms);
@@ -821,6 +840,7 @@ export class PlayScene extends Phaser.Scene {
     for (const sc of this.sinkingCarpets) {
       this.physics.add.collider(this.player, sc.sprite, () => {
         if (body.touching.down && !sc.sunk) {
+          this.groundedOnCarpetFrame = true;
           sc.standingMs += 20;
         }
       });
@@ -860,6 +880,11 @@ export class PlayScene extends Phaser.Scene {
         .setDepth(10);
       if (spec.anim) {
         sprite.anims.play(spec.anim);
+      }
+      // Guarantee every ground enemy & towering boss (like King Frosty-Bump!) spawns with feet
+      // cleanly ABOVE the platform top surface — NEVER embedded inside or falling through the floor!
+      if (def.type !== 'crow') {
+        sprite.setY(ey - Math.round(sprite.displayHeight * 0.5) - 4);
       }
       const body = sprite.body as Phaser.Physics.Arcade.Body;
 
@@ -992,26 +1017,26 @@ export class PlayScene extends Phaser.Scene {
     this.shieldAura.setVisible(this.state.hasHeartShield);
     if (this.state.hasHeartShield) {
       const pulse = 1 + Math.sin(this.time.now * 0.008) * 0.06;
-      this.shieldAura.setPosition(this.player.x, this.player.y + 12).setScale(pulse);
+      this.shieldAura.setPosition(this.player.x, this.player.y + 20).setScale(pulse);
     }
 
-    // Fluttering red-and-gold knit winter scarf on Sõssu in Christmas Snowdrift!
+    // Fluttering red-and-gold knit winter scarf wrapped cleanly around Sõssu's neck in Christmas Snowdrift!
     if (this.winterScarf) {
       this.winterScarf.clear();
       if (stepRes.idleStage !== 'sleep') {
         const f = stepRes.facing;
-        const nx = this.player.x + f * 26;
-        const ny = this.player.y + 6;
-        const flutter = Math.sin(this.time.now * 0.015) * (speedAbs > 40 ? 6 : 2);
+        const nx = this.player.x + f * 18;
+        const ny = this.player.y + 22;
+        const flutter = Math.sin(this.time.now * 0.015) * (speedAbs > 40 ? 5 : 2);
         this.winterScarf.fillStyle(0xd92638, 1);
-        this.winterScarf.fillRoundedRect(nx - 12, ny - 4, 24, 8, 3);
+        this.winterScarf.fillRoundedRect(nx - 10, ny - 3, 20, 7, 3);
         this.winterScarf.fillStyle(0xffd84d, 1);
-        this.winterScarf.fillRect(nx - 8, ny - 1, 16, 2);
+        this.winterScarf.fillRect(nx - 7, ny - 1, 14, 2);
         // Fluttering tail trailing behind Sõssu's mane
         this.winterScarf.fillStyle(0xd92638, 1);
-        this.winterScarf.fillRect(nx - f * 24, ny - 1 + flutter * 0.5, 16, 6);
+        this.winterScarf.fillRect(nx - f * 20, ny - 1 + flutter * 0.5, 13, 5);
         this.winterScarf.fillStyle(0xffd84d, 1);
-        this.winterScarf.fillRect(nx - f * 22, ny + 1 + flutter * 0.5, 10, 2);
+        this.winterScarf.fillRect(nx - f * 18, ny + 1 + flutter * 0.5, 8, 2);
       }
     }
 
@@ -1232,7 +1257,7 @@ export class PlayScene extends Phaser.Scene {
     const isStomping = pBody.velocity.y > 60 && this.player.y < enemy.sprite.y - 14;
     const isZoomiesAttack = this.movement.isZoomiesAttacking();
 
-    // 1. ZOOMIES DASH SMASH — Invulnerable charge that defeats smashable & Frost-Spiky enemies AND hurts bosses!
+    // 1. ZOOMIES DASH SMASH — Invulnerable charge that defeats smashable & Frost-Spiky enemies AND hurts vulnerable bosses!
     if (isZoomiesAttack) {
       const isBoss = enemy.def.type === 'mega-robovac' || enemy.def.type === 'boss-snowman';
       if (isBoss) {
@@ -1241,6 +1266,14 @@ export class PlayScene extends Phaser.Scene {
         const bounceDir = this.player.x < enemy.sprite.x ? -1 : 1;
         pBody.setVelocity(bounceDir * 320, -340);
         this.movement.syncVelocity(bounceDir * 320, -340);
+
+        // Mega Robo-Vac's metal bumper MUST be scolded with BOOF! first before either Stomp or Zoomies hurts it!
+        if (enemy.def.type === 'mega-robovac' && enemy.stunMs <= 0) {
+          soundEngine.playStomp();
+          this.showTimedBubble('BOOF FIRST!', enemy.sprite.x, enemy.sprite.y - 64, 750);
+          return;
+        }
+
         soundEngine.playZoomiesSmash(2);
         this.cameras.main.shake(110, 0.005);
         this.applyEnemyDamage(enemy, true);
@@ -1294,7 +1327,7 @@ export class PlayScene extends Phaser.Scene {
       this.spawnDust(enemy.sprite.x, enemy.sprite.y);
 
       if (enemy.def.type === 'mega-robovac' && enemy.stunMs <= 0) {
-        this.showTimedBubble('BOOF OR ZOOMIES!', enemy.sprite.x, enemy.sprite.y - 64, 700);
+        this.showTimedBubble('BOOF FIRST!', enemy.sprite.x, enemy.sprite.y - 64, 700);
         return;
       }
 
@@ -1425,6 +1458,13 @@ export class PlayScene extends Phaser.Scene {
     for (const enemy of this.enemies) {
       if (enemy.dead) continue;
       const s = enemy.sprite;
+      // Void safety net so no enemy/boss can ever softlock a level by falling out of bounds
+      if (s.y > GAME_HEIGHT + 180) {
+        enemy.dead = true;
+        enemy.lootIcon?.destroy();
+        s.destroy();
+        continue;
+      }
       const minX = enemy.def.patrolMinX * S;
       const maxX = enemy.def.patrolMaxX * S;
 

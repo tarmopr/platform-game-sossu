@@ -99,6 +99,7 @@ export interface LevelData {
     | 'card-submerged-leaves'
     | 'card-sinking-carpet'
     | 'card-pine-forest'
+    | 'card-autumn-world'
     | 'card-living-room'
     | 'card-winter-christmas';
   storyCaption: string;
