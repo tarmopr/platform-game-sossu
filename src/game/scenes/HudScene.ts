@@ -10,6 +10,11 @@ export interface WorldClearOverlayData {
   bonus: number;
   score: number;
   hasNext: boolean;
+  noDamage?: boolean;
+  speedClear?: boolean;
+  clearSeconds?: number;
+  difficultyStars?: string;
+  difficultyLabel?: string;
 }
 
 export const HUD_EVENTS = {
@@ -628,11 +633,11 @@ export class HudScene extends Phaser.Scene {
       .setInteractive()
       .setDepth(40);
     const bg = this.add
-      .rectangle(cx, cy, 680, 420, 0x141b38, 1)
+      .rectangle(cx, cy, 700, 468, 0x141b38, 1)
       .setStrokeStyle(5, 0x56f09f)
       .setDepth(41);
     const title = this.add
-      .text(cx, cy - 152, 'WORLD CLEAR! ★', {
+      .text(cx, cy - 178, 'WORLD CLEAR! ★', {
         fontFamily: PIXEL_FONT,
         fontSize: '26px',
         color: '#ffe869',
@@ -640,28 +645,64 @@ export class HudScene extends Phaser.Scene {
       })
       .setOrigin(0.5)
       .setDepth(42);
+    const diffLine = this.add
+      .text(
+        cx,
+        cy - 138,
+        data.difficultyStars
+          ? `${data.difficultyStars}  ${data.difficultyLabel ?? ''}${data.clearSeconds ? `   •   TIME: ${data.clearSeconds}s` : ''}`
+          : '',
+        {
+          fontFamily: PIXEL_FONT,
+          fontSize: '11px',
+          color: '#b8f7ff',
+          resolution: 2,
+        },
+      )
+      .setOrigin(0.5)
+      .setDepth(42);
     const victorySossu = this.add
-      .image(cx - 216, cy - 20, 'sossu-heart-victory')
+      .image(cx - 216, cy - 26, 'sossu-heart-victory')
       .setScale(1.15)
       .setDepth(42);
     const stats = this.add
       .text(
-        cx + 64,
-        cy - 32,
+        cx + 68,
+        cy - 44,
         `BONES: ${data.bones}\nDIAMONDS: ${data.diamondsFound}/3\nBONUS: +${data.bonus}\nSCORE: ${data.score}`,
         {
           fontFamily: PIXEL_FONT,
           fontSize: '15px',
           color: '#ffffff',
           align: 'left',
-          lineSpacing: 14,
+          lineSpacing: 13,
           resolution: 2,
         },
       )
       .setOrigin(0.5)
       .setDepth(42);
 
-    this.overlayObjects.push(dimmer, bg, title, victorySossu, stats);
+    const badges: string[] = [];
+    if (data.noDamage) badges.push('♥ NO-DAMAGE PAW');
+    if (data.diamondsFound >= 3) badges.push('◆ ALL 3 DIAMONDS');
+    if (data.speedClear) badges.push('⚡ SPEED ZOOMIE');
+
+    const badgeLine = this.add
+      .text(
+        cx,
+        cy + 58,
+        badges.length > 0 ? badges.join('   ') : 'CLEAR AGAIN FOR MASTERY BADGES!',
+        {
+          fontFamily: PIXEL_FONT,
+          fontSize: '11px',
+          color: badges.length > 0 ? '#ffe869' : '#9cb3e0',
+          resolution: 2,
+        },
+      )
+      .setOrigin(0.5)
+      .setDepth(42);
+
+    this.overlayObjects.push(dimmer, bg, title, diffLine, victorySossu, stats, badgeLine);
 
     const doNext = () => {
       this.clearOverlay();
@@ -670,7 +711,7 @@ export class HudScene extends Phaser.Scene {
 
     this.addOverlayButton(
       cx,
-      cy + 92,
+      cy + 132,
       data.hasNext ? 'NEXT WORLD →' : 'VICTORY NAP ★',
       0x2c8a4b,
       doNext,
@@ -741,6 +782,20 @@ export class HudScene extends Phaser.Scene {
     const ratio = Phaser.Math.Clamp(snap.zoomiesReadyRatio, 0, 1);
     this.zoomiesFill.width = Math.round(110 * ratio);
     this.zoomiesFill.fillColor = ratio >= 1 ? 0x56f09f : 0xf6c453;
+    if (snap.zoomiesJustReady) {
+      this.zoomBg.setStrokeStyle(3, 0xffe869);
+      this.tweens.killTweensOf([this.zoomBg, this.zoomLabel]);
+      this.tweens.add({
+        targets: [this.zoomBg, this.zoomLabel],
+        scale: 1.12,
+        duration: 130,
+        yoyo: true,
+        ease: 'Quad.easeOut',
+        onComplete: () => {
+          this.zoomBg.setStrokeStyle(2, 0xe8f0ff);
+        },
+      });
+    }
 
     this.shieldBadge.setVisible(Boolean(snap.hasHeartShield));
 

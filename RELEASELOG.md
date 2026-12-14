@@ -6,6 +6,20 @@ All notable features shipped to **Sõssu's Adventure** are recorded here, organi
 
 ---
 
+## [v2.3.0] — Tactical 6s Zoomies Balance, Smooth Checkpoint Respawn & Progressive 5-Chapter Difficulty Curve (`feat/v2.3.0-zoomies-respawn-difficulty-curve`)
+- **Tactical Zoomies Cooldown & Skillful Recharge (`config.ts`, `MovementController.ts`, `PlayScene.ts`, `HudScene.ts`, `SoundEngine.ts`):**
+  - Tuned base Zoomies cooldown from `1.35s` → **`6.0s`** so Zoomies feels impactful and strategic rather than infinitely spammable.
+  - Added rewarding skill recharge bonuses: **Golden Bones** shave `0.4s`, classic **Enemy Stomps** shave `1.0s`, **Zoomies Smashes** refund `20%` (capped once per dash), **Cat Chases** recharge `1.25×` faster, and **Peppermint Candy Canes** & the **Winter Husky** still deliver a dramatic `100%` instant refill.
+  - Added a subtle golden pulse on the `ZOOM` HUD bar + crisp ready chime (`playZoomiesReady()`) the instant Zoomies finishes recharging.
+- **Smooth Pit / Water Checkpoint Respawn & Release-Safe Input Lockout (`PlayScene.ts`):**
+  - Replaced instant 1-frame teleporting with a polished 2-stage respawn: **Splash Beat (`320 ms`)** with water particles and subtle camera shake → **Sparkle Drop-In (`380 ms`)** at the checkpoint with zeroed velocity, `240 ms` steady landing pause, **release-safe horizontal lockout** (holding `←`/`→` when falling never walks Sõssu straight back into a pit!), and `1.5s` blinking `i-Frames`.
+- **Progressive 5-Chapter Difficulty Curve & Mastery Badges (`DifficultyCurve.ts`, `StoryCardScene.ts`, `TitleScene.ts`, `HudScene.ts`, `SaveStore.ts`):**
+  - Chapters `1` through `5` now ramp smoothly from **`★☆☆☆☆ BREEZY`** to **`★★★★★ MASTER`** across enemy patrol speeds (`0.88×` → `1.36×`), squirrel/cat/snowman projectile cadence & speed, Persian carpet sink speed (`0.85×` → `1.46×`), glacier ice slipperiness, healing bone threshold (`25` → `30`), and upgraded Chapter 5 Rematch Bosses (**Mega Robo-Vac Overdrive `5 HP`** & **Grand King Frosty-Bump `6 HP`** with faster tempo and tighter stun windows).
+  - Added Difficulty Stars on **Story Cards**, **Level Select**, and **World Clear**, plus persistent **Mastery Badges** (`♥ NO-DAMAGE PAW`, `◆ ALL 3 DIAMONDS`, `⚡ SPEED ZOOMIE`).
+- **Documentation Updated to Match (`README.md`, `docs/SPEC.md`, `docs/ARTBOOK.md`, `public/artbook.html`, `docs/GAME_DEV_VOCABULARY.md`):** Rewrote the Zoomies, respawn, healing, HUD, controls, audio (separate Music/SFX, 8 tracks) and Title-screen sections of the spec; added a *Progressive Difficulty Curve & Mastery Badges* spec section and a *How the Difficulty Grows* chapter in both Art Book editions; refreshed the evolution timeline; and added new glossary terms (*Difficulty Curve, Game Balance, Input Lockout, Mastery Badge, Nerf/Buff, Pacing*) plus new feedback-translation examples.
+
+---
+
 ## [v2.2.3] — Illustrated Game Development Vocabulary & Playtester's Guide (`docs/v2.2.3-game-dev-vocabulary-guide`)
 - **Beginner & Kid-Friendly Game-Dev Guide (`docs/GAME_DEV_VOCABULARY.md`):** Created a welcoming entry point into game development using *Sõssu's Adventure* as a live case study — featuring a **Top 20 Playtester's Quick Cheat Sheet**, real *"Say It Like a Game Director"* feedback translation examples, an alphabetical **70+ term A–Z Glossary** with concrete game examples, and an overview of the iterative game-making loop.
 - **Three Custom Illustrated Diagrams (`scripts/build-glossary-diagrams.mjs`, `docs/glossary/`):** Generated visual diagrams built directly from real Sõssu game sprites and tiles illustrating *Anatomy of a 2D Platformer Screen*, *Spritesheets, Animation Cycles & 1:1 Crisp Pixel Art*, and *Game Feel Secrets (Coyote Time, Double Jump & Jump Buffering)*.

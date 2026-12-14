@@ -20,6 +20,7 @@ export interface MovementContext {
   nearSecret?: boolean;
   chasingCat?: boolean;
   onIce?: boolean;
+  iceControlScale?: number;
 }
 
 export interface MovementStepResult {
@@ -33,6 +34,7 @@ export interface MovementStepResult {
   zoomiesStarted: boolean;
   isZoomiesActive: boolean;
   isZoomiesAttacking: boolean;
+  zoomiesBecameReady: boolean;
   isCurious: boolean;
   isSpinning: boolean;
   idleStage: IdleStage;
@@ -59,6 +61,7 @@ export class MovementController {
   private zoomiesActiveMs = 0;
   private zoomiesGraceMs = 0;
   private zoomiesCooldownMs = 0;
+  private zoomiesSmashRefundedThisDash = false;
   private idleNearSecretMs = 0;
   private idleStillMs = 0;
   private jumpLockMs = 0;
@@ -77,6 +80,7 @@ export class MovementController {
     this.zoomiesActiveMs = 0;
     this.zoomiesGraceMs = 0;
     this.zoomiesCooldownMs = 0;
+    this.zoomiesSmashRefundedThisDash = false;
     this.idleNearSecretMs = 0;
     this.idleStillMs = 0;
     this.jumpLockMs = 0;
@@ -126,11 +130,28 @@ export class MovementController {
   }
 
   /**
-   * Refunds a fraction (0..1) of Zoomies cooldown (e.g., 0.35 on enemy smash, 1.0 on Candy Cane / Husky).
+   * Refunds a fraction (0..1) of Zoomies cooldown (e.g., 1.0 on Candy Cane / Husky).
    */
   public refundZoomiesCooldown(fraction: number): void {
     const amount = Math.max(0, Math.min(1, fraction)) * PHYSICS_CONFIG.zoomiesCooldownMs;
     this.zoomiesCooldownMs = Math.max(0, this.zoomiesCooldownMs - amount);
+  }
+
+  /**
+   * Refunds an exact number of milliseconds off Zoomies cooldown (e.g., Golden Bone or Stomp).
+   */
+  public refundZoomiesMs(ms: number): void {
+    this.zoomiesCooldownMs = Math.max(0, this.zoomiesCooldownMs - Math.max(0, ms));
+  }
+
+  /**
+   * Refunds the smash bonus once per Zoomies dash so enemy clusters cannot be chained endlessly.
+   */
+  public refundZoomiesOnSmash(): boolean {
+    if (this.zoomiesSmashRefundedThisDash) return false;
+    this.zoomiesSmashRefundedThisDash = true;
+    this.refundZoomiesCooldown(PHYSICS_CONFIG.zoomiesSmashRefundFraction);
+    return true;
   }
 
   public step(
@@ -161,9 +182,11 @@ export class MovementController {
       ? 1 / PHYSICS_CONFIG.catChaseCooldownFactor
       : 1;
 
+    const wasRecharging = this.zoomiesCooldownMs > 0;
     this.boofCooldownMs = Math.max(0, this.boofCooldownMs - dtMs);
     this.boofActiveMs = Math.max(0, this.boofActiveMs - dtMs);
     this.zoomiesCooldownMs = Math.max(0, this.zoomiesCooldownMs - dtMs * cooldownScale);
+    const zoomiesBecameReady = wasRecharging && this.zoomiesCooldownMs <= 0;
     this.zoomiesGraceMs = Math.max(0, this.zoomiesGraceMs - dtMs);
     this.spinTimerMs = Math.max(0, this.spinTimerMs - dtMs);
     this.jumpLockMs = Math.max(0, this.jumpLockMs - dtMs);
@@ -189,6 +212,7 @@ export class MovementController {
       this.zoomiesActiveMs = PHYSICS_CONFIG.zoomiesDurationMs;
       this.zoomiesGraceMs = 95;
       this.zoomiesCooldownMs = PHYSICS_CONFIG.zoomiesCooldownMs;
+      this.zoomiesSmashRefundedThisDash = false;
       this.vx = this.facing * PHYSICS_CONFIG.zoomiesSpeed;
       if (!context.grounded && this.vy > 0) {
         this.vy = Math.min(this.vy, 60);
@@ -206,7 +230,7 @@ export class MovementController {
         ? PHYSICS_CONFIG.catChaseBonusSpeed
         : PHYSICS_CONFIG.runSpeed;
       const targetVx = input.moveX * targetMaxSpeed;
-      const iceScale = context.grounded && context.onIce ? 0.36 : 1;
+      const iceScale = context.grounded && context.onIce ? (context.iceControlScale ?? 0.36) : 1;
 
       if (Math.abs(input.moveX) > 0.05) {
         const reversing =
@@ -311,6 +335,7 @@ export class MovementController {
       zoomiesStarted,
       isZoomiesActive: this.zoomiesActiveMs > 0,
       isZoomiesAttacking: this.isZoomiesAttacking(),
+      zoomiesBecameReady,
       isCurious: this.idleNearSecretMs >= PHYSICS_CONFIG.curiosityDelayMs,
       isSpinning: this.spinTimerMs > 0,
       idleStage,

@@ -89,7 +89,8 @@ Sõssu is a delightful blend of **fearless woodland explorer**, **clever little 
 
 - **Agility Double-Jump (`Space` / `↑` / `W`):** Crisp variable-height ground jump with `100 ms` coyote time, `120 ms` jump buffering, and strictly **one** mid-air Sheltie Double Jump.
 - **High-Pitched `"BOOF!"` (`Z` / `J` / `F`):** Emits a bright sonic bark wave that stuns runners, startles crows into dropping loot, chases mischievous cats (granting a brief chase speed boost!), rustles autumn leaf piles, shatters rolling snowballs, and opens Mega Robo-Vac's armor to attack.
-- **Zoomies Dash (`Shift` / `X` / `K`):** Propels Sõssu forward in a golden-cyan afterimage streak that crosses wide gaps, smashes straight through enemies, spiky Frost-Shrooms, projectiles, and frosted gift crates — refunding `35%` cooldown per smash with ascending combo bonuses!
+- **Zoomies Dash (`Shift` / `X` / `K`):** Propels Sõssu forward in a golden-cyan afterimage streak that crosses wide gaps, smashes straight through enemies, spiky Frost-Shrooms, projectiles, and frosted gift crates — refunding `20%` of its cooldown per smash (once per dash). It recharges in a tactical `6 s` that skillful play shortens: Golden Bones (`-0.4 s`), enemy stomps (`-1.0 s`) and cat chases help, and Peppermint Candy Canes refill it instantly. A gold pulse and chime tell you when it is ready!
+- **Forgiving Pit Respawn:** Splash into water and Sõssu gets a short splash beat, then sparkles back in on the checkpoint doghouse, standing still for a moment (held keys are ignored until released) with `1.5 s` of blinking safety frames — so you never get walked straight back into the pit.
 - **360° Sheltie Joy Spin:** Celebratory whirl whenever Sõssu discovers a hidden Blue Diamond or clears a stage.
 
 ---
@@ -207,6 +208,20 @@ Every biome in *Sõssu's Adventure* is paired with **two distinct artistic showc
 - **Act IV — Aurora Winter Quest (Chapter 4):** Snowflakes beckon Sõssu back outside in her knit winter scarf (`4-1`), skating over glacier rapids (`4-2`), dodging rolling snowballs along the frosty ridge (`4-3`), and confronting **King Frosty-Bump** beneath the Northern Lights (`4-4`).
 - **Act V — Four-Season Grand Finale (Chapter 5):** A master gauntlet revisiting the sunset courtyard (`5-1`) and midnight bog (`5-2`), culminating in back-to-back championship rematches against **Mega Robo-Vac Overdrive** (`5-3`) and **Grand King Frosty-Bump** (`5-4`) — earning Sõssu her celebrated **Golden Summer Courtyard Victory Nap**!
 
+### How the Difficulty Grows (`★☆☆☆☆` → `★★★★★`)
+
+Great platformers teach first and test later, so every chapter turns the dial up a little. Each level shows its difficulty stars on the Story Card, in Level Select and on the World Clear screen.
+
+| Chapter | Rating | What Changes |
+| :--- | :--- | :--- |
+| **1 · Sunny Pine & Courtyard** | `★☆☆☆☆` **BREEZY** | Relaxed patrol speeds (`0.88×`), slower acorn throws, generous bone trails — learn to jump, bark and bounce. |
+| **2 · Autumn & Twilight Bog** | `★★☆☆☆` **LIVELY** | Standard speeds (`1.0×`), more swooping Crows and wider boardwalk leaps. |
+| **3 · Living Room Showdown** | `★★★☆☆` **TRICKY** | Brisker Robo-Vacs (`1.12×`), carpets sag `1.22×` faster, quicker yarn tosses. |
+| **4 · Christmas Snowdrift** | `★★★★☆` **CHALLENGING** | Faster snowballs (`1.22×`), slipperier glacier ice, healing needs `28` bones. |
+| **5 · Four-Season Grand Finale** | `★★★★★` **MASTER** | Peak tempo (`1.32×`), carpets sag `1.46×` faster, and the rematch bosses gain **+2 HP**, faster attacks and shorter stun windows. |
+
+**Mastery Badges** reward replaying a level better: `♥ NO-DAMAGE PAW` (no hearts lost), `◆ ALL 3 DIAMONDS`, and `⚡ SPEED ZOOMIE` (cleared under par time). Sõssu always keeps 8 hearts — the challenge comes from faster, denser hazards, not a smaller safety net.
+
 ### Complete 20-Level Campaign Atlas
 
 | Stage | Level Title | Biome | Chapter Role & Highlights |
@@ -261,9 +276,13 @@ Every non-player character in *Sõssu's Adventure* is crafted with crisp dark ou
 ![Plate III — The Grand Bosses](artbook/plate-grand-bosses.png)
 
 #### Mega Robo-Vac *(Chapter 3-4 & Chapter 5-3)*
+> **Rematch tuning:** In Chapter 5-3 it returns as **Mega Robo-Vac Overdrive** with `5 HP` (up from `3`), a faster sweep and a shorter stun window.
+
 An oversized, armored living-room dreadnought built from 3D-shaded gunmetal plates, hazard-striped gold bumpers, dual crimson laser visor eyes, and a gleaming red emergency siren dome on top. Because its armor deflects both stomps and reckless Zoomies dashes (`"BOOF FIRST!"`), Sõssu must stand her ground, unleash her high-pitched **`"BOOF!"`** to short-circuit its sensors, and strike while its siren dome is vulnerable!
 
 #### King Frosty-Bump *(Chapter 4-4 & Chapter 5-4 Grand Finale)*
+> **Rematch tuning:** In Chapter 5-4 he becomes **Grand King Frosty-Bump** with `6 HP` (up from `4`), quicker snowball volleys and a tougher rhythm.
+
 The towering 3-phase Snowman Sovereign of Christmas Snowdrift — sculpted with five-tone winter snow shading, a dapper silk top hat accented with holly berries, a knitted crimson-and-gold scarf, and a giant glossy peppermint candy-cane scepter. Across three escalating phases, he bounds across the Aurora arena and hurls rolling snowballs — testing Sõssu's double-jumps, `BOOF!` timing, and fearless Zoomies strikes to the very last pawprint!
 
 ---
@@ -321,12 +340,14 @@ Great pixel art grows through love, iteration, and honest visual critique. Below
 | :---: | :---: | :---: |
 | ![The TV Critic](../public/assets/story/card-tv-critic.png) | ![Submerged in Leaves](../public/assets/story/card-submerged-leaves.png) | ![The Sinking Carpet](../public/assets/story/card-sinking-carpet.png) |
 
-### Evolution of the Craft (`v1.0` → `v2.1`)
+### Evolution of the Craft (`v1.0` → `v2.3`)
 
 - **`v1.0` – `v1.3` (The Foundation):** Brought the first 3 worlds, Sõssu's core Mario-inspired agility platforming, high-pitched `BOOF!`, Web Audio chiptunes, and full mobile PWA touch support to life.
 - **`v2.0` (Real-Sõssu Redesign & Winter Expansion):** Rebuilt Sõssu directly from real-life photos with her authentic markings, 3-stage cozy idle (`Proud Sit` → `Royal Lounge` → `Curled Sleep`), Zoomies smash combat, Hero Dynamic Zoom Camera, and **World 4: Christmas Snowdrift** with **King Frosty-Bump**.
 - **`v2.0.2` – `v2.0.3` (Unified 16-Bit Art Polish):** Rebuilt the Living Room and Winter backdrops on a crisp `320×180` SNES grid, upgraded every basic boss/enemy/tile to Tier-A pixel craft, perfected `1:1` hero pixel crispness, and crafted museum-grade widescreen story cards for every world.
 - **`v2.1` (The 20-Level Four-Season Campaign & Arcade Polish):** Introduced `"Small Paws. Big Zoomies."`, the 6-slide rotating Title Gallery, the Golden Courtyard Victory Postcard, **Summer Courtyard** and **Twilight Pine Bog**, all **20 handcrafted levels**, and full keyboard + gamepad + touch navigation across every menu.
+- **`v2.2` (Art Book, Audio & Docs):** Added this Official Art Book (also playable in-game from the Title Screen), separate Music and Sound Effects toggles, full-width HD postcard zoom, and the Game Development Vocabulary guide.
+- **`v2.3` (Balance & Difficulty from Real Playtesting):** After a full playthrough, Zoomies was retuned from a spammable `1.35 s` to a tactical `6 s` with skill-based recharge, pit/water respawns became a smooth splash-and-sparkle sequence with an input lockout, and a five-chapter difficulty curve with star ratings and Mastery Badges was added.
 
 ---
 

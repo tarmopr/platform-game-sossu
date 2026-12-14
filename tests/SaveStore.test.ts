@@ -45,5 +45,11 @@ describe('SaveStore persistence', () => {
     expect(reloadedMixed.get().musicMuted).toBe(false);
     expect(reloadedMixed.get().sfxMuted).toBe(true);
     expect(reloadedMixed.get().muted).toBe(false);
+
+    // Mastery badges (No-Damage & Speed Clear) persist cleanly
+    reloadedMixed.recordLevelClear(4, 9800, ['l4-d1'], { noDamage: true, speedClear: true });
+    const reloadedMastery = new SaveStore(mem);
+    expect(reloadedMastery.get().noDamageLevels).toContain(4);
+    expect(reloadedMastery.get().speedClearLevels).toContain(4);
   });
 });

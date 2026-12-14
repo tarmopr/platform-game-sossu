@@ -44,8 +44,8 @@ If you only remember **20 words**, make it these! They cover almost everything y
 | **Coyote Time** | A tiny grace window *after* running off a ledge where pressing Jump still works (named after Wile E. Coyote!). | `100 ms` grace window so running leaps across `"DANGER"` water gaps feel forgiving. |
 | **Jump Buffering** | Remembering a Jump press a split-second *before* landing so you leap the instant your feet touch down. | `120 ms` jump buffer makes consecutive bounces feel snappy with zero lag. |
 | **Variable Jump Height** | Short tap = small hop; holding Jump = full high arc. | Tap `Space` for low hops over mushrooms; hold `Space` to reach upper ledges. |
-| **i-Frames** | *Invulnerability Frames* — brief blinking immunity after taking a hit so you don't lose all HP instantly. | Sõssu blinks safely for `1.2 seconds` after bumping an enemy. |
-| **Cooldown** | Short wait timer before you can use a special power again. | `BOOF!` (`650 ms`) and `Zoomies` (`1400 ms`, refunded `35%` per enemy smash!). |
+| **i-Frames** | *Invulnerability Frames* — brief blinking immunity after taking a hit so you don't lose all HP instantly. | Sõssu blinks safely for `1.2 seconds` after bumping an enemy, and for `1.5 seconds` after respawning from a pit. |
+| **Cooldown** | Short wait timer before you can use a special power again. | `BOOF!` (`650 ms`) and `Zoomies` (a tactical `6 s`, shortened by bones, stomps & smashes — Candy Canes refill it instantly!). |
 
 ### Camera, Audio & Menus
 
@@ -74,6 +74,9 @@ Want to give super-clear feedback right away? Here are real examples inspired di
 | *"World 3's background looks too simple compared to World 1."* | *"Unify the **art direction** and **pixel grid density** across **biomes** so every **parallax backdrop** shares consistent **shading** and detail."* |
 | *"I can't use arrow keys in the menus."* | *"Add full **keyboard focus navigation** with a visible **focus cursor**, `Enter`/`Space` confirm, and `Esc` dismiss across all **modals**."* |
 | *"Let me mute music and sound effects separately."* | *"Split **BGM** and **SFX** into separate **audio buses / gain channels** with independent persistent toggles."* |
+| *"Zoomies feels overpowered — I can use it all the time."* | *"**Nerf** the dash: lengthen the **cooldown** to about `6 s`, and let skillful play (bones, stomps) **recharge** it faster — a classic **risk/reward balance**."* |
+| *"When I fall in water the hero keeps running after respawn."* | *"Add a **respawn sequence** with an **input lockout** (ignore held keys until released) plus **i-frames**, so the player isn't pushed straight back into the hazard."* |
+| *"The game feels the same difficulty all the way through."* | *"Add a **difficulty curve**: scale **enemy speed, projectile cadence and boss HP** per chapter, with clear **pacing** from tutorial-easy to a mastery finale."* |
 | *"The postcard looks tiny when zoomed in."* | *"Serve full-resolution **assets** in the **lightbox** and set **responsive full-width scaling** (`object-fit: contain`) to fill the **modal viewport**."* |
 
 ---
@@ -96,7 +99,7 @@ Have you ever wondered why jumping in classic Nintendo games feels fair and magi
 
 ## Part 4 · Complete A–Z Game Development Glossary (Alphabetical Table)
 
-An alphabetical reference of **65+ commonly used game development terms** explained in plain English with real examples from *Sõssu's Adventure*.
+An alphabetical reference of **80 commonly used game development terms** explained in plain English with real examples from *Sõssu's Adventure*.
 
 | Term | Plain-English Explanation | Example in *Sõssu's Adventure* |
 | :--- | :--- | :--- |
@@ -124,16 +127,18 @@ An alphabetical reference of **65+ commonly used game development terms** explai
 | **Collectible** | Any optional or required item players pick up for score, healing, power-ups, or completion. | Golden Bones (`+100`), 60 Blue Diamonds (`+500`), Heart Treats, Candy Canes, Pink Heart Cushion. |
 | **Collision Detection** | The physics math that checks when two hitboxes overlap or block each other. | Stopping Sõssu from falling through solid tiles or detecting when she stomps a mushroom. |
 | **Combo (Multiplier)** | Performing multiple actions in a row without touching ground or stopping to earn escalating points. | Consecutive airborne enemy stomps or Zoomies smashes (`200 × combo`). |
-| **Cooldown** | A brief recharge timer preventing an ability from being spammed nonstop. | `BOOF!` (`650 ms`) and `Zoomies` (`1400 ms` with `35%` smash refund). |
+| **Cooldown** | A brief recharge timer preventing an ability from being spammed nonstop. | `BOOF!` (`650 ms`) and `Zoomies` (`6 s`, with `-0.4 s` per bone, `-1.0 s` per stomp, `20%` smash refund once per dash). |
 | **Coyote Time** | Brief grace time after stepping off a ledge where the player can still trigger a ground jump. | `100 ms` grace period in `MovementController.ts`. |
 | **Delta Time (`dt`)** | The exact number of milliseconds elapsed since the last frame — keeps physics identical on 60Hz & 120Hz screens! | Every movement & timer in `PlayScene.ts` uses `dtMs` instead of assuming fixed frame speed. |
 | **Depth (Z-Index / Layering)** | The drawing order that decides which graphics appear in front of or behind others. | Sky (`0`) → Platforms → Props → Sõssu → Particles → HUD (`10`) → Pause Overlay (`40`). |
+| **Difficulty Curve** | How quickly a game gets harder over time. A good curve teaches first, then tests, so players stay challenged but not frustrated. | Chapters ramp from `★☆☆☆☆ BREEZY` to `★★★★★ MASTER`: faster enemies, quicker projectiles, faster-sagging carpets and stronger rematch bosses. |
 | **Double Jump** | A second jump performed while already airborne before landing again. | Strictly 1 mid-air Sheltie leap (reset only when paws land on solid platforms). |
 | **Dynamic Camera** | A camera that smoothly adapts zoom or look-ahead based on player speed or action. | Pulls back slightly when Sõssu sprints or triggers Zoomies so you can see further ahead. |
 | **Entity** | Any interactive object living inside a game world (hero, enemy, projectile, platform, crate). | Sõssu, Robo-Vacs, bouncing acorns, sinking carpets, and trampolines. |
 | **Focus Cursor / Focus State** | Visual highlight showing which menu button is currently selected by keyboard or gamepad. | The glowing golden border + `▶` arrow across Title, Level Select, Controls & Pause menus. |
 | **FPS (Frames Per Second)** | How many pictures the game draws every second (`60 FPS` = buttery-smooth classic platformer speed). | *Sõssu's Adventure* targets smooth 60 FPS gameplay, while sprite animations play at `2`–`9 FPS`. |
 | **Frame** | A single still picture in an animation or one update tick of the game loop. | Frame 1–4 of Sõssu's running gallop, or one `update()` cycle at 60 FPS. |
+| **Game Balance (Tuning)** | Adjusting numbers (cooldowns, speeds, health, rewards) until the game feels fair and fun. Done by playtesting, changing one thing, and testing again. | Zoomies was retuned from a spammable `1.35 s` to a tactical `6 s` cooldown after playtesting. |
 | **Game Engine** | The toolkit that handles rendering, physics, audio, scenes, and input so developers focus on gameplay. | **Phaser 3** powers *Sõssu's Adventure* in the browser! |
 | **Game Feel ("Juice")** | Extra sensory polish (particles, squash-and-stretch, sound chimes, hit-stop) that makes controls feel great. | Paw dust puffs, floating `♥` hearts, Zoomies streaks, and bouncy spring pads. |
 | **Game Loop** | The heartbeat of every game: `Read Input → Update Physics & AI → Draw Frame`, repeating 60× per second! | Phaser's `update(time, delta)` loop inside `PlayScene.ts`. |
@@ -142,18 +147,22 @@ An alphabetical reference of **65+ commonly used game development terms** explai
 | **Hitbox / Hurtbox** | **Hitbox** = shape that hits things (like a bark wave or dash); **Hurtbox** = body area that can take damage. | Sõssu's compact `52×48` body box vs. her wider `BOOF!` sonic wave hitbox. |
 | **HUD (Heads-Up Display)** | On-screen gameplay stats & quick controls pinned to the edges of the viewport. | `HudScene.ts`: Portrait, 8 HP Hearts, Bones, Score, Diamonds, Zoom bar, `♪`/`FX`/`||`. |
 | **Idle Animation** | What a character does when the player stops touching the controls. | Sõssu's 3-stage cozy idle: `5s` Proud Sit → `10s` Royal Crossed-Paws Lounge → `15s` Curled Sleep (`ZzZ`). |
-| **i-Frames (Invulnerability Frames)** | Brief period of flashing immunity after getting hurt so you can recover safely. | `1200 ms` of blinking invulnerability after taking enemy or hazard damage. |
+| **i-Frames (Invulnerability Frames)** | Brief period of flashing immunity after getting hurt so you can recover safely. | `1200 ms` of blinking invulnerability after taking enemy or hazard damage (`1500 ms` after a checkpoint respawn). |
 | **Input Buffering** | Storing an early button press for a few milliseconds so it triggers the instant it becomes legal. | `120 ms` jump buffer in `MovementController.ts` before paws touch the floor. |
+| **Input Lockout** | A short moment when the game ignores the player's buttons so something (like a respawn animation) can finish cleanly. | After falling into water, Sõssu ignores input briefly and held direction keys must be released before she moves again. |
 | **Iteration (Iterative Design)** | Making a small version, testing it, listening to feedback, improving it, and repeating! | How *Sõssu's Adventure* evolved from 3 rough worlds in `v1.0` to 20 polished levels & an Art Book in `v2.2`. |
 | **Jump Arc** | The curved path a character traces through the air during a jump, shaped by jump speed & gravity. | Tuned for light-footed Sheltie agility with bone trails guiding players along ideal arcs. |
 | **Knockback** | The brief push backward when a character or enemy gets hit or barked at. | Pushing Sõssu back slightly on damage, or shoving grumpy mushrooms back with `BOOF!`. |
 | **Level Design** | Crafting the layout of platforms, gaps, enemies, pacing, and secrets to create fun challenges. | Placing safe onboarding jumps first in `1-1` before harder trampoline & boss gauntlets in Chapter 5. |
 | **Lightbox** | A modal overlay that displays an image large and centered for close inspection. | The native `<dialog>` HD image zoom viewer inside `public/artbook.html`. |
 | **LocalStorage (Save Persistence)** | Browser storage that remembers player progress and preferences even after closing the tab. | `SaveStore.ts` saves unlocked levels, best score, 60 Blue Diamonds, and Music/SFX mute states. |
+| **Mastery Badge** | An optional reward for playing a level *better* (not just finishing it), which gives replay value. | `♥ NO-DAMAGE PAW`, `◆ ALL 3 DIAMONDS` and `⚡ SPEED ZOOMIE` badges saved per level. |
 | **Modal / Overlay** | A focused pop-up dialog layer shown on top of the active screen. | Pause Menu, Level Select (20 Levels), Controls & Guide, and the in-game Art Book modal. |
 | **Nearest-Neighbor Scaling** | Enlarging pixel art by duplicating exact square pixels without blurring them together. | Keeps every 16-bit tile, sprite, and Art Book showcase plate razor-sharp. |
+| **Nerf / Buff** | **Nerf** = make something weaker or less common; **Buff** = make it stronger. Common words in balance feedback. | Zoomies was *nerfed* (longer cooldown) while Chapter 5 bosses were *buffed* (`+2 HP`). |
 | **NPC (Non-Player Character)** | Any character in the game not controlled by the player (friendly allies or enemies). | Friendly Golden Puppy ♥ and Winter Husky Puppy ♥ waiting near checkpoints. |
 | **One-Way Platform** | A platform you can jump *up* through from underneath and then stand safely on top of. | Floating grassy ledges, garden terraces, and living-room shelves. |
+| **Pacing** | The rhythm of a game or level: when it is calm, when it is intense, and how that changes over time. | Easy onboarding jumps in `1-1`, rising tension through Chapters 2–4, and an intense Chapter 5 finale. |
 | **Palette (Color Palette)** | The curated set of colors chosen for a character or biome so everything harmonizes. | Lavender-peach dusk + glowing lime fireflies for *Twilight Pine Bog*. |
 | **Parallax Scrolling** | Moving background layers at different speeds (`0.18×` vs `1.0×`) to mimic real-world depth. | Clouds & distant pines gliding gently behind the foreground terrain. |
 | **Particle Effect (VFX)** | Tiny short-lived visual sparks (dust, snowflakes, fireflies, hearts, leaves) that bring scenes to life. | Falling winter snow, drifting autumn leaves, glowing bog fireflies, and puppy greeting hearts! |
@@ -164,7 +173,7 @@ An alphabetical reference of **65+ commonly used game development terms** explai
 | **Prototype** | A quick, early playable version built to test whether an idea is fun before making final art. | The initial `v1.0` playable build verifying jump feel before painting 6 biomes & 20 levels. |
 | **PWA (Progressive Web App)** | A web app that can be installed onto a phone's home screen and run full-screen like a native app. | Configured via `manifest.webmanifest`, app icons, landscape lock, and `public/sw.js`. |
 | **QA (Quality Assurance)** | Systematically testing gameplay, menus, edge cases, and visuals before releasing an update. | Running Vitest unit tests + live browser QA screenshots before merging every PR. |
-| **Respawn** | Bringing the player back into the level (usually at the last checkpoint) after falling into a hazard. | Respawning Sõssu safely after splashing into a `"DANGER"` water pit. |
+| **Respawn** | Bringing the player back into the level (usually at the last checkpoint) after falling into a hazard. | Respawning Sõssu after splashing into a `"DANGER"` water pit: a short splash beat, a sparkle drop-in at the checkpoint, and a brief input lockout so held keys can't walk her back into the water. |
 | **Scene** | A self-contained screen or mode of a game managed by the engine. | `BootScene`, `TitleScene`, `StoryCardScene`, `PlayScene`, `HudScene`, and `VictoryScene`. |
 | **SFX (Sound Effects)** | Short audio cues triggered by specific actions to give instant feedback. | Jump boing, high-pitched Sheltie `"yip-boof!"`, bone chime, diamond fanfare, and menu blips. |
 | **Sprite** | A 2D bitmap graphic representing a character, item, prop, or enemy on screen. | Every character and item in `public/assets/sprites/` and `public/assets/items/`. |
@@ -204,6 +213,7 @@ No great game appears perfect on the first try — not even the classics! Every 
 - **Noticing character size:** *"Sõssu looks too small on mobile!"* → led to the **Hero Dynamic Zoom Camera** that zooms in so her expressions shine and pulls back smoothly during fast Zoomies.
 - **Noticing visual consistency:** *"World 3 & 4 look too basic next to World 1 & 2."* → sparked the **Unified 16-Bit Art Overhaul** rebuilding backdrops, bosses, enemies, and tiles onto one cohesive SNES pixel grid.
 - **Noticing tiny physics bugs:** *"I can jump forever in mid-air!"* and *"Sõssu tilts back and forth while sitting!"* → led to strict platform-only **double-jump** checks and rock-steady **3-stage cozy idle animations**.
+- **Playtesting a full run (balance):** *"Zoomies feels overpowered, falling in water keeps me running, and the difficulty never changes."* → led to a **nerfed 6-second Zoomies cooldown** with skill-based recharge, a **smooth respawn with input lockout**, and a **five-chapter difficulty curve** with star ratings and Mastery Badges.
 - **Listening to real-life joy:** Adding **Summer Courtyard trampolines**, **Estonian *raba* twilight bogs**, **separate Music & SFX toggles**, **keyboard menu controls**, and an **in-game Official Art Book**!
 
 > **To every kid or beginner reading this:** The best way to start making games is to **play closely, stay curious, ask "how could this feel even better?", and improve one small piece at a time.** That's literally how real game developers do it! ♥

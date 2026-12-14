@@ -28,11 +28,15 @@ export const PHYSICS_CONFIG = {
   boofDurationMs: 240,
   zoomiesSpeed: 760,
   zoomiesDurationMs: 280,
-  zoomiesCooldownMs: 1350,
-  catChaseCooldownFactor: 0.65,
+  zoomiesCooldownMs: 6000, // Tactical 6.0s recharge (+ bone/stomp/smash bonuses & 100% Candy Cane!)
+  zoomiesBoneRefundMs: 400, // Collecting a Golden Bone shaves 0.4s off Zoomies cooldown
+  zoomiesStompRefundMs: 1000, // Stomping an enemy shaves 1.0s off Zoomies cooldown
+  zoomiesSmashRefundFraction: 0.2, // Capped once per dash (1.2s)
+  catChaseCooldownFactor: 0.8,
   curiosityDelayMs: 450,
   spinDurationMs: 420,
   invulnerableMs: 1200,
+  respawnInvulnerableMs: 1500,
   maxHp: 8,
   bonesPerHeal: 25,
 } as const;

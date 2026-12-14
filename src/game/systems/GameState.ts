@@ -10,6 +10,7 @@ export interface HudSnapshot {
   levelIndex: number;
   levelTitle: string;
   zoomiesReadyRatio: number; // 0..1 (1 = ready)
+  zoomiesJustReady?: boolean;
   hasHeartShield?: boolean;
   muted: boolean;
   musicMuted: boolean;
@@ -30,6 +31,7 @@ export class GameState {
   public bones = 0;
   public score = 0;
   public stompCombo = 0;
+  public tookDamageThisLevel = false;
   public readonly diamondsCollected = new Set<string>();
   public readonly diamondsTotal = 3;
 
@@ -39,14 +41,15 @@ export class GameState {
     this.bones = carryBones;
     this.score = carryScore;
     this.stompCombo = 0;
+    this.tookDamageThisLevel = false;
     this.diamondsCollected.clear();
   }
 
-  public addBone(): { healed: boolean } {
+  public addBone(bonesPerHeal: number = PHYSICS_CONFIG.bonesPerHeal): { healed: boolean } {
     this.bones += 1;
     this.score += 100;
     let healed = false;
-    if (this.bones % PHYSICS_CONFIG.bonesPerHeal === 0 && this.hp < this.maxHp) {
+    if (this.bones % Math.max(1, bonesPerHeal) === 0 && this.hp < this.maxHp) {
       this.hp = Math.min(this.maxHp, this.hp + 1);
       healed = true;
     }
@@ -94,6 +97,9 @@ export class GameState {
       return { isDead: false, shieldBroken: true };
     }
     this.hp = Math.max(0, this.hp - amount);
+    if (amount > 0) {
+      this.tookDamageThisLevel = true;
+    }
     this.stompCombo = 0;
     return { isDead: this.hp <= 0, shieldBroken: false };
   }

@@ -180,7 +180,7 @@ describe('MovementController (Sõssu Mario-feel & Sheltie abilities)', () => {
     expect(friendRes.boofAction).toBe('play-bow');
   });
 
-  it('triggers Zoomies dash burst, respects cooldown, and cools faster when chasing a cat', () => {
+  it('triggers Zoomies dash burst, respects 6s tactical cooldown, and cools faster when chasing a cat', () => {
     const mc = new MovementController();
     const dashRes = mc.step(
       16,
@@ -191,16 +191,18 @@ describe('MovementController (Sõssu Mario-feel & Sheltie abilities)', () => {
     expect(dashRes.isZoomiesActive).toBe(true);
     expect(dashRes.vx).toBe(PHYSICS_CONFIG.zoomiesSpeed);
 
-    // Still on cooldown after 1000ms normally
-    mc.step(1000, idleInput, { grounded: true, chasingCat: false });
+    // Still on cooldown after 4000ms normally (cannot spam every 2s!)
+    const mid = mc.step(4000, idleInput, { grounded: true, chasingCat: false });
     expect(mc.isZoomiesReady()).toBe(false);
+    expect(mid.zoomiesBecameReady).toBe(false);
 
-    // Chasing a cat accelerates remaining cooldown
-    mc.step(300, idleInput, { grounded: true, chasingCat: true });
+    // Chasing a cat accelerates remaining 2000ms cooldown (1.25x -> ~1600ms) and fires zoomiesBecameReady!
+    const done = mc.step(1700, idleInput, { grounded: true, chasingCat: true });
     expect(mc.isZoomiesReady()).toBe(true);
+    expect(done.zoomiesBecameReady).toBe(true);
   });
 
-  it('keeps Zoomies attack grace window active briefly after dash and refunds cooldown on smash', () => {
+  it('caps Zoomies smash refund to once per dash and supports bone/stomp/Candy Cane refills', () => {
     const mc = new MovementController();
     const start = mc.step(16, { ...idleInput, zoomiesPressed: true }, { grounded: true });
     expect(start.isZoomiesAttacking).toBe(true);
@@ -209,7 +211,17 @@ describe('MovementController (Sõssu Mario-feel & Sheltie abilities)', () => {
     mc.step(PHYSICS_CONFIG.zoomiesDurationMs, idleInput, { grounded: true });
     expect(mc.isZoomiesAttacking()).toBe(true);
 
-    // Refunding 100% cooldown (e.g. Peppermint Candy Cane / Husky friend) makes Zoomies ready immediately
+    // Smash refund applies once per dash (20% = 1200ms); second smash in same dash does not stack
+    expect(mc.refundZoomiesOnSmash()).toBe(true);
+    expect(mc.refundZoomiesOnSmash()).toBe(false);
+    expect(mc.isZoomiesReady()).toBe(false);
+
+    // Collecting Golden Bones & stomping enemies trims remaining cooldown
+    mc.refundZoomiesMs(PHYSICS_CONFIG.zoomiesBoneRefundMs);
+    mc.refundZoomiesMs(PHYSICS_CONFIG.zoomiesStompRefundMs);
+    expect(mc.isZoomiesReady()).toBe(false);
+
+    // Refunding 100% cooldown (Peppermint Candy Cane / Husky friend) makes Zoomies ready immediately
     mc.refundZoomiesCooldown(1);
     expect(mc.isZoomiesReady()).toBe(true);
   });

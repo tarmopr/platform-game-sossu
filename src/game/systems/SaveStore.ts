@@ -2,6 +2,8 @@ export interface SaveData {
   unlockedLevel: number;
   bestScore: number;
   diamondsFoundIds: string[];
+  noDamageLevels: number[];
+  speedClearLevels: number[];
   muted: boolean;
   musicMuted: boolean;
   sfxMuted: boolean;
@@ -15,6 +17,8 @@ const DEFAULT_SAVE: SaveData = {
   unlockedLevel: 1,
   bestScore: 0,
   diamondsFoundIds: [],
+  noDamageLevels: [],
+  speedClearLevels: [],
   muted: false,
   musicMuted: false,
   sfxMuted: false,
@@ -51,6 +55,8 @@ export class SaveStore {
     return {
       ...this.cache,
       diamondsFoundIds: [...this.cache.diamondsFoundIds],
+      noDamageLevels: [...this.cache.noDamageLevels],
+      speedClearLevels: [...this.cache.speedClearLevels],
     };
   }
 
@@ -58,11 +64,17 @@ export class SaveStore {
     levelIndex: number,
     score: number,
     diamondIds: Iterable<string>,
+    mastery?: { noDamage?: boolean; speedClear?: boolean },
   ): SaveData {
     const mergedDiamonds = new Set([
       ...this.cache.diamondsFoundIds,
       ...diamondIds,
     ]);
+    const noDamageSet = new Set(this.cache.noDamageLevels);
+    if (mastery?.noDamage) noDamageSet.add(levelIndex);
+    const speedClearSet = new Set(this.cache.speedClearLevels);
+    if (mastery?.speedClear) speedClearSet.add(levelIndex);
+
     this.cache = {
       ...this.cache,
       unlockedLevel: Math.min(
@@ -71,6 +83,8 @@ export class SaveStore {
       ),
       bestScore: Math.max(this.cache.bestScore, Math.floor(score)),
       diamondsFoundIds: Array.from(mergedDiamonds),
+      noDamageLevels: Array.from(noDamageSet).sort((a, b) => a - b),
+      speedClearLevels: Array.from(speedClearSet).sort((a, b) => a - b),
     };
     this.persist();
     return this.get();
@@ -105,15 +119,34 @@ export class SaveStore {
   }
 
   public reset(): void {
-    this.cache = { ...DEFAULT_SAVE, diamondsFoundIds: [] };
+    this.cache = {
+      ...DEFAULT_SAVE,
+      diamondsFoundIds: [],
+      noDamageLevels: [],
+      speedClearLevels: [],
+    };
     this.persist();
   }
 
   private load(): SaveData {
-    if (!this.storage) return { ...DEFAULT_SAVE, diamondsFoundIds: [] };
+    if (!this.storage) {
+      return {
+        ...DEFAULT_SAVE,
+        diamondsFoundIds: [],
+        noDamageLevels: [],
+        speedClearLevels: [],
+      };
+    }
     try {
       const raw = this.storage.getItem(STORAGE_KEY);
-      if (!raw) return { ...DEFAULT_SAVE, diamondsFoundIds: [] };
+      if (!raw) {
+        return {
+          ...DEFAULT_SAVE,
+          diamondsFoundIds: [],
+          noDamageLevels: [],
+          speedClearLevels: [],
+        };
+      }
       const parsed = JSON.parse(raw) as Partial<SaveData>;
       const legacyMuted = Boolean(parsed.muted);
       const musicMuted =
@@ -129,13 +162,24 @@ export class SaveStore {
         diamondsFoundIds: Array.isArray(parsed.diamondsFoundIds)
           ? parsed.diamondsFoundIds.filter((v): v is string => typeof v === 'string')
           : [],
+        noDamageLevels: Array.isArray(parsed.noDamageLevels)
+          ? parsed.noDamageLevels.filter((v): v is number => typeof v === 'number')
+          : [],
+        speedClearLevels: Array.isArray(parsed.speedClearLevels)
+          ? parsed.speedClearLevels.filter((v): v is number => typeof v === 'number')
+          : [],
         muted: musicMuted && sfxMuted,
         musicMuted,
         sfxMuted,
         touchControlsForced: Boolean(parsed.touchControlsForced),
       };
     } catch {
-      return { ...DEFAULT_SAVE, diamondsFoundIds: [] };
+      return {
+        ...DEFAULT_SAVE,
+        diamondsFoundIds: [],
+        noDamageLevels: [],
+        speedClearLevels: [],
+      };
     }
   }
 
