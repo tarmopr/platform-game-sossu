@@ -10,6 +10,7 @@ import {
 } from '../config';
 import { getLevelByIndex, LEVELS } from '../levels';
 import type { CrateDef, EnemyDef, LeafPileDef, LevelData } from '../levels/types';
+import { type DifficultyProfile, getDifficultyProfile } from '../systems/DifficultyCurve';
 import { GameState } from '../systems/GameState';
 import { InputManager } from '../systems/InputManager';
 import { MovementController } from '../systems/MovementController';
@@ -80,6 +81,7 @@ interface ActiveCheckpoint {
  */
 export class PlayScene extends Phaser.Scene {
   private levelData!: LevelData;
+  private difficulty!: DifficultyProfile;
   private worldWidth = GAME_WIDTH;
   private inputManager!: InputManager;
   private movement = new MovementController();
@@ -104,6 +106,10 @@ export class PlayScene extends Phaser.Scene {
   private goalSprite!: Phaser.GameObjects.Image;
 
   private respawnPoint = { x: 88 * S, y: 218 * S };
+  private respawning = false;
+  private respawnLockMs = 0;
+  private requireHorizontalRelease = false;
+  private horizontalReleaseCapMs = 0;
   private invulnMs = 0;
   private catChaseBonusMs = 0;
   private levelElapsedMs = 0;
@@ -136,12 +142,17 @@ export class PlayScene extends Phaser.Scene {
   public init(data?: PlaySceneInitData): void {
     const idx = data?.levelIndex ?? 1;
     this.levelData = getLevelByIndex(idx);
+    this.difficulty = getDifficultyProfile(this.levelData);
     this.worldWidth = this.levelData.width * S;
     this.state.resetForLevel(data?.carryScore ?? 0, data?.carryBones ?? 0);
     this.respawnPoint = {
       x: this.levelData.spawn.x * S,
       y: this.levelData.spawn.y * S,
     };
+    this.respawning = false;
+    this.respawnLockMs = 0;
+    this.requireHorizontalRelease = false;
+    this.horizontalReleaseCapMs = 0;
     this.invulnMs = 0;
     this.catChaseBonusMs = 0;
     this.levelElapsedMs = 0;
@@ -310,6 +321,13 @@ export class PlayScene extends Phaser.Scene {
       return;
     }
 
+    if (this.respawning) {
+      this.updateSinkingCarpets(dtMs);
+      this.updateEnemies(dtMs);
+      this.emitHud(1);
+      return;
+    }
+
     this.levelElapsedMs += dtMs;
     this.invulnMs = Math.max(0, this.invulnMs - dtMs);
     this.catChaseBonusMs = Math.max(0, this.catChaseBonusMs - dtMs);
@@ -364,12 +382,34 @@ export class PlayScene extends Phaser.Scene {
       this.jumpTakeoffCooldownMs <= 0;
     this.groundedOnCarpetFrame = false;
 
-    const stepRes = this.movement.step(dtMs, input, {
+    // Respawn input-lockout & release-safe guard so held keys from a fall never walk Sõssu back into a pit!
+    let effectiveInput = input;
+    if (this.respawnLockMs > 0) {
+      this.respawnLockMs = Math.max(0, this.respawnLockMs - dtMs);
+      effectiveInput = {
+        ...input,
+        moveX: 0,
+        jumpPressed: false,
+        jumpHeld: false,
+        boofPressed: false,
+        zoomiesPressed: false,
+      };
+    } else if (this.requireHorizontalRelease) {
+      this.horizontalReleaseCapMs = Math.max(0, this.horizontalReleaseCapMs - dtMs);
+      if (Math.abs(input.moveX) < 0.05 || this.horizontalReleaseCapMs <= 0) {
+        this.requireHorizontalRelease = false;
+      } else {
+        effectiveInput = { ...input, moveX: 0 };
+      }
+    }
+
+    const stepRes = this.movement.step(dtMs, effectiveInput, {
       grounded,
       nearFriendlyDog: Boolean(nearDogCp),
       nearSecret,
       chasingCat: this.catChaseBonusMs > 0,
       onIce: this.onIceFrame,
+      iceControlScale: this.difficulty.iceControlScale,
     });
     this.onIceFrame = false;
 
@@ -432,6 +472,10 @@ export class PlayScene extends Phaser.Scene {
       this.greetFriendlyDog(nearDogCp);
     }
 
+    if (stepRes.zoomiesBecameReady) {
+      soundEngine.playZoomiesReady();
+    }
+
     if (stepRes.zoomiesStarted) {
       soundEngine.playZoomies();
       this.zoomiesCombo = 0;
@@ -453,7 +497,7 @@ export class PlayScene extends Phaser.Scene {
     this.checkWaterHazards();
     this.checkGoalReached();
 
-    this.emitHud(1 - stepRes.zoomiesCooldownRatio);
+    this.emitHud(1 - stepRes.zoomiesCooldownRatio, stepRes.zoomiesBecameReady);
   }
 
   private buildPlatforms(): void {
@@ -959,7 +1003,9 @@ export class PlayScene extends Phaser.Scene {
           .setDepth(9);
       }
 
-      const maxHp = def.type === 'boss-snowman' ? 4 : def.type === 'mega-robovac' ? 3 : 1;
+      const baseMaxHp = def.type === 'boss-snowman' ? 4 : def.type === 'mega-robovac' ? 3 : 1;
+      const isBossType = def.type === 'boss-snowman' || def.type === 'mega-robovac';
+      const maxHp = isBossType ? baseMaxHp + this.difficulty.bossHpBonus : baseMaxHp;
       const entry: ActiveEnemy = {
         def,
         sprite,
@@ -968,7 +1014,9 @@ export class PlayScene extends Phaser.Scene {
         dir: -1,
         stunMs: 0,
         scaredMs: 0,
-        attackCooldownMs: def.type === 'boss-snowman' ? 1700 : 1400,
+        attackCooldownMs: Math.round(
+          (def.type === 'boss-snowman' ? 1700 : 1400) * this.difficulty.projectileIntervalMult,
+        ),
         lootDropped: false,
         dead: false,
         animPhase: Math.random() * Math.PI * 2,
@@ -1143,7 +1191,11 @@ export class PlayScene extends Phaser.Scene {
         } else if (enemy.def.type === 'cat') {
           this.startleCat(enemy, facing);
         } else {
-          enemy.stunMs = enemy.def.type === 'mega-robovac' ? 2400 : 2100;
+          const baseStun = enemy.def.type === 'mega-robovac' ? 2400 : 2100;
+          enemy.stunMs =
+            enemy.def.type === 'mega-robovac'
+              ? Math.round(baseStun * this.difficulty.bossStunMult)
+              : baseStun;
           enemy.sprite.setVelocityX(facing * 250);
           this.showTimedBubble('behave!', enemy.sprite.x, enemy.sprite.y - 52, 650);
           this.spawnSparkles(enemy.sprite.x, enemy.sprite.y, 4);
@@ -1326,7 +1378,7 @@ export class PlayScene extends Phaser.Scene {
 
       this.zoomiesCombo += 1;
       soundEngine.playZoomiesSmash(this.zoomiesCombo);
-      this.movement.refundZoomiesCooldown(0.35);
+      this.movement.refundZoomiesOnSmash();
       this.cameras.main.shake(70, 0.0035);
       enemy.dead = true;
       enemy.lootIcon?.destroy();
@@ -1375,6 +1427,8 @@ export class PlayScene extends Phaser.Scene {
         return;
       }
 
+      // Skilled stomp shaves 1.0s off Zoomies cooldown!
+      this.movement.refundZoomiesMs(PHYSICS_CONFIG.zoomiesStompRefundMs);
       this.applyEnemyDamage(enemy, false);
       return;
     }
@@ -1462,7 +1516,8 @@ export class PlayScene extends Phaser.Scene {
 
     if (kind === 'bone') {
       soundEngine.playBone();
-      const { healed } = this.state.addBone();
+      const { healed } = this.state.addBone(this.difficulty.bonesPerHeal);
+      this.movement.refundZoomiesMs(PHYSICS_CONFIG.zoomiesBoneRefundMs);
       this.spawnSparkles(x, y, 4);
       if (healed) {
         soundEngine.playDogFriend();
@@ -1555,7 +1610,9 @@ export class PlayScene extends Phaser.Scene {
         snowball: 186,
         'boss-snowman': enemy.hp <= 2 ? 190 : 124,
       };
-      const speed = speedMap[enemy.def.type];
+      const isBossEnemy = enemy.def.type === 'mega-robovac' || enemy.def.type === 'boss-snowman';
+      const speedMult = isBossEnemy ? this.difficulty.bossSpeedMult : this.difficulty.enemySpeedMult;
+      const speed = Math.round(speedMap[enemy.def.type] * speedMult);
       if (s.x <= minX) enemy.dir = 1;
       if (s.x >= maxX) enemy.dir = -1;
 
@@ -1575,7 +1632,8 @@ export class PlayScene extends Phaser.Scene {
         enemy.attackCooldownMs -= dtMs;
         const dist = Phaser.Math.Distance.Between(this.player.x, this.player.y, s.x, s.y);
         if (enemy.attackCooldownMs <= 0 && dist < 760) {
-          enemy.attackCooldownMs = enemy.hp <= 2 ? 1550 : 2200;
+          const baseBossCd = enemy.hp <= 2 ? 1550 : 2200;
+          enemy.attackCooldownMs = Math.round(baseBossCd * this.difficulty.projectileIntervalMult);
           if (bBody.blocked.down || bBody.touching.down) {
             bBody.setVelocityY(enemy.hp <= 2 ? -540 : -390);
           }
@@ -1587,7 +1645,7 @@ export class PlayScene extends Phaser.Scene {
             0,
           ) as Phaser.Physics.Arcade.Sprite;
           snowball.setScale(0.62).setData('kind', 'snowball').setDepth(11);
-          snowball.setVelocity(dirToPlayer * 300, -340);
+          snowball.setVelocity(Math.round(dirToPlayer * 300 * this.difficulty.projectileSpeedMult), -340);
           (snowball.body as Phaser.Physics.Arcade.Body).setGravityY(980);
           this.tweens.add({
             targets: snowball,
@@ -1605,7 +1663,8 @@ export class PlayScene extends Phaser.Scene {
         enemy.attackCooldownMs -= dtMs;
         const dist = Phaser.Math.Distance.Between(this.player.x, this.player.y, s.x, s.y);
         if (enemy.attackCooldownMs <= 0 && dist < 480) {
-          enemy.attackCooldownMs = enemy.def.type === 'squirrel' ? 2300 : 2600;
+          const baseProjCd = enemy.def.type === 'squirrel' ? 2300 : 2600;
+          enemy.attackCooldownMs = Math.round(baseProjCd * this.difficulty.projectileIntervalMult);
           const dirToPlayer = Math.sign(this.player.x - s.x) || -1;
           const projKey = enemy.def.type === 'cat' ? 'proj-yarn' : 'proj-acorn';
           const proj = this.projectiles.create(
@@ -1614,7 +1673,7 @@ export class PlayScene extends Phaser.Scene {
             projKey,
           ) as Phaser.Physics.Arcade.Sprite;
           proj.setDepth(11);
-          proj.setVelocity(dirToPlayer * 270, -360);
+          proj.setVelocity(Math.round(dirToPlayer * 270 * this.difficulty.projectileSpeedMult), -360);
           (proj.body as Phaser.Physics.Arcade.Body).setGravityY(1040);
           this.tweens.add({
             targets: proj,
@@ -1644,7 +1703,8 @@ export class PlayScene extends Phaser.Scene {
       }
 
       if (sc.standingMs > 0) {
-        const sag = Math.min(52, (sc.standingMs / 650) * 52);
+        const sinkThresholdMs = Math.max(360, 650 / this.difficulty.carpetSinkMult);
+        const sag = Math.min(52, (sc.standingMs / sinkThresholdMs) * 52);
         sc.sprite.y = sc.originY + sag;
         (sc.sprite.body as Phaser.Physics.Arcade.Body).updateFromGameObject();
         sc.standingMs = Math.max(0, sc.standingMs - dtMs * 0.45);
@@ -1726,26 +1786,31 @@ export class PlayScene extends Phaser.Scene {
   }
 
   private checkWaterHazards(): void {
+    if (this.respawning || this.levelFinished || this.gameOver) return;
     const fellOffBottom = this.player.y > GAME_HEIGHT + 56;
     const hitWater = this.waterZones.some((z) =>
       Phaser.Geom.Rectangle.Contains(z, this.player.x, this.player.y + 20),
     );
     if (!hitWater && !fellOffBottom) return;
     soundEngine.playSplash();
+    this.cameras.main.shake(95, 0.004);
 
-    for (let i = 0; i < 6; i++) {
+    const splashX = this.player.x;
+    const splashY = Math.min(GAME_HEIGHT - 36, this.player.y);
+    for (let i = 0; i < 8; i++) {
       const sp = this.add
-        .image(this.player.x, GAME_HEIGHT - 44, 'particle-splash')
+        .image(splashX, GAME_HEIGHT - 44, 'particle-splash')
         .setDepth(18);
       this.tweens.add({
         targets: sp,
-        x: sp.x + Phaser.Math.Between(-48, 48),
-        y: sp.y - Phaser.Math.Between(36, 84),
+        x: sp.x + Phaser.Math.Between(-56, 56),
+        y: sp.y - Phaser.Math.Between(42, 92),
         alpha: 0,
-        duration: 420,
+        duration: 460,
         onComplete: () => sp.destroy(),
       });
     }
+    this.showTimedBubble('SPLASH!', splashX, splashY - 46, 480);
 
     const { isDead } = this.state.takeDamage(1);
     if (isDead) {
@@ -1753,10 +1818,51 @@ export class PlayScene extends Phaser.Scene {
       return;
     }
 
-    this.invulnMs = PHYSICS_CONFIG.invulnerableMs;
-    this.player.setPosition(this.respawnPoint.x, this.respawnPoint.y);
+    // Smooth 2-stage respawn: Splash Beat (320ms) -> Sparkle Drop-In at Checkpoint (380ms) -> Release-Safe Lockout!
+    this.respawning = true;
     this.movement.reset();
-    this.showTimedBubble('SPLASH!', this.respawnPoint.x, this.respawnPoint.y - 48, 650);
+    const pBody = this.player.body as Phaser.Physics.Arcade.Body;
+    pBody.setVelocity(0, 0);
+    pBody.enable = false;
+    this.player.setVisible(false);
+    this.shieldAura.setVisible(false);
+    this.winterScarf?.clear();
+
+    this.time.delayedCall(320, () => {
+      if (!this.scene.isActive() || this.gameOver || this.levelFinished) return;
+      const rx = this.respawnPoint.x;
+      const ry = this.respawnPoint.y;
+
+      this.player
+        .setPosition(rx, ry - 48)
+        .setVisible(true)
+        .setAlpha(0)
+        .setScale(0.75)
+        .setAngle(0);
+      this.player.anims.play('sossu-idle', true);
+      this.spawnSparkles(rx, ry - 12, 12);
+
+      this.tweens.add({
+        targets: this.player,
+        y: ry,
+        alpha: 1,
+        scale: 1,
+        duration: 380,
+        ease: 'Back.easeOut',
+        onComplete: () => {
+          if (!this.scene.isActive() || this.gameOver || this.levelFinished) return;
+          pBody.enable = true;
+          pBody.setVelocity(0, 0);
+          this.movement.reset();
+          this.respawning = false;
+          this.respawnLockMs = 240;
+          this.requireHorizontalRelease = true;
+          this.horizontalReleaseCapMs = 1200;
+          this.invulnMs = PHYSICS_CONFIG.respawnInvulnerableMs;
+          this.spawnDust(rx, ry + 42);
+        },
+      });
+    });
   }
 
   private checkGoalReached(): void {
@@ -1778,14 +1884,20 @@ export class PlayScene extends Phaser.Scene {
       this.movement.triggerSheltieSpin(900);
       const bonus = this.state.computeClearBonus(this.levelElapsedMs);
       this.state.addBonusScore(bonus);
+      const clearSeconds = Math.max(1, Math.round(this.levelElapsedMs / 1000));
+      const noDamage = !this.state.tookDamageThisLevel;
+      const speedClear = clearSeconds <= this.difficulty.parSeconds;
       saveStore.recordLevelClear(
         this.levelData.index,
         this.state.score,
         this.state.diamondsCollected,
+        { noDamage, speedClear },
       );
       this.spawnSparkles(this.goalSprite.x, this.goalSprite.y - 32, 16);
       this.emitHud(1);
-      this.time.delayedCall(650, () => this.showLevelClearOverlay(bonus));
+      this.time.delayedCall(650, () =>
+        this.showLevelClearOverlay(bonus, { noDamage, speedClear, clearSeconds }),
+      );
     }
   }
 
@@ -1812,7 +1924,7 @@ export class PlayScene extends Phaser.Scene {
     return false;
   }
 
-  private emitHud(zoomiesReadyRatio: number): void {
+  private emitHud(zoomiesReadyRatio: number, zoomiesJustReady = false): void {
     const boss = this.enemies.find(
       (e) => e.def.type === 'mega-robovac' || e.def.type === 'boss-snowman',
     );
@@ -1823,7 +1935,13 @@ export class PlayScene extends Phaser.Scene {
           Math.abs(this.player.x - boss.sprite.x) <= 720),
     );
     const bossName =
-      boss?.def.type === 'boss-snowman' ? 'KING FROSTY-BUMP' : 'MEGA ROBO-VAC';
+      boss?.def.type === 'boss-snowman'
+        ? this.difficulty.bossHpBonus > 0
+          ? 'GRAND KING FROSTY-BUMP'
+          : 'KING FROSTY-BUMP'
+        : this.difficulty.bossHpBonus > 0
+          ? 'MEGA ROBO-VAC OVERDRIVE'
+          : 'MEGA ROBO-VAC';
     const stagePrefix =
       this.levelData.chapter && this.levelData.stage
         ? `${this.levelData.chapter}-${this.levelData.stage}: ${this.levelData.title}`
@@ -1838,6 +1956,7 @@ export class PlayScene extends Phaser.Scene {
       levelIndex: this.levelData.index,
       levelTitle: stagePrefix,
       zoomiesReadyRatio,
+      zoomiesJustReady,
       hasHeartShield: this.state.hasHeartShield,
       muted: this.musicMuted && this.sfxMuted,
       musicMuted: this.musicMuted,
@@ -1942,13 +2061,21 @@ export class PlayScene extends Phaser.Scene {
     this.game.events.emit(HUD_EVENTS.SHOW_GAME_OVER);
   }
 
-  private showLevelClearOverlay(bonus: number): void {
+  private showLevelClearOverlay(
+    bonus: number,
+    mastery: { noDamage: boolean; speedClear: boolean; clearSeconds: number },
+  ): void {
     this.game.events.emit(HUD_EVENTS.SHOW_WORLD_CLEAR, {
       bones: this.state.bones,
       diamondsFound: this.state.diamondsCollected.size,
       bonus,
       score: this.state.score,
       hasNext: this.levelData.index < LEVELS.length,
+      noDamage: mastery.noDamage,
+      speedClear: mastery.speedClear,
+      clearSeconds: mastery.clearSeconds,
+      difficultyStars: this.difficulty.starsText,
+      difficultyLabel: this.difficulty.label,
     });
   }
 

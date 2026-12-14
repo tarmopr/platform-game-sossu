@@ -63,14 +63,21 @@ All art assets, UI framing, and level themes are anchored to the reference image
 ### 3.3 Zoomies Dash
 - Triggered by `Shift` / `X` / `K` (Gamepad `B` / `RT`, or Touch **Zoomies** button).
 - Opens with a snappy Sheltie hop/spin burst and propels Sõssu forward (`~280 ms` duration) with fluffy white motion-trail afterimages (matching the jump trail style in `gameplay-mockup.jpg`) and brief horizontal momentum across wide gaps.
-- **Cooldown:** `1400 ms` with a subtle HUD readiness indicator (refreshes slightly faster when chasing a startled cat!).
+- **Tactical Cooldown (`6.0 s`):** A deliberate recharge so Zoomies is a strategic tool (saved for wide gaps, Frost-Shrooms, gift crates and enemy clusters) rather than something to spam every jump. A `ZOOM` bar in the HUD fills as it recharges, then **pulses gold with a short chime** the moment it is ready.
+- **Skill-Based Recharge Bonuses:** Good play shortens the wait — each **Golden Bone** shaves `0.4 s`, each **enemy stomp** shaves `1.0 s`, a **Zoomies smash** refunds `20%` (capped at **once per dash**, so enemy clusters cannot be chained endlessly), and **chasing a startled cat** recharges `1.25×` faster.
+- **Instant Refills:** **Peppermint Candy Canes** and the **Winter Husky** friend refill Zoomies to `100%` immediately.
+- **Balance Notes:** The values live in `PHYSICS_CONFIG` (`zoomiesCooldownMs`, `zoomiesBoneRefundMs`, `zoomiesStompRefundMs`, `zoomiesSmashRefundFraction`) so they are easy to tune after playtesting.
 
 ### 3.4 Health, Hazards & Checkpoints
 - **HP Bar:** 8 hearts (matching the mockup: 8 red filled / empty pixel hearts).
 - **Damage & i-Frames:** Taking enemy contact damage deducts 1 heart, applies gentle knockback, and grants `1200 ms` of invulnerability frames (blinking sprite).
-- **Water / Pit Hazards:** Marked with pixel `"Danger"` signs. Falling into water plays a splash effect, deducts 1 heart, and respawns Sõssu at the last safe checkpoint or ledge.
+- **Water / Pit Hazards:** Marked with pixel `"Danger"` signs. Falling into water or off the bottom of the world deducts 1 heart and starts a **smooth respawn sequence** at the last safe checkpoint (or level start):
+  1. **Splash Beat (`~320 ms`):** splash sound, water particles, small camera shake and a `SPLASH!` bubble — Sõssu is hidden and all physics/velocity are cleared so the mistake registers.
+  2. **Sparkle Drop-In (`~380 ms`):** Sõssu fades in with sparkles and drops gently onto the checkpoint with zero velocity.
+  3. **Input Lockout & Release-Safe Guard:** all input is ignored for `~240 ms`, and any *held* direction key must be released (or `1.2 s` must pass) before horizontal movement resumes — so a key still held from the fall can never walk her straight back into the pit.
+  4. **Respawn i-Frames (`1.5 s`):** blinking invulnerability so nearby enemies cannot cheap-shot her on arrival.
 - **Checkpoints & Friendly Dogs:** Mid-level doghouse/flagpole checkpoints — often accompanied by a friendly dog NPC who greets Sõssu with tail wags and hearts (never barked at!) — save respawn position and play a celebratory chime.
-- **Healing:** Collecting every **25 Golden Bones** or picking up rare Heart Treats restores `+1 HP` (up to 8).
+- **Healing:** Collecting enough **Golden Bones** (`25` in Chapters 1–3, rising to `28` in Chapter 4 and `30` in Chapter 5) or picking up rare Heart Treats restores `+1 HP` (up to 8).
 
 ### 3.5 Collectibles & Scoring
 | Collectible | Effect | Points |
@@ -82,9 +89,27 @@ All art assets, UI framing, and level themes are anchored to the reference image
 
 Score displays as a 6-digit zero-padded counter (`SCORE: 004500`).
 
+### 3.6 Progressive Difficulty Curve & Mastery Badges
+
+Difficulty rises gradually across the five chapters (`src/game/systems/DifficultyCurve.ts`) so early levels teach and later levels reward mastery. Each chapter has a star rating shown on the **Story Card**, **Level Select** chapter heading and **World Clear** screen.
+
+| Chapter | Rating | Enemy Speed | Projectile Cadence / Speed | Carpet Sink Speed | Ice Grip | Boss Tuning |
+| :--- | :--- | :---: | :---: | :---: | :---: | :--- |
+| 1 — Sunny Pine & Courtyard | `★☆☆☆☆` BREEZY | `0.88×` | slower / `0.90×` | `0.85×` | normal | — |
+| 2 — Autumn & Twilight Bog | `★★☆☆☆` LIVELY | `1.00×` | baseline | `1.00×` | normal | — |
+| 3 — Living Room Showdown | `★★★☆☆` TRICKY | `1.12×` | faster / `1.08×` | `1.22×` | normal | Mega Robo-Vac `3 HP`, slightly quicker |
+| 4 — Christmas Snowdrift | `★★★★☆` CHALLENGING | `1.22×` | faster / `1.16×` | `1.32×` | slipperier | King Frosty-Bump `4 HP`, quicker |
+| 5 — Four-Season Grand Finale | `★★★★★` MASTER | `1.32×` | fastest / `1.24×` | `1.46×` | slipperiest | Rematch bosses get **+2 HP** (Overdrive `5 HP`, Grand King `6 HP`), faster attacks and shorter stun windows |
+
+- Stage 4 of every chapter adds a small extra speed bump (`+0.04×`).
+- Player health stays at 8 hearts in every chapter (kid-friendly); difficulty comes from faster, denser hazards and tougher bosses rather than from a smaller safety net.
+- **Mastery Badges** (saved per level, shown on the Level Select list and World Clear screen): `♥ NO-DAMAGE PAW` (cleared without losing a heart), `◆ ALL 3 DIAMONDS`, and `⚡ SPEED ZOOMIE` (cleared under the par time: `70 s` normal levels, `95 s` boss levels).
+
 ---
 
 ## 4. Levels & World Progression (v1.0)
+
+> **Note:** This section describes the original v1.0 scope. The game has since grown into a **20-level, 5-chapter, 6-biome campaign** with four boss fights and a progressive difficulty curve — see section 3.6 above, [`ARTBOOK.md`](ARTBOOK.md) for the full level atlas, and [`RELEASELOG.md`](../RELEASELOG.md) for history.
 
 Version 1.0 includes **3 handcrafted levels** inspired directly by the reference art and Sõssu's Sheltie personality, connected by comic story cards:
 
@@ -120,16 +145,16 @@ Version 1.0 includes **3 handcrafted levels** inspired directly by the reference
 
 ### In-Game HUD (Faithful to `gameplay-mockup.jpg`)
 - **Top-Left:** Framed pixel portrait of Sõssu, `HP` label + 8 pixel hearts, `BONES: XX`, `SCORE: XXXXXX`.
-- **Top-Right:** Level Diamond slots (`0/3` filled blue diamonds), compact Zoomies readiness badge, Pause button, and Audio Mute toggle.
+- **Top-Right:** Level Diamond slots (`0/3` filled blue diamonds), `ZOOM` recharge bar (pulses gold when ready), and compact icon buttons: Fullscreen (when supported), **Music** (`♪` / `♪✕`), **Sound Effects** (`FX` / `FX✕`), and Pause (`||`).
 
 ### Screens & Comic Story Cards
-- **Title Screen:** Animated parallax forest scene, Sõssu idle animation, pixel logo, `PLAY`, `LEVEL SELECT`, `CONTROLS`, and mute toggle.
+- **Title Screen:** Animated parallax forest scene, Sõssu idle animation, pixel logo, `PLAY ADVENTURE`, `LEVEL SELECT (20)`, `CONTROLS`, `ART BOOK` (opens the interactive Official Art Book in-game), and separate `BGM` / `SFX` toggles. All menus are fully keyboard-navigable.
 - **Comic Story Cards:** Deep-navy bordered panels decorated with pixel hearts & stars (matching `vignettes-story.jpg`), shown before each level and on victory:
   - *Intro:* **The TV Critic** — Sõssu watches a platformer on TV (`"boof?"`) and bounds into adventure.
   - *Before Level 2:* **Submerged in Leaves** — Sõssu bursts out of autumn foliage (`"! ♥"`).
   - *Before Level 3:* **The Sinking Carpet** — Racing home across the wild living room toward nap time.
   - *Victory:* **Cozy Nap** — Sleeping Sõssu (`ZzZ`) on the rug with full stats (Total Score, Bones, Diamonds `X/9`, Clear Time).
-- **Pause & Game Over Overlays:** Clean pixel-art framed menus (`Resume`, `Restart Level`, `Level Select`, `Toggle Audio`, `Title Screen`).
+- **Pause, Game Over & World Clear Overlays:** Clean pixel-art framed menus with keyboard focus — Pause offers `Resume`, side-by-side `BGM` / `SFX` toggles, `Restart World` and `Title Menu`; World Clear shows difficulty stars, clear time, score breakdown and any earned Mastery Badges.
 
 ---
 
@@ -142,7 +167,8 @@ Version 1.0 includes **3 handcrafted levels** inspired directly by the reference
 | Boof! (Bark Wave) | `Z` / `J` / `F` | `X` (West button) | On-screen **BOOF** button |
 | Zoomies (Dash) | `Shift` / `X` / `K` | `B` (East) / `RT` | On-screen **DASH** button |
 | Pause | `Esc` / `P` | `Start` | Top-right Pause icon |
-| Mute Audio | `M` | — | Top-right Speaker icon |
+| Toggle Music (BGM) | `M` | — | Top-right `♪` icon |
+| Toggle Sound Effects (SFX) | `N` | — | Top-right `FX` icon |
 
 - Touch controls appear automatically on coarse-pointer / touch devices and can also be toggled in the Controls menu.
 - Multi-touch supported (hold direction + tap Jump/Boof/Dash simultaneously).
@@ -153,8 +179,9 @@ Version 1.0 includes **3 handcrafted levels** inspired directly by the reference
 
 Built with a zero-dependency **Web Audio API** retro-modern synthesizer (`src/game/audio/SoundEngine.ts`) so audio never fails due to missing codecs or broken links:
 - **SFX:** Jump boing, stomp bounce, **high-pitched bright Sheltie bark (`"yip-boof!"`)**, happy dog-friend heart chime, startled cat meow/scamper, crow caw/flutter, golden bone sparkle chime, blue diamond fanfare, zoomies whoosh, leaf rustle, water splash, damage yelp, checkpoint bell, level clear jingle, boss defeat fanfare.
-- **BGM:** Three distinct looping chiptune tracks (Pine Forest upbeat melody, Autumn Leaves bouncy groove, Living Room cozy/playful rhythm) + Victory lullaby.
-- Unlocks cleanly on the first user interaction and persists mute preference in `localStorage`.
+- **BGM:** Eight looping chiptune tracks — Title, Pine Forest, Summer Courtyard, Autumn Woods, Twilight Pine Bog, Living Room, Christmas Snowdrift — plus the Victory lullaby. A short `Zoomies ready` chime and retro menu blips round out the UI sounds.
+- **Independent Channels:** Music (`bgmGain`) and Sound Effects (`sfxGain`) run on separate gain buses and can be muted independently (`M` / `N`, Title buttons, HUD icons, Pause menu).
+- Unlocks cleanly on the first user interaction and persists both preferences in `localStorage` (older single-mute saves migrate automatically).
 
 ---
 

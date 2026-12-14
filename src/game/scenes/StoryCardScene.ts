@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { soundEngine } from '../audio/SoundEngine';
 import { PIXEL_FONT } from '../config';
 import { getLevelByIndex } from '../levels';
+import { getDifficultyProfile } from '../systems/DifficultyCurve';
 import { touchControls } from '../ui/TouchControls';
 
 export interface StoryCardInitData {
@@ -35,6 +36,7 @@ export class StoryCardScene extends Phaser.Scene {
     touchControls.setGameplayActive(false);
 
     const level = getLevelByIndex(this.initData.levelIndex);
+    const diff = getDifficultyProfile(level);
     this.cameras.main.setBackgroundColor('#192447');
 
     // Center all Story Card elements around x=0 in rootContainer, positioned at scale.width / 2
@@ -71,15 +73,25 @@ export class StoryCardScene extends Phaser.Scene {
           resolution: 2,
         })
         .setOrigin(0.5),
+      this.add
+        .text(0, 96, `DIFFICULTY: ${diff.starsText}  ${diff.label}`, {
+          fontFamily: PIXEL_FONT,
+          fontSize: '12px',
+          color: diff.accentHex,
+          stroke: '#0d1329',
+          strokeThickness: 5,
+          resolution: 2,
+        })
+        .setOrigin(0.5),
     );
 
-    // Uniform crisp 16:9 widescreen framing across all 4 worlds!
+    // Uniform crisp 16:9 widescreen framing across all 6 biomes!
     const panelW = 624;
     const panelH = 351;
 
     items.push(
-      this.add.rectangle(0, 314, panelW + 16, panelH + 16, 0x0d1329).setStrokeStyle(6, 0xe8f0ff),
-      this.add.image(0, 314, level.storyCardKey).setDisplaySize(panelW, panelH),
+      this.add.rectangle(0, 320, panelW + 16, panelH + 16, 0x0d1329).setStrokeStyle(6, 0xe8f0ff),
+      this.add.image(0, 320, level.storyCardKey).setDisplaySize(panelW, panelH),
     );
 
     items.push(

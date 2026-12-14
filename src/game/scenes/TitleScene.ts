@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { soundEngine } from '../audio/SoundEngine';
 import { GAME_HEIGHT, PIXEL_FONT } from '../config';
 import { CHAPTERS, getLevelsByChapter, LEVELS } from '../levels';
+import { getDifficultyProfile } from '../systems/DifficultyCurve';
 import { formatScore } from '../systems/GameState';
 import { saveStore } from '../systems/SaveStore';
 import { artBookModal } from '../ui/ArtBookModal';
@@ -664,14 +665,20 @@ export class TitleScene extends Phaser.Scene {
 
     const activeChapter = CHAPTERS.find((c) => c.chapter === this.selectedChapter) ?? CHAPTERS[0];
     const chapterLevels = getLevelsByChapter(this.selectedChapter);
+    const chapterDiff = getDifficultyProfile(chapterLevels[0]);
 
     const chapterHeading = this.add
-      .text(cx, cy - 156, activeChapter.fullName.toUpperCase(), {
-        fontFamily: PIXEL_FONT,
-        fontSize: '13px',
-        color: '#b8f7ff',
-        resolution: 2,
-      })
+      .text(
+        cx,
+        cy - 156,
+        `${activeChapter.fullName.toUpperCase()}   ${chapterDiff.starsText} ${chapterDiff.label}`,
+        {
+          fontFamily: PIXEL_FONT,
+          fontSize: '12px',
+          color: chapterDiff.accentHex,
+          resolution: 2,
+        },
+      )
       .setOrigin(0.5);
     items.push(chapterHeading);
 
@@ -705,9 +712,12 @@ export class TitleScene extends Phaser.Scene {
       const diamondsInLevel = save.diamondsFoundIds.filter((id) =>
         id.startsWith(`l${lvl.index}-`),
       ).length;
+      const hasNoDamage = save.noDamageLevels.includes(lvl.index);
+      const hasSpeed = save.speedClearLevels.includes(lvl.index);
+      const masteryBadges = `${hasNoDamage ? '♥' : ''}${hasSpeed ? '⚡' : ''}`;
       const bossTag = lvl.isBossLevel ? ' ★' : '';
       const label = `${lvl.chapter}-${lvl.stage}: ${lvl.title.toUpperCase()}${bossTag}`;
-      const gemLabel = `◆ ${diamondsInLevel}/3`;
+      const gemLabel = `${masteryBadges ? `${masteryBadges} ` : ''}◆ ${diamondsInLevel}/3`;
       const fill = lvl.isBossLevel ? 0x6b2442 : activeChapter.accentColor;
 
       const rect = this.add

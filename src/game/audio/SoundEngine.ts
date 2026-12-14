@@ -570,6 +570,11 @@ class SoundEngine {
     this.tone(660, 880, 0.08, 'triangle', 0.11);
   }
 
+  public playZoomiesReady(): void {
+    this.tone(880, 1046, 0.06, 'triangle', 0.065);
+    this.tone(1175, 1318, 0.09, 'sine', 0.06, 0.055);
+  }
+
   private stopBgmTimer(): void {
     if (this.bgmTimer) {
       clearInterval(this.bgmTimer);
