@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { GAME_HEIGHT, GAME_WIDTH, MAX_GAME_WIDTH } from '../src/game/config';
-import { computeGameViewportSize, shouldShowRotateOverlay } from '../src/game/ui/MobileViewport';
+import {
+  computeCameraFramingProfile,
+  computeGameViewportSize,
+  shouldShowRotateOverlay,
+} from '../src/game/ui/MobileViewport';
+import { resolveSlidingDpadDirection } from '../src/game/ui/TouchControls';
 
 describe('MobileViewport responsive sizing & rotate overlay', () => {
   it('preserves 1280x720 on standard 16:9 screens and portrait windows', () => {
@@ -39,5 +44,40 @@ describe('MobileViewport responsive sizing & rotate overlay', () => {
     expect(
       shouldShowRotateOverlay({ width: 412, height: 915, isTouchDevice: false, dismissed: false }),
     ).toBe(false);
+  });
+
+  it('computes dynamic slim-ground camera framing with zero dark-edge & balanced BG lift across devices', () => {
+    const desktop = computeCameraFramingProfile({ width: 1280, height: 720, isTouchDevice: false });
+    expect(desktop.cameraBottomBound).toBe(660);
+    expect(desktop.bgOffsetY).toBe(0);
+
+    const profiles = [
+      computeCameraFramingProfile({ width: 915, height: 412, isTouchDevice: true }), // Galaxy S26+ (19.5:9)
+      computeCameraFramingProfile({ width: 667, height: 375, isTouchDevice: true }), // iPhone SE (16:9)
+      computeCameraFramingProfile({ width: 1024, height: 768, isTouchDevice: true }), // Tablet (4:3)
+    ];
+
+    for (const p of profiles) {
+      // Never shows black void even at max fastZoom zoom-out
+      expect(p.cameraBottomBound).toBeGreaterThanOrEqual(Math.ceil(GAME_HEIGHT / p.fastZoom));
+      // Ground strip is slimmer than desktop's 660 bound
+      expect(p.cameraBottomBound).toBeLessThan(660);
+      // Background overscan always safely covers the upward horizon lift (zero wrap!)
+      const maxSafeOffset = (GAME_HEIGHT * (p.bgOverscan - 1)) / 2;
+      expect(Math.abs(p.bgOffsetY)).toBeLessThan(maxSafeOffset);
+      expect(p.bgOffsetY).toBeLessThan(0);
+    }
+  });
+
+  it('resolves Sliding D-Pad direction smoothly with center hysteresis', () => {
+    // Track from x=20..180 (width 160, center 100, hysteresis 6.4)
+    expect(resolveSlidingDpadDirection(50, 20, 160, null)).toBe('left');
+    expect(resolveSlidingDpadDirection(150, 20, 160, null)).toBe('right');
+    // Tiny wiggle just past center while moving left stays left (prevents jitter)
+    expect(resolveSlidingDpadDirection(103, 20, 160, 'left')).toBe('left');
+    // Rolling further right cleanly flips to right without lifting
+    expect(resolveSlidingDpadDirection(112, 20, 160, 'left')).toBe('right');
+    // Rolling back left cleanly flips back to left
+    expect(resolveSlidingDpadDirection(88, 20, 160, 'right')).toBe('left');
   });
 });

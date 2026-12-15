@@ -11,6 +11,66 @@ export interface SafeGameInsets {
   right: number;
 }
 
+export interface CameraFramingProfile {
+  baseZoom: number;
+  fastZoom: number;
+  cameraBottomBound: number;
+  bgOverscan: number;
+  bgOffsetY: number;
+}
+
+/**
+ * Computes aspect-ratio-aware camera zoom, slim ground bound, and balanced
+ * background vertical lift so 16:9 phones, 19.5:9 flagships (Galaxy S26+),
+ * and 4:3 tablets all frame the ground at ~16–18% screen height with balanced
+ * sky/foreground scenery and zero black edges on zoom-out.
+ */
+export function computeCameraFramingProfile(opts: {
+  width: number;
+  height: number;
+  isTouchDevice: boolean;
+}): CameraFramingProfile {
+  if (!opts.isTouchDevice) {
+    return {
+      baseZoom: 1.26,
+      fastZoom: 1.12,
+      cameraBottomBound: 660,
+      bgOverscan: 1.0,
+      bgOffsetY: 0,
+    };
+  }
+
+  const aspect = Math.max(1, opts.width) / Math.max(1, opts.height);
+  if (aspect >= 1.9) {
+    // Ultrawide landscape phones (e.g., Samsung Galaxy S26+, iPhone 15/16)
+    return {
+      baseZoom: 1.32,
+      fastZoom: 1.18,
+      cameraBottomBound: 616,
+      bgOverscan: 1.14,
+      bgOffsetY: -36,
+    };
+  }
+  if (aspect >= 1.6) {
+    // Standard 16:9 landscape phones (e.g., iPhone SE)
+    return {
+      baseZoom: 1.28,
+      fastZoom: 1.16,
+      cameraBottomBound: 624,
+      bgOverscan: 1.14,
+      bgOffsetY: -34,
+    };
+  }
+  // Tablets & foldables (4:3 / 3:2)
+  return {
+    baseZoom: 1.24,
+    fastZoom: 1.14,
+    cameraBottomBound: 636,
+    bgOverscan: 1.12,
+    bgOffsetY: -28,
+  };
+}
+
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;

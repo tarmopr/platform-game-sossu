@@ -39,7 +39,7 @@ A modern 16-bit SNES pixel-art 2D side-scrolling platformer starring **Sõssu**,
 - **Progressive Difficulty (`★☆☆☆☆` → `★★★★★`) & Mastery Badges:** Enemy tempo, projectile cadence, sinking-carpet speed, ice slipperiness and boss strength ramp up chapter by chapter — from *Breezy* Chapter 1 to the *Master* Grand Finale (rematch bosses with extra HP) — and every level can earn `♥ NO-DAMAGE PAW`, `◆ ALL 3 DIAMONDS` and `⚡ SPEED ZOOMIE` badges.
 - **Forgiving Respawns:** Falling into water or a pit triggers a short splash beat, a sparkle drop-in at the checkpoint, a brief input lockout (held keys can't walk you straight back in), and `1.5 s` of blinking invulnerability.
 - **Rotating 6-Slide Title Gallery, Story Postcards & Original Chiptunes:** Smooth cross-fading Title Screen gallery, Golden Summer Courtyard Victory Postcard, interactive in-game **Art Book**, and 8 zero-dependency Web Audio chiptune themes.
-- **Play Anywhere:** Full keyboard navigation across every menu and stage (`Arrows`/`WASD` + `Enter`/`Space` + `Esc`), Gamepad, and installable landscape Mobile PWA touch controls.
+- **Play Anywhere (Mobile-First Ergonomics):** Full keyboard navigation across every menu and stage (`Arrows`/`WASD` + `Enter`/`Space` + `Esc`), Gamepad, and installable landscape Mobile PWA touch controls featuring a **unified Sliding D-Pad**, **diagonal Thumb-Arc `JUMP`/`BOOF`/`DASH` cluster** with a live golden Zoomies cooldown ring, **24% Ghost Glass transparency** (zero blur), optional Android micro-haptics, dynamic cross-device scaling (`16:9` / `19.5:9` / `4:3`) with slim-ground & balanced background framing, and customizable **Glass / Size / Haptics** presets in the Controls menu.
 
 ---
 
@@ -47,10 +47,10 @@ A modern 16-bit SNES pixel-art 2D side-scrolling platformer starring **Sõssu**,
 
 | Action | Keyboard | Gamepad | Mobile |
 | :--- | :--- | :--- | :--- |
-| Move | `←` / `→` or `A` / `D` | D-Pad / Left Stick | On-screen Left / Right |
-| Jump / Double Jump | `Space` / `↑` / `W` | `A` | **JUMP** button |
-| Boof! (Bark Wave) | `Z` / `J` / `F` | `X` | **BOOF** button |
-| Zoomies (Smash Dash) | `Shift` / `X` / `K` | `B` / `RT` | **DASH** button |
+| Move | `←` / `→` or `A` / `D` | D-Pad / Left Stick | **Sliding D-Pad** (`◀` / `▶` — roll thumb without lifting) |
+| Jump / Double Jump | `Space` / `↑` / `W` | `A` | Inward **JUMP** button (primary thumb sweet-spot) |
+| Boof! (Bark Wave) | `Z` / `J` / `F` | `X` | Inner-left **BOOF** button |
+| Zoomies (Smash Dash) | `Shift` / `X` / `K` | `B` / `RT` | Upper-right **DASH** button (w/ live cooldown ring) |
 | Menus & Art Book | `Arrows` / `WASD` + `Enter` / `Space` + `Esc` | — | Tap / Touch |
 | Pause / Music / SFX | `Esc` or `P` / `M` (Music) / `N` (SFX) | `Start` | Top-right `||` / `♪` / `FX` icons |
 

@@ -178,57 +178,255 @@ body {
   touch-action: manipulation;
 }
 
-/* Responsive Touch Gamepad Overlay */
+/* Responsive Multi-Touch Gamepad Overlay (v2.4.0 Thumb-Arc + Sliding D-Pad + Ghost Glass) */
 .touch-controls {
+  --ctrl-scale: 1;
+  --ctrl-fill-alpha: 0.24;
+  --ctrl-press-alpha: 0.52;
+  --ctrl-border-alpha: 0.86;
+  --ctrl-text-alpha: 0.94;
+  --ctrl-unit: calc(clamp(54px, 17.5dvh, 84px) * var(--ctrl-scale));
+
   position: fixed;
   inset: auto 0 0 0;
-  padding: 10px max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom))
-    max(16px, env(safe-area-inset-left));
+  padding: 0 max(env(safe-area-inset-right), clamp(14px, 3.2dvw, 38px))
+    max(env(safe-area-inset-bottom), clamp(10px, 2.8dvh, 22px))
+    max(env(safe-area-inset-left), clamp(14px, 3.2dvw, 38px));
   display: none;
   justify-content: space-between;
   align-items: flex-end;
   pointer-events: none;
   z-index: 50;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.touch-controls[data-opacity='ghost'] {
+  --ctrl-fill-alpha: 0.24;
+  --ctrl-press-alpha: 0.5;
+  --ctrl-border-alpha: 0.84;
+  --ctrl-text-alpha: 0.94;
+}
+
+.touch-controls[data-opacity='balanced'] {
+  --ctrl-fill-alpha: 0.44;
+  --ctrl-press-alpha: 0.68;
+  --ctrl-border-alpha: 0.92;
+  --ctrl-text-alpha: 0.98;
+}
+
+.touch-controls[data-opacity='bold'] {
+  --ctrl-fill-alpha: 0.68;
+  --ctrl-press-alpha: 0.86;
+  --ctrl-border-alpha: 0.96;
+  --ctrl-text-alpha: 1;
+}
+
+.touch-controls[data-size='compact'] {
+  --ctrl-scale: 0.88;
+}
+
+.touch-controls[data-size='comfortable'] {
+  --ctrl-scale: 1;
+}
+
+.touch-controls[data-size='large'] {
+  --ctrl-scale: 1.12;
 }
 
 .touch-cluster {
-  display: flex;
-  gap: 10px;
   pointer-events: auto;
 }
 
-.touch-btn {
-  min-width: 56px;
-  min-height: 56px;
-  padding: 0 12px;
-  border-radius: 14px;
-  border: 2px solid rgba(255, 242, 178, 0.85);
-  background: rgba(20, 27, 56, 0.7);
-  color: #ffffff;
-  font-family: var(--pixel-font);
-  font-size: 10px;
-  backdrop-filter: blur(4px);
+/* Unified Sliding D-Pad Pill Track */
+.touch-dpad {
+  position: relative;
+  width: calc(var(--ctrl-unit) * 2.24);
+  height: calc(var(--ctrl-unit) * 0.98);
+  border-radius: 999px;
+  border: 2px solid rgba(255, 242, 178, var(--ctrl-border-alpha));
+  background: rgba(15, 23, 48, var(--ctrl-fill-alpha));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   touch-action: none;
   cursor: pointer;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+  transition: background-color 80ms ease;
 }
 
+.touch-dpad::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+
+.touch-dpad-half {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, var(--ctrl-text-alpha));
+  font-family: var(--pixel-font);
+  font-size: calc(var(--ctrl-unit) * 0.3);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+  border-radius: 999px;
+  transition: background-color 70ms ease, transform 70ms ease;
+  pointer-events: none;
+}
+
+.touch-dpad-half.is-pressed {
+  background: rgba(255, 242, 178, 0.28);
+  transform: scale(0.95);
+}
+
+.touch-dpad-divider {
+  width: 2px;
+  height: 52%;
+  border-left: 1.5px dashed rgba(255, 242, 178, 0.38);
+  pointer-events: none;
+}
+
+/* Right Diagonal Thumb-Arc Action Cluster */
+.touch-right-arc {
+  position: relative;
+  width: calc(var(--ctrl-unit) * 2.86);
+  height: calc(var(--ctrl-unit) * 2.02);
+  pointer-events: none;
+}
+
+.touch-btn {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 50%;
+  border: 2.5px solid rgba(255, 242, 178, var(--ctrl-border-alpha));
+  color: rgba(255, 255, 255, var(--ctrl-text-alpha));
+  font-family: var(--pixel-font);
+  font-size: calc(var(--ctrl-unit) * 0.145);
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.92);
+  touch-action: none;
+  pointer-events: auto;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+  transition: transform 70ms ease, background-color 70ms ease, filter 70ms ease;
+}
+
+/* Generous invisible touch hit-slop around every circular button */
+.touch-btn::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+}
+
+.touch-btn-label {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Primary JUMP — largest target, tucked inward into natural right-thumb sweet-spot */
 .touch-jump {
-  min-width: 68px;
-  min-height: 68px;
-  background: rgba(44, 138, 75, 0.8);
+  width: calc(var(--ctrl-unit) * 1.12);
+  height: calc(var(--ctrl-unit) * 1.12);
+  right: calc(var(--ctrl-unit) * 0.72);
+  bottom: calc(var(--ctrl-unit) * 0.04);
+  font-size: calc(var(--ctrl-unit) * 0.17);
+  background: rgba(46, 204, 113, var(--ctrl-fill-alpha));
+  border-color: rgba(110, 231, 183, var(--ctrl-border-alpha));
 }
 
+.touch-jump.is-pressed {
+  background: rgba(46, 204, 113, var(--ctrl-press-alpha));
+}
+
+/* Secondary BOOF — inner-left lower thumb arc */
 .touch-boof {
-  background: rgba(217, 138, 28, 0.8);
+  width: calc(var(--ctrl-unit) * 0.84);
+  height: calc(var(--ctrl-unit) * 0.84);
+  right: calc(var(--ctrl-unit) * 1.98);
+  bottom: 0;
+  background: rgba(56, 189, 248, var(--ctrl-fill-alpha));
+  border-color: rgba(125, 211, 252, var(--ctrl-border-alpha));
 }
 
+.touch-boof.is-pressed {
+  background: rgba(56, 189, 248, var(--ctrl-press-alpha));
+}
+
+/* Secondary DASH (Zoomies) — upper-right arc with live radial cooldown ring */
 .touch-dash {
-  background: rgba(29, 148, 210, 0.8);
+  width: calc(var(--ctrl-unit) * 0.84);
+  height: calc(var(--ctrl-unit) * 0.84);
+  right: 0;
+  bottom: calc(var(--ctrl-unit) * 0.94);
+  background: rgba(245, 158, 11, var(--ctrl-fill-alpha));
+  border-color: rgba(253, 224, 71, 0.45);
+}
+
+.touch-dash.is-pressed {
+  background: rgba(245, 158, 11, var(--ctrl-press-alpha));
+}
+
+.touch-dash.is-recharging {
+  opacity: 0.72;
+}
+
+.touch-dash.is-ready {
+  box-shadow: 0 0 12px rgba(255, 212, 59, 0.38);
+}
+
+.touch-dash.just-ready {
+  animation: dashReadyPop 360ms ease-out;
+}
+
+@keyframes dashReadyPop {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(255, 212, 59, 0.75);
+  }
+  50% {
+    transform: scale(1.1);
+    box-shadow: 0 0 18px 6px rgba(255, 212, 59, 0.65);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 12px rgba(255, 212, 59, 0.38);
+  }
+}
+
+.dash-cooldown-ring {
+  position: absolute;
+  inset: -4px;
+  width: calc(100% + 8px);
+  height: calc(100% + 8px);
+  transform: rotate(-90deg);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.dash-ring-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.14);
+  stroke-width: 5;
+}
+
+.dash-ring-progress {
+  fill: none;
+  stroke: #ffd43b;
+  stroke-width: 5.5;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 60ms linear;
 }
 
 .touch-btn.is-pressed {
   transform: scale(0.93);
-  filter: brightness(1.2);
+  filter: brightness(1.18);
 }
 
 /* Native In-Game Official Art Book Modal (<dialog closedby="any">) */

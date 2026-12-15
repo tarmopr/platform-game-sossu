@@ -1,3 +1,6 @@
+export type TouchOpacityPreset = 'ghost' | 'balanced' | 'bold';
+export type TouchSizePreset = 'compact' | 'comfortable' | 'large';
+
 export interface SaveData {
   unlockedLevel: number;
   bestScore: number;
@@ -8,6 +11,9 @@ export interface SaveData {
   musicMuted: boolean;
   sfxMuted: boolean;
   touchControlsForced: boolean;
+  touchOpacity: TouchOpacityPreset;
+  touchSize: TouchSizePreset;
+  touchHaptics: boolean;
 }
 
 const STORAGE_KEY = 'sossus-adventure-save-v1';
@@ -23,6 +29,9 @@ const DEFAULT_SAVE: SaveData = {
   musicMuted: false,
   sfxMuted: false,
   touchControlsForced: false,
+  touchOpacity: 'ghost',
+  touchSize: 'comfortable',
+  touchHaptics: true,
 };
 
 export interface StorageLike {
@@ -118,6 +127,21 @@ export class SaveStore {
     this.persist();
   }
 
+  public setTouchOpacity(touchOpacity: TouchOpacityPreset): void {
+    this.cache = { ...this.cache, touchOpacity };
+    this.persist();
+  }
+
+  public setTouchSize(touchSize: TouchSizePreset): void {
+    this.cache = { ...this.cache, touchSize };
+    this.persist();
+  }
+
+  public setTouchHaptics(touchHaptics: boolean): void {
+    this.cache = { ...this.cache, touchHaptics };
+    this.persist();
+  }
+
   public reset(): void {
     this.cache = {
       ...DEFAULT_SAVE,
@@ -172,6 +196,20 @@ export class SaveStore {
         musicMuted,
         sfxMuted,
         touchControlsForced: Boolean(parsed.touchControlsForced),
+        touchOpacity:
+          parsed.touchOpacity === 'ghost' ||
+          parsed.touchOpacity === 'balanced' ||
+          parsed.touchOpacity === 'bold'
+            ? parsed.touchOpacity
+            : 'ghost',
+        touchSize:
+          parsed.touchSize === 'compact' ||
+          parsed.touchSize === 'comfortable' ||
+          parsed.touchSize === 'large'
+            ? parsed.touchSize
+            : 'comfortable',
+        touchHaptics:
+          typeof parsed.touchHaptics === 'boolean' ? parsed.touchHaptics : true,
       };
     } catch {
       return {
