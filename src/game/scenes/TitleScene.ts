@@ -4,7 +4,11 @@ import { GAME_HEIGHT, PIXEL_FONT } from '../config';
 import { CHAPTERS, getLevelsByChapter, LEVELS } from '../levels';
 import { getDifficultyProfile } from '../systems/DifficultyCurve';
 import { formatScore } from '../systems/GameState';
-import { saveStore } from '../systems/SaveStore';
+import {
+  saveStore,
+  type TouchOpacityPreset,
+  type TouchSizePreset,
+} from '../systems/SaveStore';
 import { artBookModal } from '../ui/ArtBookModal';
 import { mobileViewport } from '../ui/MobileViewport';
 import { touchControls } from '../ui/TouchControls';
@@ -57,7 +61,7 @@ export class TitleScene extends Phaser.Scene {
   private activeModalKind: 'none' | 'world' | 'controls' = 'none';
   private selectedChapter: 1 | 2 | 3 | 4 | 5 = 1;
   private worldFocusIndex = 0;
-  private controlsFocusIndex = 1; // Default to CLOSE so Space/Enter or arrows work naturally
+  private controlsFocusIndex = 4; // Default to CLOSE so Space/Enter or arrows work naturally
   private modalFocusItems: FocusableButton[] = [];
   private keyHandler?: (event: KeyboardEvent) => void;
 
@@ -279,7 +283,7 @@ export class TitleScene extends Phaser.Scene {
         onClick: () => {
           soundEngine.unlock();
           soundEngine.playMenuSelect();
-          this.controlsFocusIndex = 1;
+          this.controlsFocusIndex = 4;
           this.openControlsModal();
         },
       },
@@ -471,7 +475,15 @@ export class TitleScene extends Phaser.Scene {
         this.closeModal();
         return;
       }
-      if (isLeft || isRight || isUp || isDown || code === 'Tab') {
+      if (isLeft || isUp) {
+        this.controlsFocusIndex =
+          (this.controlsFocusIndex - 1 + this.modalFocusItems.length) %
+          this.modalFocusItems.length;
+        this.applyFocusStyles(this.modalFocusItems, this.controlsFocusIndex);
+        soundEngine.playMenuMove();
+        return;
+      }
+      if (isRight || isDown || code === 'Tab') {
         this.controlsFocusIndex = (this.controlsFocusIndex + 1) % this.modalFocusItems.length;
         this.applyFocusStyles(this.modalFocusItems, this.controlsFocusIndex);
         soundEngine.playMenuMove();
@@ -811,12 +823,12 @@ export class TitleScene extends Phaser.Scene {
 
     const dimmer = this.add.rectangle(cx, cy, w, GAME_HEIGHT, 0x090e1f, 0.84).setInteractive();
     const bg = this.add
-      .rectangle(cx, cy, 980, 580, 0x141b38, 1)
+      .rectangle(cx, cy, 1020, 624, 0x141b38, 1)
       .setStrokeStyle(5, 0x68f4ff);
     const title = this.add
-      .text(cx, cy - 234, "SÕSSU'S CONTROLS & GUIDE", {
+      .text(cx, cy - 262, "SÕSSU'S CONTROLS & GUIDE", {
         fontFamily: PIXEL_FONT,
-        fontSize: '22px',
+        fontSize: '21px',
         color: '#68f4ff',
         resolution: 2,
       })
@@ -825,12 +837,12 @@ export class TitleScene extends Phaser.Scene {
     const body = this.add
       .text(
         cx,
-        cy - 34,
+        cy - 80,
         [
-          'MOVE:     Arrows / WASD  (Gamepad Stick)',
-          'JUMP:     Space / W / Up (Gamepad A) — Double Jump in mid-air!',
-          'BOOF!:    Z / J / F      (Gamepad X) — High-pitched Sheltie bark',
-          'ZOOMIES:  Shift / X / K  (Gamepad B) — Smash enemies & crates!',
+          'MOVE:     Arrows / WASD  (Mobile: Sliding D-Pad — roll thumb!)',
+          'JUMP:     Space / W / Up (Mobile: Inward JUMP — Double Jump!)',
+          'BOOF!:    Z / J / F      (Mobile: Inner-left BOOF bark)',
+          'ZOOMIES:  Shift / X / K  (Mobile: Upper-right DASH w/ ring)',
           'AUDIO:    M (Toggle Music) / N (Toggle SFX)',
           'MENUS:    Arrows / WASD + Enter / Space + Esc',
           '',
@@ -842,26 +854,39 @@ export class TitleScene extends Phaser.Scene {
         ].join('\n'),
         {
           fontFamily: PIXEL_FONT,
-          fontSize: '13px',
+          fontSize: '12px',
           color: '#f2f7ff',
           align: 'left',
-          lineSpacing: 13,
+          lineSpacing: 11,
           resolution: 2,
         },
       )
       .setOrigin(0.5);
 
-    const touchForced = saveStore.get().touchControlsForced;
+    const saved = saveStore.get();
+    const opacityOrder: TouchOpacityPreset[] = ['ghost', 'balanced', 'bold'];
+    const opacityLabels: Record<TouchOpacityPreset, string> = {
+      ghost: 'GHOST 24%',
+      balanced: 'MED 45%',
+      bold: 'BOLD 70%',
+    };
+    const sizeOrder: TouchSizePreset[] = ['compact', 'comfortable', 'large'];
+    const sizeLabels: Record<TouchSizePreset, string> = {
+      compact: 'COMPACT',
+      comfortable: 'NORMAL',
+      large: 'LARGE',
+    };
+
     const { container: touchBtn, focusable: touchFocus } = this.makeFocusableButton(
-      cx - 180,
-      cy + 204,
-      360,
-      `TOUCH UI: ${touchForced ? 'ON' : 'AUTO'}`,
+      cx - 320,
+      cy + 148,
+      290,
+      `TOUCH UI: ${saved.touchControlsForced ? 'ON' : 'AUTO'}`,
       0x243466,
       () => {
         soundEngine.playMenuSelect();
-        const next = !saveStore.get().touchControlsForced;
-        saveStore.setTouchControlsForced(next);
+        saveStore.setTouchControlsForced(!saveStore.get().touchControlsForced);
+        touchControls.applyUserSettings();
         this.controlsFocusIndex = 0;
         this.openControlsModal();
       },
@@ -871,15 +896,20 @@ export class TitleScene extends Phaser.Scene {
       },
     );
 
-    const { container: closeBtn, focusable: closeFocus } = this.makeFocusableButton(
-      cx + 220,
-      cy + 204,
-      240,
-      'CLOSE',
-      0x5c2b3d,
+    const { container: opacityBtn, focusable: opacityFocus } = this.makeFocusableButton(
+      cx,
+      cy + 148,
+      310,
+      `GLASS: ${opacityLabels[saved.touchOpacity]}`,
+      0x243466,
       () => {
-        soundEngine.playMenuMove();
-        this.closeModal();
+        soundEngine.playMenuSelect();
+        const cur = saveStore.get().touchOpacity;
+        const next = opacityOrder[(opacityOrder.indexOf(cur) + 1) % opacityOrder.length];
+        saveStore.setTouchOpacity(next);
+        touchControls.applyUserSettings();
+        this.controlsFocusIndex = 1;
+        this.openControlsModal();
       },
       () => {
         this.controlsFocusIndex = 1;
@@ -887,8 +917,64 @@ export class TitleScene extends Phaser.Scene {
       },
     );
 
+    const { container: sizeBtn, focusable: sizeFocus } = this.makeFocusableButton(
+      cx + 320,
+      cy + 148,
+      290,
+      `SIZE: ${sizeLabels[saved.touchSize]}`,
+      0x243466,
+      () => {
+        soundEngine.playMenuSelect();
+        const cur = saveStore.get().touchSize;
+        const next = sizeOrder[(sizeOrder.indexOf(cur) + 1) % sizeOrder.length];
+        saveStore.setTouchSize(next);
+        touchControls.applyUserSettings();
+        this.controlsFocusIndex = 2;
+        this.openControlsModal();
+      },
+      () => {
+        this.controlsFocusIndex = 2;
+        this.applyFocusStyles(this.modalFocusItems, this.controlsFocusIndex);
+      },
+    );
+
+    const { container: hapticsBtn, focusable: hapticsFocus } = this.makeFocusableButton(
+      cx - 170,
+      cy + 216,
+      300,
+      `HAPTICS: ${saved.touchHaptics ? 'ON' : 'OFF'}`,
+      0x243466,
+      () => {
+        soundEngine.playMenuSelect();
+        saveStore.setTouchHaptics(!saveStore.get().touchHaptics);
+        touchControls.applyUserSettings();
+        this.controlsFocusIndex = 3;
+        this.openControlsModal();
+      },
+      () => {
+        this.controlsFocusIndex = 3;
+        this.applyFocusStyles(this.modalFocusItems, this.controlsFocusIndex);
+      },
+    );
+
+    const { container: closeBtn, focusable: closeFocus } = this.makeFocusableButton(
+      cx + 170,
+      cy + 216,
+      260,
+      'CLOSE',
+      0x5c2b3d,
+      () => {
+        soundEngine.playMenuMove();
+        this.closeModal();
+      },
+      () => {
+        this.controlsFocusIndex = 4;
+        this.applyFocusStyles(this.modalFocusItems, this.controlsFocusIndex);
+      },
+    );
+
     const hint = this.add
-      .text(cx, cy + 260, '←/→ SELECT   ENTER/SPACE CONFIRM   ESC CLOSE', {
+      .text(cx, cy + 278, '←/→/↑/↓ SELECT   ENTER/SPACE CONFIRM   ESC CLOSE', {
         fontFamily: PIXEL_FONT,
         fontSize: '10px',
         color: '#9cb3e0',
@@ -896,9 +982,20 @@ export class TitleScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
 
-    this.modalFocusItems.push(touchFocus, closeFocus);
+    this.modalFocusItems.push(touchFocus, opacityFocus, sizeFocus, hapticsFocus, closeFocus);
     this.modal = this.add
-      .container(0, 0, [dimmer, bg, title, body, touchBtn, closeBtn, hint])
+      .container(0, 0, [
+        dimmer,
+        bg,
+        title,
+        body,
+        touchBtn,
+        opacityBtn,
+        sizeBtn,
+        hapticsBtn,
+        closeBtn,
+        hint,
+      ])
       .setDepth(30);
     this.controlsFocusIndex = Math.max(
       0,

@@ -51,5 +51,18 @@ describe('SaveStore persistence', () => {
     const reloadedMastery = new SaveStore(mem);
     expect(reloadedMastery.get().noDamageLevels).toContain(4);
     expect(reloadedMastery.get().speedClearLevels).toContain(4);
+
+    // Mobile ergonomics presets default cleanly & persist across reloads
+    expect(reloadedMastery.get().touchOpacity).toBe('ghost');
+    expect(reloadedMastery.get().touchSize).toBe('comfortable');
+    expect(reloadedMastery.get().touchHaptics).toBe(true);
+
+    reloadedMastery.setTouchOpacity('balanced');
+    reloadedMastery.setTouchSize('large');
+    reloadedMastery.setTouchHaptics(false);
+    const reloadedTouch = new SaveStore(mem);
+    expect(reloadedTouch.get().touchOpacity).toBe('balanced');
+    expect(reloadedTouch.get().touchSize).toBe('large');
+    expect(reloadedTouch.get().touchHaptics).toBe(false);
   });
 });

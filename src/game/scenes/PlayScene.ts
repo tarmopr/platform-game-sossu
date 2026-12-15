@@ -15,7 +15,11 @@ import { GameState } from '../systems/GameState';
 import { InputManager } from '../systems/InputManager';
 import { MovementController } from '../systems/MovementController';
 import { saveStore } from '../systems/SaveStore';
-import { mobileViewport } from '../ui/MobileViewport';
+import {
+  computeCameraFramingProfile,
+  mobileViewport,
+  type CameraFramingProfile,
+} from '../ui/MobileViewport';
 import { touchControls } from '../ui/TouchControls';
 import { HUD_EVENTS } from './HudScene';
 
@@ -121,6 +125,13 @@ export class PlayScene extends Phaser.Scene {
   private zoomiesCombo = 0;
   private onIceFrame = false;
   private currentCamZoom = 1.26;
+  private cameraFraming: CameraFramingProfile = {
+    baseZoom: 1.26,
+    fastZoom: 1.12,
+    cameraBottomBound: 660,
+    bgOverscan: 1.0,
+    bgOffsetY: 0,
+  };
   private paused = false;
   private levelFinished = false;
   private gameOver = false;
@@ -163,7 +174,14 @@ export class PlayScene extends Phaser.Scene {
     this.sleepZzzTimerMs = 0;
     this.zoomiesCombo = 0;
     this.onIceFrame = false;
-    this.currentCamZoom = mobileViewport.isTouchDevice() ? 1.34 : 1.26;
+    const isTouch = mobileViewport.isTouchDevice() || saveStore.get().touchControlsForced;
+    const vp = mobileViewport.getViewportDimensions();
+    this.cameraFraming = computeCameraFramingProfile({
+      width: vp.width,
+      height: vp.height,
+      isTouchDevice: isTouch,
+    });
+    this.currentCamZoom = this.cameraFraming.baseZoom;
     this.paused = false;
     this.levelFinished = false;
     this.gameOver = false;
@@ -191,11 +209,11 @@ export class PlayScene extends Phaser.Scene {
     touchControls.mount((partial) => this.inputManager.setTouchState(partial));
     touchControls.setGameplayActive(true);
 
-    // Seamless 2560x720 HD parallax backdrop centered around camera zoom origin
+    // Seamless 2560x720 HD parallax backdrop with balanced vertical lift on mobile
     this.bgTile = this.add
       .tileSprite(
         this.scale.width / 2,
-        GAME_HEIGHT / 2,
+        GAME_HEIGHT / 2 + this.cameraFraming.bgOffsetY / this.currentCamZoom,
         this.scale.width,
         GAME_HEIGHT,
         this.levelData.backgroundKey,
@@ -205,11 +223,25 @@ export class PlayScene extends Phaser.Scene {
       .setDepth(0);
 
     const handleResize = (gameSize: Phaser.Structs.Size) => {
-      if (this.bgTile?.active) {
-        this.bgTile.setPosition(gameSize.width / 2, GAME_HEIGHT / 2);
-        this.bgTile.setSize(gameSize.width, GAME_HEIGHT);
+      const isTouch = mobileViewport.isTouchDevice() || saveStore.get().touchControlsForced;
+      const dims = mobileViewport.getViewportDimensions();
+      this.cameraFraming = computeCameraFramingProfile({
+        width: dims.width,
+        height: dims.height,
+        isTouchDevice: isTouch,
+      });
+      if (this.cameras.main) {
+        this.cameras.main.setViewport(0, 0, gameSize.width, gameSize.height);
+        this.cameras.main.setBounds(0, 0, this.worldWidth, this.cameraFraming.cameraBottomBound);
       }
-      this.cameras.main?.setViewport(0, 0, gameSize.width, gameSize.height);
+      if (this.bgTile?.active) {
+        this.bgTile.setPosition(
+          gameSize.width / 2,
+          GAME_HEIGHT / 2 + this.cameraFraming.bgOffsetY / this.currentCamZoom,
+        );
+        this.bgTile.setSize(gameSize.width, GAME_HEIGHT);
+        this.bgTile.setScale(this.cameraFraming.bgOverscan / this.currentCamZoom);
+      }
     };
     this.scale.on(Phaser.Scale.Events.RESIZE, handleResize);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
@@ -249,14 +281,13 @@ export class PlayScene extends Phaser.Scene {
       this.damagePlayer();
     });
 
-    // Hero Camera vertical bounds (0..660 = 660px > 643px at 1.12x zoom):
-    // Zero dark edge on zoom-out, while bottom landing platforms (y=528) stay 100% visible even when jumping high!
-    this.cameras.main.setBounds(0, 0, this.worldWidth, 660);
+    // Dynamic aspect-aware camera bounds: keeps slim ~16.5% ground on mobile & zero dark edge on zoom-out
+    this.cameras.main.setBounds(0, 0, this.worldWidth, this.cameraFraming.cameraBottomBound);
     this.cameras.main.setZoom(this.currentCamZoom);
     this.cameras.main.startFollow(this.player, true, 0.14, 0.08);
     this.cameras.main.setDeadzone(80, 180);
     this.cameras.main.setFollowOffset(0, 36);
-    this.bgTile.setScale(1 / this.currentCamZoom);
+    this.bgTile.setScale(this.cameraFraming.bgOverscan / this.currentCamZoom);
 
     // Crisp HD speech / curiosity bubble
     this.bubbleText = this.add
@@ -418,15 +449,14 @@ export class PlayScene extends Phaser.Scene {
     }
 
     // Dynamic Hero Camera Zoom: prominent close-up while trotting/idling, smooth zoom-out while sprinting, Zoomies, or jumping high!
-    const isTouch = mobileViewport.isTouchDevice();
-    const baseZoom = isTouch ? 1.34 : 1.26;
-    const fastZoom = isTouch ? 1.16 : 1.12;
+    const { baseZoom, fastZoom, bgOverscan, bgOffsetY } = this.cameraFraming;
     const wantsWideView =
       stepRes.isZoomiesActive || Math.abs(stepRes.vx) > 350 || this.player.y < 330;
     const targetZoom = wantsWideView ? fastZoom : baseZoom;
     this.currentCamZoom += (targetZoom - this.currentCamZoom) * Math.min(1, dtMs / 260);
     this.cameras.main.setZoom(this.currentCamZoom);
-    this.bgTile.setScale(1 / this.currentCamZoom);
+    this.bgTile.setScale(bgOverscan / this.currentCamZoom);
+    this.bgTile.y = GAME_HEIGHT / 2 + bgOffsetY / this.currentCamZoom;
     this.bgTile.tilePositionX = this.cameras.main.scrollX * 0.18;
 
     if (stepRes.jumped) {
@@ -1925,6 +1955,7 @@ export class PlayScene extends Phaser.Scene {
   }
 
   private emitHud(zoomiesReadyRatio: number, zoomiesJustReady = false): void {
+    touchControls.setZoomiesState(zoomiesReadyRatio, zoomiesJustReady);
     const boss = this.enemies.find(
       (e) => e.def.type === 'mega-robovac' || e.def.type === 'boss-snowman',
     );
