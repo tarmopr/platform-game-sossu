@@ -132,7 +132,7 @@ export class TitleScene extends Phaser.Scene {
     let queuedLazy = 0;
     for (const asset of IMAGE_ASSETS) {
       if (!this.textures.exists(asset.key)) {
-        this.load.image(asset.key, asset.path);
+        this.load.image(asset.key, `${asset.path}?v=${GAME_VERSION}`);
         queuedLazy += 1;
       }
     }

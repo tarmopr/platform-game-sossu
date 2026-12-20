@@ -6,6 +6,11 @@ All notable features shipped to **Sõssu's Adventure** are recorded here, organi
 
 ---
 
+## [v3.5.2] — Automatic Versioned Asset Cache-Busting (`fix/cache-bust-hd-slides-v3.5.2`)
+- **Zero Stale Image Cache (`BootScene.ts`, `TitleScene.ts`, `public/artbook.html`):** Appended `?v=${GAME_VERSION}` to loaded image URLs in `BootScene`/`TitleScene` and `?v=3.5.2` on the updated HD Autumn Woods & Living Room postcards in `public/artbook.html`, forcing browsers and Service Workers to immediately display the re-rendered HD `v3.5.1` title slides on first refresh.
+
+---
+
 ## [v3.5.1] — Re-Rendered Ultra-Crisp HD Title Slides for Autumn Woods & Living Room (`art/hd-title-slides-v3.5.1`)
 - **Consistent 16-Bit HD Pixel Density (`public/assets/bg/title-slide-autumn.png`, `public/assets/bg/title-slide-living.png`):** Re-rendered Slide 4 (*Autumn Woods*) and Slide 5 (*Cozy Nordic Living Room*) at `1280×720` using `title-slide-bog.png` as the pixel-density & shading reference so all 6 Title Screen backdrops (and the Art Book HD Story Postcards!) share identical crisp detail.
 - **Auto-Synced `sw.js` Verified:** `dist/sw.js` automatically bumped to `sossu-adventure-v3.5.1` with zero manual edits.
