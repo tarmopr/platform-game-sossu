@@ -6,6 +6,15 @@ All notable features shipped to **Sõssu's Adventure** are recorded here, organi
 
 ---
 
+## [v3.4.0] — Tabbed Controls & Settings Modal (`feat/tabbed-options-v3.4.0`)
+- **Clean 4-Tab Organization (`TitleScene.ts`):** Reorganized the crowded 12-button Controls modal into four spacious tabs mirroring Level Select's exact navigation (`←`/`→` switch tabs, `↑`/`↓` select option, `Enter`/`Space` confirm, `Esc` close):
+  - **`CONTROLS`:** Clean, spacious How-to-Play guide (Keyboard / Gamepad / Mobile swipe-down & Thumb-Arc gestures + tips).
+  - **`PLAY & STYLE`:** Cozy Wardrobe `OUTFIT` (with unlock requirement note), `ASSIST MODE`, `SCREEN SHAKE`, and `GHOST`.
+  - **`AUDIO`:** Independent `MUSIC (BGM)` mute/volume and `SFX` mute/volume.
+  - **`TOUCH` (`TOUCH (MOBILE)` on desktop):** `TOUCH UI`, `GLASS`, `SIZE`, `DOWN BTN`, and `HAPTICS` cleanly separated from PC controls.
+
+---
+
 ## [v3.3.1] — Mobile Drop-Through & Fluffy Pounce Controls (`feat/mobile-down-controls-v3.3.1`)
 - **Swipe-Down Gesture on Sliding D-Pad (`TouchControls.ts`, `styles.css`):** Dragging your left thumb downward (`≥ 22 px` or to the bottom edge) triggers `down: true` for **One-Way Platform Drop-Through** (grounded) and **Fluffy Pounce** (mid-air), paired with a subtle glowing **`▾`** cue at the bottom center of the D-Pad pill.
 - **Optional Dedicated `▼` Button Toggle (`SaveStore.ts`, `TitleScene.ts`, `TouchControls.ts`):** Added **`DOWN BTN: OFF / ON`** in **Controls, Wardrobe & Options** to show a compact Ghost Glass circular **`▼`** button above the Sliding D-Pad for players who prefer an explicit tap button.

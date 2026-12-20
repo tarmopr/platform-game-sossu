@@ -63,8 +63,9 @@ export class TitleScene extends Phaser.Scene {
   private modal?: Phaser.GameObjects.Container;
   private activeModalKind: 'none' | 'world' | 'controls' = 'none';
   private selectedChapter: 1 | 2 | 3 | 4 | 5 = 1;
+  private selectedOptionsTab: 'controls' | 'style' | 'audio' | 'touch' = 'controls';
   private worldFocusIndex = 0;
-  private controlsFocusIndex = 11; // Default to CLOSE so Space/Enter or arrows work naturally
+  private controlsFocusIndex = 0;
   private modalFocusItems: FocusableButton[] = [];
   private keyHandler?: (event: KeyboardEvent) => void;
 
@@ -312,7 +313,8 @@ export class TitleScene extends Phaser.Scene {
         onClick: () => {
           soundEngine.unlock();
           soundEngine.playMenuSelect();
-          this.controlsFocusIndex = 11;
+          this.selectedOptionsTab = 'controls';
+          this.controlsFocusIndex = 0;
           this.openControlsModal();
         },
       },
@@ -499,14 +501,36 @@ export class TitleScene extends Phaser.Scene {
       return;
     }
 
-    // 3. Controls & Guide modal navigation
+    // 3. Tabbed Controls & Settings modal navigation (←/→ switch tabs, ↑/↓ pick option)
     if (this.activeModalKind === 'controls') {
       if (isBack) {
         soundEngine.playMenuMove();
         this.closeModal();
         return;
       }
-      if (isLeft || isUp) {
+      const tabs: Array<'controls' | 'style' | 'audio' | 'touch'> = [
+        'controls',
+        'style',
+        'audio',
+        'touch',
+      ];
+      if (isLeft) {
+        const idx = tabs.indexOf(this.selectedOptionsTab);
+        this.selectedOptionsTab = tabs[(idx - 1 + tabs.length) % tabs.length];
+        this.controlsFocusIndex = 0;
+        soundEngine.playMenuMove();
+        this.openControlsModal();
+        return;
+      }
+      if (isRight) {
+        const idx = tabs.indexOf(this.selectedOptionsTab);
+        this.selectedOptionsTab = tabs[(idx + 1) % tabs.length];
+        this.controlsFocusIndex = 0;
+        soundEngine.playMenuMove();
+        this.openControlsModal();
+        return;
+      }
+      if (isUp) {
         this.controlsFocusIndex =
           (this.controlsFocusIndex - 1 + this.modalFocusItems.length) %
           this.modalFocusItems.length;
@@ -514,7 +538,7 @@ export class TitleScene extends Phaser.Scene {
         soundEngine.playMenuMove();
         return;
       }
-      if (isRight || isDown || code === 'Tab') {
+      if (isDown || code === 'Tab') {
         this.controlsFocusIndex = (this.controlsFocusIndex + 1) % this.modalFocusItems.length;
         this.applyFocusStyles(this.modalFocusItems, this.controlsFocusIndex);
         soundEngine.playMenuMove();
@@ -867,40 +891,59 @@ export class TitleScene extends Phaser.Scene {
 
     const dimmer = this.add.rectangle(cx, cy, w, GAME_HEIGHT, 0x090e1f, 0.84).setInteractive();
     const bg = this.add
-      .rectangle(cx, cy, 1080, 656, 0x141b38, 1)
+      .rectangle(cx, cy, 1020, 616, 0x141b38, 1)
       .setStrokeStyle(5, 0x68f4ff);
     const title = this.add
-      .text(cx, cy - 284, "SÕSSU'S CONTROLS, WARDROBE & OPTIONS", {
+      .text(cx, cy - 266, 'CONTROLS & SETTINGS', {
         fontFamily: PIXEL_FONT,
-        fontSize: '19px',
+        fontSize: '21px',
         color: '#68f4ff',
         resolution: 2,
       })
       .setOrigin(0.5);
 
-    const body = this.add
-      .text(
-        cx,
-        cy - 144,
-        [
-          'MOVE:     Arrows / WASD  |  ↓ / S: Drop-Through / Air Fluffy Pounce!',
-          'JUMP:     Space / W / Up |  BOOF!: Z / J / F  |  ZOOMIES: Shift / X / K',
-          'AUDIO:    M (Music Mute) / N (SFX Mute)  |  MENUS: Arrows + Enter + Esc',
-          '',
-          '• Hold still near hidden gems for golden Sniff-Trail scent sparkles!',
-          '• Collect Blue Diamonds & Badges to unlock Cozy Wardrobe outfits!',
-          '• Ghost Sõssu replays your personal-best speedrun on every stage!',
-        ].join('\n'),
-        {
+    const items: Phaser.GameObjects.GameObject[] = [dimmer, bg, title];
+
+    // 4 Clean Tabs across the top (identical interaction pattern to Level Select!)
+    const tabDefs: Array<{
+      id: 'controls' | 'style' | 'audio' | 'touch';
+      label: string;
+      accent: number;
+    }> = [
+      { id: 'controls', label: 'CONTROLS', accent: 0x2c8a4b },
+      { id: 'style', label: 'PLAY & STYLE', accent: 0x4f2c6e },
+      { id: 'audio', label: 'AUDIO', accent: 0x1e5c7a },
+      {
+        id: 'touch',
+        label: mobileViewport.isTouchDevice() ? 'TOUCH' : 'TOUCH (MOBILE)',
+        accent: 0x8a5a1c,
+      },
+    ];
+
+    tabDefs.forEach((t, idx) => {
+      const tx = cx - 348 + idx * 232;
+      const ty = cy - 208;
+      const isSelected = t.id === this.selectedOptionsTab;
+      const tabRect = this.add
+        .rectangle(tx, ty, 220, 44, isSelected ? t.accent : 0x1d274d)
+        .setStrokeStyle(isSelected ? 4 : 2, isSelected ? 0xffe869 : 0x6f86b8)
+        .setInteractive({ useHandCursor: true });
+      const tabTxt = this.add
+        .text(tx, ty, t.label, {
           fontFamily: PIXEL_FONT,
-          fontSize: '11px',
-          color: '#f2f7ff',
-          align: 'left',
-          lineSpacing: 11,
+          fontSize: '10px',
+          color: isSelected ? '#ffffff' : '#b8c8eb',
           resolution: 2,
-        },
-      )
-      .setOrigin(0.5);
+        })
+        .setOrigin(0.5);
+      tabRect.on('pointerdown', () => {
+        this.selectedOptionsTab = t.id;
+        this.controlsFocusIndex = 0;
+        soundEngine.playMenuMove();
+        this.openControlsModal();
+      });
+      items.push(tabRect, tabTxt);
+    });
 
     const saved = saveStore.get();
     const opacityOrder: TouchOpacityPreset[] = ['ghost', 'balanced', 'bold'];
@@ -949,161 +992,256 @@ export class TitleScene extends Phaser.Scene {
           this.controlsFocusIndex = idx;
           this.applyFocusStyles(this.modalFocusItems, this.controlsFocusIndex);
         },
-        true,
       );
       this.modalFocusItems.push(focusable);
-      return container;
+      items.push(container);
     };
 
-    // Row 1: Touch UI Presets
-    const row1Y = cy + 6;
-    const touchBtn = addOpt(
-      cx - 332,
-      row1Y,
-      308,
-      `TOUCH UI: ${saved.touchControlsForced ? 'ON' : 'AUTO'}`,
-      0x243466,
-      0,
-      () => {
-        saveStore.setTouchControlsForced(!saveStore.get().touchControlsForced);
-        touchControls.applyUserSettings();
-      },
-    );
-    const opacityBtn = addOpt(
-      cx,
-      row1Y,
-      320,
-      `GLASS: ${opacityLabels[saved.touchOpacity]}`,
-      0x243466,
-      1,
-      () => {
-        const cur = saveStore.get().touchOpacity;
-        saveStore.setTouchOpacity(
-          opacityOrder[(opacityOrder.indexOf(cur) + 1) % opacityOrder.length],
-        );
-        touchControls.applyUserSettings();
-      },
-    );
-    const sizeBtn = addOpt(
-      cx + 332,
-      row1Y,
-      308,
-      `SIZE: ${sizeLabels[saved.touchSize]}`,
-      0x243466,
-      2,
-      () => {
-        const cur = saveStore.get().touchSize;
-        saveStore.setTouchSize(sizeOrder[(sizeOrder.indexOf(cur) + 1) % sizeOrder.length]);
-        touchControls.applyUserSettings();
-      },
-    );
+    if (this.selectedOptionsTab === 'controls') {
+      const guide = this.add
+        .text(
+          cx,
+          cy + 14,
+          [
+            'MOVE:          ← / → or A / D   (Mobile: Sliding D-Pad)',
+            'DROP / POUNCE: ↓ / S            (Mobile: Swipe ▾ or Down Btn)',
+            'JUMP:          Space / W / ↑    (Double Jump in mid-air!)',
+            'BOOF!:         Z / J / F        (Herding bark + stun wave)',
+            'ZOOMIES:       Shift / X / K    (Smash crates & enemies!)',
+            'AUDIO:         M (Music Mute)  /  N (SFX Mute)',
+            'MENUS:         Arrows + Enter / Space  /  Esc Back',
+            '',
+            'SHELTIE TIPS:',
+            '• Hold still near hidden gems for golden Sniff-Trail sparkles!',
+            '• Greet checkpoint dogs for +1 HP & 8s rainbow Buddy Cheer!',
+            '• Bark at crows & snowballs to drop shiny rewards!',
+          ].join('\n'),
+          {
+            fontFamily: PIXEL_FONT,
+            fontSize: '12px',
+            color: '#f2f7ff',
+            align: 'left',
+            lineSpacing: 14,
+            resolution: 2,
+          },
+        )
+        .setOrigin(0.5);
+      items.push(guide);
+    } else if (this.selectedOptionsTab === 'style') {
+      const sub = this.add
+        .text(cx, cy - 134, 'Customize Sõssu’s look, forgiveness toggles & speedrun ghost.', {
+          fontFamily: PIXEL_FONT,
+          fontSize: '10px',
+          color: '#b8c8eb',
+          resolution: 2,
+        })
+        .setOrigin(0.5);
+      items.push(sub);
 
-    // Row 2: Cozy Wardrobe, Assist Mode, Reduce Shake
-    const row2Y = cy + 72;
-    const outfitBtn = addOpt(
-      cx - 332,
-      row2Y,
-      308,
-      `OUTFIT: ${outfitDef.shortLabel}`,
-      0x4f2c6e,
-      3,
-      () => {
+      addOpt(cx, cy - 80, 480, `OUTFIT: ${outfitDef.shortLabel}`, 0x4f2c6e, 0, () => {
         const next = getNextUnlockedOutfit(saveStore.get().selectedOutfit, saveStore.get());
         saveStore.setSelectedOutfit(next);
-      },
-    );
-    const assistBtn = addOpt(
-      cx,
-      row2Y,
-      320,
-      `ASSIST: ${saved.assistMode ? 'ON' : 'OFF'}`,
-      saved.assistMode ? 0x2c8a4b : 0x243466,
-      4,
-      () => {
-        saveStore.setAssistMode(!saveStore.get().assistMode);
-      },
-    );
-    const shakeBtn = addOpt(
-      cx + 332,
-      row2Y,
-      308,
-      `SHAKE: ${saved.reduceShake ? 'REDUCED' : 'FULL'}`,
-      0x243466,
-      5,
-      () => {
-        saveStore.setReduceShake(!saveStore.get().reduceShake);
-      },
-    );
+      });
+      const outfitNote = this.add
+        .text(cx, cy - 36, `${outfitDef.name} — ${outfitDef.unlockHint}`, {
+          fontFamily: PIXEL_FONT,
+          fontSize: '9px',
+          color: '#ffe869',
+          resolution: 2,
+        })
+        .setOrigin(0.5);
+      items.push(outfitNote);
 
-    // Row 3: Ghost Replay & Volume Levels
-    const row3Y = cy + 138;
-    const ghostBtn = addOpt(
-      cx - 332,
-      row3Y,
-      308,
-      `GHOST: ${saved.ghostEnabled ? 'ON' : 'OFF'}`,
-      0x243466,
-      6,
-      () => {
-        saveStore.setGhostEnabled(!saveStore.get().ghostEnabled);
-      },
-    );
-    const bgmVolBtn = addOpt(
-      cx,
-      row3Y,
-      320,
-      `BGM VOL: ${Math.round(saved.musicVolume * 100)}%`,
-      0x243466,
-      7,
-      () => {
-        soundEngine.setMusicVolume(nextVol(soundEngine.getMusicVolume()));
-      },
-    );
-    const sfxVolBtn = addOpt(
-      cx + 332,
-      row3Y,
-      308,
-      `SFX VOL: ${Math.round(saved.sfxVolume * 100)}%`,
-      0x243466,
-      8,
-      () => {
-        soundEngine.setSfxVolume(nextVol(soundEngine.getSfxVolume()));
-      },
-    );
+      addOpt(
+        cx,
+        cy + 16,
+        480,
+        `ASSIST MODE: ${saved.assistMode ? 'ON' : 'OFF'}`,
+        saved.assistMode ? 0x2c8a4b : 0x243466,
+        1,
+        () => {
+          saveStore.setAssistMode(!saveStore.get().assistMode);
+        },
+      );
+      addOpt(
+        cx,
+        cy + 84,
+        480,
+        `SCREEN SHAKE: ${saved.reduceShake ? 'REDUCED' : 'FULL'}`,
+        0x243466,
+        2,
+        () => {
+          saveStore.setReduceShake(!saveStore.get().reduceShake);
+        },
+      );
+      addOpt(
+        cx - 140,
+        cy + 152,
+        260,
+        `GHOST: ${saved.ghostEnabled ? 'ON' : 'OFF'}`,
+        0x243466,
+        3,
+        () => {
+          saveStore.setGhostEnabled(!saveStore.get().ghostEnabled);
+        },
+      );
+      const assistNote = this.add
+        .text(cx + 150, cy + 152, 'Zero-HP pit rescue\nin Assist Mode', {
+          fontFamily: PIXEL_FONT,
+          fontSize: '9px',
+          color: '#9cb3e0',
+          align: 'center',
+          lineSpacing: 6,
+          resolution: 2,
+        })
+        .setOrigin(0.5);
+      items.push(assistNote);
+    } else if (this.selectedOptionsTab === 'audio') {
+      const sub = this.add
+        .text(cx, cy - 134, 'Adjust chiptune Music (BGM) and Sound Effects (SFX) separately.', {
+          fontFamily: PIXEL_FONT,
+          fontSize: '10px',
+          color: '#b8c8eb',
+          resolution: 2,
+        })
+        .setOrigin(0.5);
+      items.push(sub);
 
-    // Row 4: Down Button toggle, Haptics & Close
-    const row4Y = cy + 206;
-    const downBtnOpt = addOpt(
-      cx - 332,
-      row4Y,
-      308,
-      `DOWN BTN: ${saved.touchDownButton ? 'ON' : 'OFF'}`,
-      saved.touchDownButton ? 0x6b2f9e : 0x243466,
-      9,
-      () => {
-        saveStore.setTouchDownButton(!saveStore.get().touchDownButton);
-        touchControls.applyUserSettings();
-      },
-    );
-    const hapticsBtn = addOpt(
-      cx,
-      row4Y,
-      320,
-      hasVibrate ? `HAPTICS: ${saved.touchHaptics ? 'ON' : 'OFF'}` : 'HAPTICS: MOBILE',
-      hasVibrate ? 0x243466 : 0x1d233d,
-      10,
-      () => {
-        if (hasVibrate) {
-          saveStore.setTouchHaptics(!saveStore.get().touchHaptics);
+      addOpt(
+        cx,
+        cy - 60,
+        440,
+        `MUSIC (BGM): ${soundEngine.isMusicMuted() ? 'OFF' : 'ON'}`,
+        soundEngine.isMusicMuted() ? 0x5c2b3d : 0x243466,
+        0,
+        () => {
+          this.toggleMusicMute();
+        },
+      );
+      addOpt(
+        cx,
+        cy + 14,
+        440,
+        `BGM VOLUME: ${Math.round(saved.musicVolume * 100)}%`,
+        0x243466,
+        1,
+        () => {
+          soundEngine.setMusicVolume(nextVol(soundEngine.getMusicVolume()));
+        },
+      );
+      addOpt(
+        cx,
+        cy + 94,
+        440,
+        `SFX: ${soundEngine.isSfxMuted() ? 'OFF' : 'ON'}`,
+        soundEngine.isSfxMuted() ? 0x5c2b3d : 0x2c8a4b,
+        2,
+        () => {
+          this.toggleSfxMute();
+        },
+      );
+      addOpt(
+        cx,
+        cy + 168,
+        440,
+        `SFX VOLUME: ${Math.round(saved.sfxVolume * 100)}%`,
+        0x243466,
+        3,
+        () => {
+          soundEngine.setSfxVolume(nextVol(soundEngine.getSfxVolume()));
+        },
+      );
+    } else {
+      const sub = this.add
+        .text(
+          cx,
+          cy - 134,
+          mobileViewport.isTouchDevice()
+            ? 'Tune on-screen touch controls for your phone or tablet.'
+            : 'Preview & customize mobile touch controls (auto-enabled on phones).',
+          {
+            fontFamily: PIXEL_FONT,
+            fontSize: '10px',
+            color: '#b8c8eb',
+            resolution: 2,
+          },
+        )
+        .setOrigin(0.5);
+      items.push(sub);
+
+      addOpt(
+        cx - 176,
+        cy - 54,
+        328,
+        `TOUCH UI: ${saved.touchControlsForced ? 'ON' : 'AUTO'}`,
+        0x243466,
+        0,
+        () => {
+          saveStore.setTouchControlsForced(!saveStore.get().touchControlsForced);
           touchControls.applyUserSettings();
-        }
-      },
-    );
+        },
+      );
+      addOpt(
+        cx + 176,
+        cy - 54,
+        328,
+        `GLASS: ${opacityLabels[saved.touchOpacity]}`,
+        0x243466,
+        1,
+        () => {
+          const cur = saveStore.get().touchOpacity;
+          saveStore.setTouchOpacity(
+            opacityOrder[(opacityOrder.indexOf(cur) + 1) % opacityOrder.length],
+          );
+          touchControls.applyUserSettings();
+        },
+      );
+      addOpt(
+        cx - 176,
+        cy + 26,
+        328,
+        `SIZE: ${sizeLabels[saved.touchSize]}`,
+        0x243466,
+        2,
+        () => {
+          const cur = saveStore.get().touchSize;
+          saveStore.setTouchSize(sizeOrder[(sizeOrder.indexOf(cur) + 1) % sizeOrder.length]);
+          touchControls.applyUserSettings();
+        },
+      );
+      addOpt(
+        cx + 176,
+        cy + 26,
+        328,
+        `DOWN BTN: ${saved.touchDownButton ? 'ON' : 'OFF'}`,
+        saved.touchDownButton ? 0x6b2f9e : 0x243466,
+        3,
+        () => {
+          saveStore.setTouchDownButton(!saveStore.get().touchDownButton);
+          touchControls.applyUserSettings();
+        },
+      );
+      addOpt(
+        cx,
+        cy + 106,
+        380,
+        hasVibrate ? `HAPTICS: ${saved.touchHaptics ? 'ON' : 'OFF'}` : 'HAPTICS: MOBILE ONLY',
+        hasVibrate ? 0x243466 : 0x1d233d,
+        4,
+        () => {
+          if (hasVibrate) {
+            saveStore.setTouchHaptics(!saveStore.get().touchHaptics);
+            touchControls.applyUserSettings();
+          }
+        },
+      );
+    }
 
+    const closeIdx = this.modalFocusItems.length;
     const { container: closeBtn, focusable: closeFocus } = this.makeFocusableButton(
-      cx + 332,
-      row4Y,
-      308,
+      cx,
+      cy + 236,
+      260,
       'CLOSE',
       0x5c2b3d,
       () => {
@@ -1111,43 +1249,24 @@ export class TitleScene extends Phaser.Scene {
         this.closeModal();
       },
       () => {
-        this.controlsFocusIndex = 11;
+        this.controlsFocusIndex = closeIdx;
         this.applyFocusStyles(this.modalFocusItems, this.controlsFocusIndex);
       },
-      true,
     );
     this.modalFocusItems.push(closeFocus);
+    items.push(closeBtn);
 
     const hint = this.add
-      .text(cx, cy + 278, '←/→/↑/↓ SELECT   ENTER/SPACE CONFIRM   ESC CLOSE', {
+      .text(cx, cy + 286, '←/→ TAB   ↑/↓ SELECT   ENTER/SPACE CONFIRM   ESC CLOSE', {
         fontFamily: PIXEL_FONT,
         fontSize: '10px',
         color: '#9cb3e0',
         resolution: 2,
       })
       .setOrigin(0.5);
+    items.push(hint);
 
-    this.modal = this.add
-      .container(0, 0, [
-        dimmer,
-        bg,
-        title,
-        body,
-        touchBtn,
-        opacityBtn,
-        sizeBtn,
-        outfitBtn,
-        assistBtn,
-        shakeBtn,
-        ghostBtn,
-        bgmVolBtn,
-        sfxVolBtn,
-        downBtnOpt,
-        hapticsBtn,
-        closeBtn,
-        hint,
-      ])
-      .setDepth(30);
+    this.modal = this.add.container(0, 0, items).setDepth(30);
     this.controlsFocusIndex = Math.max(
       0,
       Math.min(this.controlsFocusIndex, this.modalFocusItems.length - 1),
