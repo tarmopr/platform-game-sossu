@@ -55,6 +55,10 @@ export const LEVEL_1_PINE_FOREST: LevelData = {
     { x: 2272, widthTiles: 2, dangerSign: true },
   ],
   leafPiles: [],
+  crates: [
+    // Starter crate so new players discover Zoomies crate-smashing right in Level 1-1!
+    { id: 'l1-cr1', x: 520, y: 248, reward: 'bone' },
+  ],
   bones: [
     // Opening mockup golden bone near squirrel & floating over water gap
     { x: 112, y: 138 },

@@ -109,6 +109,7 @@ export class VictoryScene extends Phaser.Scene {
             `FINAL SCORE:  ${formatScore(this.initData.totalScore)}`,
             `GOLDEN BONES: ${this.initData.totalBones}`,
             `BLUE DIAMONDS: ${totalDiamonds} / ${maxDiamonds}`,
+            `♥ NO-DMG: ${save.noDamageLevels.length}/${LEVELS.length}   ⚡ SPEED: ${save.speedClearLevels.length}/${LEVELS.length}`,
             '',
             `RANK:`,
             rank,

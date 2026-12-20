@@ -447,6 +447,33 @@ export class HudScene extends Phaser.Scene {
     this.applyOverlayFocus(0);
     this.overlayKeyHandler = (event: KeyboardEvent) => {
       const code = event.code;
+      const isPauseMenu = this.activeOverlay.kind === 'pause' && this.overlayButtons.length === 5;
+      if (isPauseMenu) {
+        // 2D nav for Pause Menu: 0=RESUME, [1=BGM, 2=SFX], 3=RESTART, 4=TITLE
+        const idx = this.overlayFocusIndex;
+        if (code === 'ArrowUp' || code === 'KeyW') {
+          event.preventDefault();
+          const next = idx === 0 ? 4 : idx === 1 || idx === 2 ? 0 : idx === 3 ? 1 : 3;
+          this.applyOverlayFocus(next);
+          soundEngine.playMenuMove();
+          return;
+        }
+        if (code === 'ArrowDown' || code === 'KeyS') {
+          event.preventDefault();
+          const next = idx === 0 ? 1 : idx === 1 || idx === 2 ? 3 : idx === 3 ? 4 : 0;
+          this.applyOverlayFocus(next);
+          soundEngine.playMenuMove();
+          return;
+        }
+        if (code === 'ArrowLeft' || code === 'KeyA' || code === 'ArrowRight' || code === 'KeyD') {
+          if (idx === 1 || idx === 2) {
+            event.preventDefault();
+            this.applyOverlayFocus(idx === 1 ? 2 : 1);
+            soundEngine.playMenuMove();
+          }
+          return;
+        }
+      }
       if (code === 'ArrowUp' || code === 'KeyW' || code === 'ArrowLeft' || code === 'KeyA') {
         event.preventDefault();
         if (this.overlayButtons.length > 1) {
@@ -784,9 +811,9 @@ export class HudScene extends Phaser.Scene {
     this.zoomiesFill.fillColor = ratio >= 1 ? 0x56f09f : 0xf6c453;
     if (snap.zoomiesJustReady) {
       this.zoomBg.setStrokeStyle(3, 0xffe869);
-      this.tweens.killTweensOf([this.zoomBg, this.zoomLabel]);
+      this.tweens.killTweensOf([this.zoomBg, this.zoomiesFill, this.zoomLabel]);
       this.tweens.add({
-        targets: [this.zoomBg, this.zoomLabel],
+        targets: [this.zoomBg, this.zoomiesFill, this.zoomLabel],
         scale: 1.12,
         duration: 130,
         yoyo: true,

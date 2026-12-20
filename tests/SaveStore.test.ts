@@ -64,5 +64,16 @@ describe('SaveStore persistence', () => {
     expect(reloadedTouch.get().touchOpacity).toBe('balanced');
     expect(reloadedTouch.get().touchSize).toBe('large');
     expect(reloadedTouch.get().touchHaptics).toBe(false);
+
+    // Filters legacy pre-20-level diamond IDs so Title total always matches Level Select
+    mem.setItem(
+      'sossus-adventure-save-v1',
+      JSON.stringify({
+        unlockedLevel: 5,
+        diamondsFoundIds: ['pine-d1', 'l1-d1', 'l1-d1', 'l20-d3', 'old-bonus'],
+      }),
+    );
+    const cleaned = new SaveStore(mem);
+    expect(cleaned.get().diamondsFoundIds).toEqual(['l1-d1', 'l20-d3']);
   });
 });

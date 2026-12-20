@@ -180,6 +180,13 @@ export const LEVEL_2_AUTUMN_LEAVES: LevelData = {
       patrolMaxX: 2820,
     },
   ],
-  decorations: [],
+  decorations: [
+    { key: 'prop-blueberry-bush', x: 112, y: 256 },
+    { key: 'prop-wildflower', x: 540, y: 256 },
+    { key: 'prop-blueberry-bush', x: 1020, y: 256 },
+    { key: 'prop-wildflower', x: 1620, y: 256 },
+    { key: 'prop-blueberry-bush', x: 2420, y: 256 },
+    { key: 'prop-wildflower', x: 2820, y: 256 },
+  ],
   goal: { x: 2940, y: 264 },
 };

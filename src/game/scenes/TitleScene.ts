@@ -394,15 +394,17 @@ export class TitleScene extends Phaser.Scene {
       return;
     }
 
-    // 1. Main Title Menu navigation
+    // 1. Main Title Menu 2D navigation: 0=PLAY, 1=LEVEL SELECT, [2=CONTROLS, 3=ART BOOK]
     if (this.activeModalKind === 'none') {
       if (isUp) {
-        this.setMainFocus(
-          (this.mainFocusIndex - 1 + this.mainFocusItems.length) % this.mainFocusItems.length,
-        );
+        const idx = this.mainFocusIndex;
+        const next = idx === 0 ? 2 : idx === 1 ? 0 : 1;
+        this.setMainFocus(next);
         soundEngine.playMenuMove();
       } else if (isDown) {
-        this.setMainFocus((this.mainFocusIndex + 1) % this.mainFocusItems.length);
+        const idx = this.mainFocusIndex;
+        const next = idx === 0 ? 1 : idx === 1 ? 2 : 0;
+        this.setMainFocus(next);
         soundEngine.playMenuMove();
       } else if (isLeft) {
         if (this.mainFocusIndex === 2 || this.mainFocusIndex === 3) {
@@ -777,6 +779,16 @@ export class TitleScene extends Phaser.Scene {
       this.modalFocusItems.push({ rect, cursor, onConfirm, onFocus });
       items.push(rect, cursor, txt, gemTxt);
     });
+
+    const legend = this.add
+      .text(cx - 210, cy + 178, '♥ NO-DMG   ⚡ SPEED   ◆ GEMS   ★ BOSS', {
+        fontFamily: PIXEL_FONT,
+        fontSize: '9px',
+        color: '#b8c8eb',
+        resolution: 2,
+      })
+      .setOrigin(0.5);
+    items.push(legend);
 
     // Focusable BACK button (index 4)
     const backIdx = chapterLevels.length;
