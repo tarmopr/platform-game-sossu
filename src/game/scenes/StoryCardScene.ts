@@ -9,6 +9,7 @@ export interface StoryCardInitData {
   levelIndex: number;
   carryScore?: number;
   carryBones?: number;
+  bossRush?: boolean;
 }
 
 /**
@@ -97,12 +98,20 @@ export class StoryCardScene extends Phaser.Scene {
     );
 
     const TIPS = [
-      'TIP: Press ↓ / S mid-air for a Fluffy Pounce that smashes crates!',
+      'TIP: Press ↓ / S (or swipe ▾ / ▼) mid-air for a Fluffy Pounce that smashes crates!',
       'TIP: Bark at crows to make them drop shiny Blue Diamonds!',
       'TIP: Hold still near hidden gems for golden Sniff-Trail sparkles!',
-      'TIP: Press ↓ / S (or swipe ↓ on D-Pad) on ledges to drop down!',
-      'TIP: Greet checkpoint dogs with BOOF! for a happy play-bow & heal!',
-      'TIP: Unlock Cozy Wardrobe outfits with Blue Diamonds in Options!',
+      'TIP: Press ↓ / S (or swipe ▾ on D-Pad) on ledges to drop down!',
+      'TIP: Greet checkpoint dogs for +1 HP & 8s rainbow Buddy Cheer!',
+      'TIP: Unlock Cozy Wardrobe outfits in PLAY & STYLE with Blue Diamonds!',
+      'TIP: Barking (BOOF!) gently herds nearby Golden Bones toward Sõssu!',
+      'TIP: Use Zoomies dash to smash through wooden crates & Frost-Shrooms!',
+      'TIP: Bark at Mega Robo-Vac first to stun it before stomping!',
+      'TIP: Bark at King Frosty-Bump’s snowballs to shatter them into Candy Canes!',
+      'TIP: Try Assist Mode in PLAY & STYLE for zero-HP pit rescues!',
+      'TIP: Pause anytime & pick PHOTO MODE for clean postcard screenshots!',
+      'TIP: Peppermint Candy Canes instantly refill your Zoomies bar to 100%!',
+      'TIP: Jump onto the backs of cats after barking to chase them for speed!',
     ];
     const tipText = TIPS[(level.index - 1) % TIPS.length];
 
@@ -168,6 +177,7 @@ export class StoryCardScene extends Phaser.Scene {
         levelIndex: this.initData.levelIndex,
         carryScore: this.initData.carryScore ?? 0,
         carryBones: this.initData.carryBones ?? 0,
+        bossRush: this.initData.bossRush,
       });
     };
 

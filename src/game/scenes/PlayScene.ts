@@ -36,7 +36,10 @@ export interface PlaySceneInitData {
   levelIndex?: number;
   carryScore?: number;
   carryBones?: number;
+  bossRush?: boolean;
 }
+
+const BOSS_RUSH_ORDER = [12, 16, 19, 20] as const;
 
 interface ActiveEnemy {
   def: EnemyDef;
@@ -146,6 +149,7 @@ export class PlayScene extends Phaser.Scene {
   private gameOver = false;
   private musicMuted = false;
   private sfxMuted = false;
+  private bossRush = false;
 
   private bubbleText!: Phaser.GameObjects.Text;
   private shieldAura!: Phaser.GameObjects.Arc;
@@ -205,6 +209,7 @@ export class PlayScene extends Phaser.Scene {
     this.paused = false;
     this.levelFinished = false;
     this.gameOver = false;
+    this.bossRush = Boolean(data?.bossRush);
     const savedAudio = saveStore.get();
     this.musicMuted = savedAudio.musicMuted;
     this.sfxMuted = savedAudio.sfxMuted;
@@ -2272,7 +2277,7 @@ export class PlayScene extends Phaser.Scene {
     this.gameOver = false;
     this.levelFinished = false;
     this.physics.world.resume();
-    this.scene.restart({ levelIndex: this.levelData.index });
+    this.scene.restart({ levelIndex: this.levelData.index, bossRush: this.bossRush });
   }
 
   private handleOverlayTitle(): void {
@@ -2284,6 +2289,24 @@ export class PlayScene extends Phaser.Scene {
   }
 
   private handleOverlayNextWorld(): void {
+    if (this.bossRush) {
+      const idx = BOSS_RUSH_ORDER.indexOf(this.levelData.index as (typeof BOSS_RUSH_ORDER)[number]);
+      const nextBoss = idx >= 0 && idx < BOSS_RUSH_ORDER.length - 1 ? BOSS_RUSH_ORDER[idx + 1] : null;
+      if (nextBoss !== null) {
+        this.scene.start('StoryCardScene', {
+          levelIndex: nextBoss,
+          carryScore: this.state.score,
+          carryBones: this.state.bones,
+          bossRush: true,
+        });
+      } else {
+        this.scene.start('VictoryScene', {
+          totalScore: this.state.score,
+          totalBones: this.state.bones,
+        });
+      }
+      return;
+    }
     const hasNext = this.levelData.index < LEVELS.length;
     if (hasNext) {
       this.scene.start('StoryCardScene', {

@@ -846,10 +846,37 @@ export class TitleScene extends Phaser.Scene {
       .setOrigin(0.5);
     items.push(legend);
 
-    // Focusable BACK button (index 4)
-    const backIdx = chapterLevels.length;
+    // Focusable BOSS RUSH button (3-4 -> 4-4 -> 5-3 -> 5-4!) & BACK button
+    const rushIdx = chapterLevels.length;
+    const { container: rushBtn, focusable: rushFocus } = this.makeFocusableButton(
+      cx - 170,
+      cy + 226,
+      300,
+      '★ BOSS RUSH',
+      0x6b2442,
+      () => {
+        soundEngine.playSheltieBoof();
+        if (mobileViewport.isTouchDevice() && !mobileViewport.isFullscreen()) {
+          void mobileViewport.enterLandscapeFullscreen();
+        }
+        this.scene.start('StoryCardScene', {
+          levelIndex: 12,
+          carryScore: 0,
+          carryBones: 0,
+          bossRush: true,
+        });
+      },
+      () => {
+        this.worldFocusIndex = rushIdx;
+        this.applyFocusStyles(this.modalFocusItems, this.worldFocusIndex);
+      },
+    );
+    this.modalFocusItems.push(rushFocus);
+    items.push(rushBtn);
+
+    const backIdx = chapterLevels.length + 1;
     const { container: backBtn, focusable: backFocus } = this.makeFocusableButton(
-      cx,
+      cx + 170,
       cy + 226,
       260,
       'BACK',

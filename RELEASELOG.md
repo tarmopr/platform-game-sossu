@@ -6,6 +6,15 @@ All notable features shipped to **Sõssu's Adventure** are recorded here, organi
 
 ---
 
+## [v3.5.0] — Phase 4+: Photo Mode, Boss Rush, Auto-Synced `sw.js` & 14 Story Card Tips (`feat/phase-4-plus-v3.5.0`)
+- **Photo Mode (`HudScene.ts`):** Added a **`PHOTO`** button right inside the Pause Menu that hides the Pause modal, HUD bar, and touch controls for crisp postcard screenshots (tap or press `Esc` / `P` / `Space` / `Enter` to exit).
+- **Boss Rush Mode (`TitleScene.ts`, `StoryCardScene.ts`, `PlayScene.ts`):** Added a **`★ BOSS RUSH`** button in **Level Select** that chains all 4 boss stages back-to-back (`3-4` → `4-4` → `5-3` → `5-4` → **Victory Postcard**), carrying score & bones across every arena.
+- **Auto-Injected Service Worker Version (`vite.config.ts`, `public/sw.js`):** Replaced the hardcoded cache version in `sw.js` with `__APP_VERSION__`, injected automatically from `package.json` on every Vite build.
+- **Expanded Story Card Tips (`StoryCardScene.ts`):** Grew rotating 1-line gameplay hints from 6 → **14** tips covering every move, enemy counter, Cozy Wardrobe, Assist Mode, Photo Mode, and mobile gestures.
+- **Docs Updated:** Synced `README.md`, `RELEASELOG.md`, `docs/SPEC.md`, `docs/ARTBOOK.md`, `public/artbook.html`, and `docs/GAME_DEV_VOCABULARY.md`.
+
+---
+
 ## [v3.4.2] — Fix Mobile Down Chevron Tap & Dedicated `▼` Button Hit Layer (`fix/mobile-down-tap-v3.4.2`)
 - **Direct `▾` Chevron Tap (`TouchControls.ts`):** Added `isDpadDownTap()` so tapping directly on the bottom-center **`▾`** chevron between `◀` and `▶` triggers **Drop-Through / Fluffy Pounce** immediately (without needing to swipe first).
 - **Dedicated `▼` Button Hit Layer (`styles.css`):** Added `z-index: 5` and `gap: 16px` on `.touch-down` so the D-Pad's invisible `-8 px` hit-slop never intercepts taps on the optional dedicated `▼` button.
