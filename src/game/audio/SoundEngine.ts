@@ -329,6 +329,8 @@ class SoundEngine {
   private sfxGain: GainNode | null = null;
   private musicMuted: boolean = saveStore.get().musicMuted;
   private sfxMuted: boolean = saveStore.get().sfxMuted;
+  private musicVolume: number = saveStore.get().musicVolume;
+  private sfxVolume: number = saveStore.get().sfxVolume;
   private bgmTimer: ReturnType<typeof setInterval> | null = null;
   private currentTrack: BgmTrack | null = null;
   private stepIndex = 0;
@@ -343,6 +345,26 @@ class SoundEngine {
 
   public isSfxMuted(): boolean {
     return this.sfxMuted;
+  }
+
+  public getMusicVolume(): number {
+    return this.musicVolume;
+  }
+
+  public getSfxVolume(): number {
+    return this.sfxVolume;
+  }
+
+  public setMusicVolume(volume: number): void {
+    this.musicVolume = Math.max(0, Math.min(1, volume));
+    saveStore.setMusicVolume(this.musicVolume);
+    this.applyChannelGains();
+  }
+
+  public setSfxVolume(volume: number): void {
+    this.sfxVolume = Math.max(0, Math.min(1, volume));
+    saveStore.setSfxVolume(this.sfxVolume);
+    this.applyChannelGains();
   }
 
   public hasActiveBgmTimer(): boolean {
@@ -585,10 +607,16 @@ class SoundEngine {
   private applyChannelGains(): void {
     if (!this.ctx) return;
     if (this.bgmGain) {
-      this.bgmGain.gain.setValueAtTime(this.musicMuted ? 0 : 1, this.ctx.currentTime);
+      this.bgmGain.gain.setValueAtTime(
+        this.musicMuted ? 0 : this.musicVolume,
+        this.ctx.currentTime,
+      );
     }
     if (this.sfxGain) {
-      this.sfxGain.gain.setValueAtTime(this.sfxMuted ? 0 : 1, this.ctx.currentTime);
+      this.sfxGain.gain.setValueAtTime(
+        this.sfxMuted ? 0 : this.sfxVolume,
+        this.ctx.currentTime,
+      );
     }
   }
 
@@ -603,11 +631,17 @@ class SoundEngine {
       try {
         this.ctx = new AudioCtor();
         this.bgmGain = this.ctx.createGain();
-        this.bgmGain.gain.setValueAtTime(this.musicMuted ? 0 : 1, this.ctx.currentTime);
+        this.bgmGain.gain.setValueAtTime(
+          this.musicMuted ? 0 : this.musicVolume,
+          this.ctx.currentTime,
+        );
         this.bgmGain.connect(this.ctx.destination);
 
         this.sfxGain = this.ctx.createGain();
-        this.sfxGain.gain.setValueAtTime(this.sfxMuted ? 0 : 1, this.ctx.currentTime);
+        this.sfxGain.gain.setValueAtTime(
+          this.sfxMuted ? 0 : this.sfxVolume,
+          this.ctx.currentTime,
+        );
         this.sfxGain.connect(this.ctx.destination);
       } catch {
         return null;

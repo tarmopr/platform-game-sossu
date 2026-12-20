@@ -9,6 +9,7 @@ import {
   type TouchOpacityPreset,
   type TouchSizePreset,
 } from '../systems/SaveStore';
+import { getNextUnlockedOutfit, getOutfitDef } from '../systems/Wardrobe';
 import { artBookModal } from '../ui/ArtBookModal';
 import { mobileViewport } from '../ui/MobileViewport';
 import { touchControls } from '../ui/TouchControls';
@@ -61,7 +62,7 @@ export class TitleScene extends Phaser.Scene {
   private activeModalKind: 'none' | 'world' | 'controls' = 'none';
   private selectedChapter: 1 | 2 | 3 | 4 | 5 = 1;
   private worldFocusIndex = 0;
-  private controlsFocusIndex = 4; // Default to CLOSE so Space/Enter or arrows work naturally
+  private controlsFocusIndex = 10; // Default to CLOSE so Space/Enter or arrows work naturally
   private modalFocusItems: FocusableButton[] = [];
   private keyHandler?: (event: KeyboardEvent) => void;
 
@@ -283,7 +284,7 @@ export class TitleScene extends Phaser.Scene {
         onClick: () => {
           soundEngine.unlock();
           soundEngine.playMenuSelect();
-          this.controlsFocusIndex = 4;
+          this.controlsFocusIndex = 10;
           this.openControlsModal();
         },
       },
@@ -835,12 +836,12 @@ export class TitleScene extends Phaser.Scene {
 
     const dimmer = this.add.rectangle(cx, cy, w, GAME_HEIGHT, 0x090e1f, 0.84).setInteractive();
     const bg = this.add
-      .rectangle(cx, cy, 1020, 624, 0x141b38, 1)
+      .rectangle(cx, cy, 1080, 656, 0x141b38, 1)
       .setStrokeStyle(5, 0x68f4ff);
     const title = this.add
-      .text(cx, cy - 262, "SÕSSU'S CONTROLS & GUIDE", {
+      .text(cx, cy - 284, "SÕSSU'S CONTROLS, WARDROBE & OPTIONS", {
         fontFamily: PIXEL_FONT,
-        fontSize: '21px',
+        fontSize: '19px',
         color: '#68f4ff',
         resolution: 2,
       })
@@ -849,24 +850,19 @@ export class TitleScene extends Phaser.Scene {
     const body = this.add
       .text(
         cx,
-        cy - 80,
+        cy - 144,
         [
-          'MOVE:     Arrows / WASD  (Mobile: Sliding D-Pad — roll thumb!)',
-          'JUMP:     Space / W / Up (Mobile: Inward JUMP — Double Jump!)',
-          'BOOF!:    Z / J / F      (Mobile: Inner-left BOOF bark)',
-          'ZOOMIES:  Shift / X / K  (Mobile: Upper-right DASH w/ ring)',
-          'AUDIO:    M (Toggle Music) / N (Toggle SFX)',
-          'MENUS:    Arrows / WASD + Enter / Space + Esc',
+          'MOVE:     Arrows / WASD  |  ↓ / S: Drop-Through / Air Fluffy Pounce!',
+          'JUMP:     Space / W / Up |  BOOF!: Z / J / F  |  ZOOMIES: Shift / X / K',
+          'AUDIO:    M (Music Mute) / N (SFX Mute)  |  MENUS: Arrows + Enter + Esc',
           '',
-          'SHELTIE TRAITS & TIPS:',
-          '• Jump UP right through floating platforms & shelves from below!',
-          '• Never barks at dogs — greets dog friends with ♥ hearts!',
-          '• Bounce sky-high on backyard trampolines, cushions & snowbanks!',
-          '• Bark at Mega Robo-Vac & snowballs first to stun or shatter them!',
+          '• Hold still near hidden gems for golden Sniff-Trail scent sparkles!',
+          '• Collect Blue Diamonds & Badges to unlock Cozy Wardrobe outfits!',
+          '• Ghost Sõssu replays your personal-best speedrun on every stage!',
         ].join('\n'),
         {
           fontFamily: PIXEL_FONT,
-          fontSize: '12px',
+          fontSize: '11px',
           color: '#f2f7ff',
           align: 'left',
           lineSpacing: 11,
@@ -888,90 +884,182 @@ export class TitleScene extends Phaser.Scene {
       comfortable: 'NORMAL',
       large: 'LARGE',
     };
+    const volSteps = [1, 0.75, 0.5, 0.25];
+    const nextVol = (v: number) => {
+      const idx = volSteps.findIndex((s) => Math.abs(s - v) < 0.05);
+      return volSteps[(idx + 1) % volSteps.length];
+    };
+    const outfitDef = getOutfitDef(saved.selectedOutfit);
+    const hasVibrate =
+      typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
 
-    const { container: touchBtn, focusable: touchFocus } = this.makeFocusableButton(
-      cx - 320,
-      cy + 148,
-      290,
+    const addOpt = (
+      colX: number,
+      rowY: number,
+      wBtn: number,
+      label: string,
+      fill: number,
+      idx: number,
+      onClick: () => void,
+    ) => {
+      const { container, focusable } = this.makeFocusableButton(
+        colX,
+        rowY,
+        wBtn,
+        label,
+        fill,
+        () => {
+          soundEngine.playMenuSelect();
+          onClick();
+          this.controlsFocusIndex = idx;
+          this.openControlsModal();
+        },
+        () => {
+          this.controlsFocusIndex = idx;
+          this.applyFocusStyles(this.modalFocusItems, this.controlsFocusIndex);
+        },
+        true,
+      );
+      this.modalFocusItems.push(focusable);
+      return container;
+    };
+
+    // Row 1: Touch UI Presets
+    const row1Y = cy + 6;
+    const touchBtn = addOpt(
+      cx - 332,
+      row1Y,
+      308,
       `TOUCH UI: ${saved.touchControlsForced ? 'ON' : 'AUTO'}`,
       0x243466,
+      0,
       () => {
-        soundEngine.playMenuSelect();
         saveStore.setTouchControlsForced(!saveStore.get().touchControlsForced);
         touchControls.applyUserSettings();
-        this.controlsFocusIndex = 0;
-        this.openControlsModal();
-      },
-      () => {
-        this.controlsFocusIndex = 0;
-        this.applyFocusStyles(this.modalFocusItems, this.controlsFocusIndex);
       },
     );
-
-    const { container: opacityBtn, focusable: opacityFocus } = this.makeFocusableButton(
+    const opacityBtn = addOpt(
       cx,
-      cy + 148,
-      310,
+      row1Y,
+      320,
       `GLASS: ${opacityLabels[saved.touchOpacity]}`,
       0x243466,
+      1,
       () => {
-        soundEngine.playMenuSelect();
         const cur = saveStore.get().touchOpacity;
-        const next = opacityOrder[(opacityOrder.indexOf(cur) + 1) % opacityOrder.length];
-        saveStore.setTouchOpacity(next);
+        saveStore.setTouchOpacity(
+          opacityOrder[(opacityOrder.indexOf(cur) + 1) % opacityOrder.length],
+        );
         touchControls.applyUserSettings();
-        this.controlsFocusIndex = 1;
-        this.openControlsModal();
-      },
-      () => {
-        this.controlsFocusIndex = 1;
-        this.applyFocusStyles(this.modalFocusItems, this.controlsFocusIndex);
       },
     );
-
-    const { container: sizeBtn, focusable: sizeFocus } = this.makeFocusableButton(
-      cx + 320,
-      cy + 148,
-      290,
+    const sizeBtn = addOpt(
+      cx + 332,
+      row1Y,
+      308,
       `SIZE: ${sizeLabels[saved.touchSize]}`,
       0x243466,
+      2,
       () => {
-        soundEngine.playMenuSelect();
         const cur = saveStore.get().touchSize;
-        const next = sizeOrder[(sizeOrder.indexOf(cur) + 1) % sizeOrder.length];
-        saveStore.setTouchSize(next);
+        saveStore.setTouchSize(sizeOrder[(sizeOrder.indexOf(cur) + 1) % sizeOrder.length]);
         touchControls.applyUserSettings();
-        this.controlsFocusIndex = 2;
-        this.openControlsModal();
-      },
-      () => {
-        this.controlsFocusIndex = 2;
-        this.applyFocusStyles(this.modalFocusItems, this.controlsFocusIndex);
       },
     );
 
-    const { container: hapticsBtn, focusable: hapticsFocus } = this.makeFocusableButton(
-      cx - 170,
-      cy + 216,
-      300,
-      `HAPTICS: ${saved.touchHaptics ? 'ON' : 'OFF'}`,
-      0x243466,
+    // Row 2: Cozy Wardrobe, Assist Mode, Reduce Shake
+    const row2Y = cy + 72;
+    const outfitBtn = addOpt(
+      cx - 332,
+      row2Y,
+      308,
+      `OUTFIT: ${outfitDef.shortLabel}`,
+      0x4f2c6e,
+      3,
       () => {
-        soundEngine.playMenuSelect();
-        saveStore.setTouchHaptics(!saveStore.get().touchHaptics);
-        touchControls.applyUserSettings();
-        this.controlsFocusIndex = 3;
-        this.openControlsModal();
+        const next = getNextUnlockedOutfit(saveStore.get().selectedOutfit, saveStore.get());
+        saveStore.setSelectedOutfit(next);
       },
+    );
+    const assistBtn = addOpt(
+      cx,
+      row2Y,
+      320,
+      `ASSIST: ${saved.assistMode ? 'ON' : 'OFF'}`,
+      saved.assistMode ? 0x2c8a4b : 0x243466,
+      4,
       () => {
-        this.controlsFocusIndex = 3;
-        this.applyFocusStyles(this.modalFocusItems, this.controlsFocusIndex);
+        saveStore.setAssistMode(!saveStore.get().assistMode);
+      },
+    );
+    const shakeBtn = addOpt(
+      cx + 332,
+      row2Y,
+      308,
+      `SHAKE: ${saved.reduceShake ? 'REDUCED' : 'FULL'}`,
+      0x243466,
+      5,
+      () => {
+        saveStore.setReduceShake(!saveStore.get().reduceShake);
+      },
+    );
+
+    // Row 3: Ghost Replay & Volume Levels
+    const row3Y = cy + 138;
+    const ghostBtn = addOpt(
+      cx - 332,
+      row3Y,
+      308,
+      `GHOST: ${saved.ghostEnabled ? 'ON' : 'OFF'}`,
+      0x243466,
+      6,
+      () => {
+        saveStore.setGhostEnabled(!saveStore.get().ghostEnabled);
+      },
+    );
+    const bgmVolBtn = addOpt(
+      cx,
+      row3Y,
+      320,
+      `BGM VOL: ${Math.round(saved.musicVolume * 100)}%`,
+      0x243466,
+      7,
+      () => {
+        soundEngine.setMusicVolume(nextVol(soundEngine.getMusicVolume()));
+      },
+    );
+    const sfxVolBtn = addOpt(
+      cx + 332,
+      row3Y,
+      308,
+      `SFX VOL: ${Math.round(saved.sfxVolume * 100)}%`,
+      0x243466,
+      8,
+      () => {
+        soundEngine.setSfxVolume(nextVol(soundEngine.getSfxVolume()));
+      },
+    );
+
+    // Row 4: Haptics & Close
+    const row4Y = cy + 206;
+    const hapticsBtn = addOpt(
+      cx - 170,
+      row4Y,
+      300,
+      hasVibrate ? `HAPTICS: ${saved.touchHaptics ? 'ON' : 'OFF'}` : 'HAPTICS: MOBILE',
+      hasVibrate ? 0x243466 : 0x1d233d,
+      9,
+      () => {
+        if (hasVibrate) {
+          saveStore.setTouchHaptics(!saveStore.get().touchHaptics);
+          touchControls.applyUserSettings();
+        }
       },
     );
 
     const { container: closeBtn, focusable: closeFocus } = this.makeFocusableButton(
       cx + 170,
-      cy + 216,
+      row4Y,
       260,
       'CLOSE',
       0x5c2b3d,
@@ -980,10 +1068,12 @@ export class TitleScene extends Phaser.Scene {
         this.closeModal();
       },
       () => {
-        this.controlsFocusIndex = 4;
+        this.controlsFocusIndex = 10;
         this.applyFocusStyles(this.modalFocusItems, this.controlsFocusIndex);
       },
+      true,
     );
+    this.modalFocusItems.push(closeFocus);
 
     const hint = this.add
       .text(cx, cy + 278, '←/→/↑/↓ SELECT   ENTER/SPACE CONFIRM   ESC CLOSE', {
@@ -994,7 +1084,6 @@ export class TitleScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
 
-    this.modalFocusItems.push(touchFocus, opacityFocus, sizeFocus, hapticsFocus, closeFocus);
     this.modal = this.add
       .container(0, 0, [
         dimmer,
@@ -1004,6 +1093,12 @@ export class TitleScene extends Phaser.Scene {
         touchBtn,
         opacityBtn,
         sizeBtn,
+        outfitBtn,
+        assistBtn,
+        shakeBtn,
+        ghostBtn,
+        bgmVolBtn,
+        sfxVolBtn,
         hapticsBtn,
         closeBtn,
         hint,
@@ -1024,16 +1119,17 @@ export class TitleScene extends Phaser.Scene {
     fill: number,
     onConfirm: () => void,
     onHover: () => void,
+    slim = false,
   ): { container: Phaser.GameObjects.Container; focusable: FocusableButton } {
     const rect = this.add
-      .rectangle(0, 0, w, 56, fill)
+      .rectangle(0, 0, w, slim ? 48 : 56, fill)
       .setStrokeStyle(3, 0x9cb3e0)
       .setInteractive({ useHandCursor: true });
     const compact = w <= 240;
     const cursor = this.add
-      .text(-w / 2 + (compact ? 14 : 20), 0, '▶', {
+      .text(-w / 2 + (compact ? 14 : 18), 0, '▶', {
         fontFamily: PIXEL_FONT,
-        fontSize: compact ? '13px' : '15px',
+        fontSize: slim ? '11px' : compact ? '13px' : '15px',
         color: '#ffe869',
         resolution: 2,
       })
@@ -1042,7 +1138,7 @@ export class TitleScene extends Phaser.Scene {
     const txt = this.add
       .text(compact ? 6 : 0, 0, label, {
         fontFamily: PIXEL_FONT,
-        fontSize: compact ? '14px' : '15px',
+        fontSize: slim ? '12px' : compact ? '14px' : '15px',
         color: '#ffffff',
         resolution: 2,
       })
