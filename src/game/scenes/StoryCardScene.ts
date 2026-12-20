@@ -109,9 +109,9 @@ export class StoryCardScene extends Phaser.Scene {
     );
 
     const prompt = this.add
-      .text(0, 672, 'PRESS SPACE / TAP TO START →', {
+      .text(0, 672, 'PRESS SPACE / TAP TO START →   (ESC BACK)', {
         fontFamily: PIXEL_FONT,
-        fontSize: '16px',
+        fontSize: '15px',
         color: '#56f09f',
         resolution: 2,
       })
@@ -149,8 +149,16 @@ export class StoryCardScene extends Phaser.Scene {
       });
     };
 
+    const goBack = () => {
+      if (this.proceeded) return;
+      this.proceeded = true;
+      soundEngine.playMenuMove();
+      this.scene.start('TitleScene');
+    };
+
     this.input.once('pointerdown', proceed);
     this.input.keyboard?.once('keydown-SPACE', proceed);
     this.input.keyboard?.once('keydown-ENTER', proceed);
+    this.input.keyboard?.once('keydown-ESC', goBack);
   }
 }

@@ -104,9 +104,8 @@ export class GameState {
     return { isDead: this.hp <= 0, shieldBroken: false };
   }
 
-  public computeClearBonus(elapsedMs: number): number {
+  public computeClearBonus(elapsedMs: number, parSeconds = 90): number {
     const hpBonus = this.hp * 250;
-    const parSeconds = 90;
     const elapsedSec = Math.floor(elapsedMs / 1000);
     const timeBonus = Math.max(0, (parSeconds - elapsedSec) * 15);
     return hpBonus + timeBonus;

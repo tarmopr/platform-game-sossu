@@ -4,12 +4,14 @@ import type { MovementInput } from './MovementController';
 export interface VirtualTouchState {
   left: boolean;
   right: boolean;
+  down?: boolean;
   jump: boolean;
   boof: boolean;
   zoomies: boolean;
 }
 
 export interface FullInputSnapshot extends MovementInput {
+  downHeld: boolean;
   pausePressed: boolean;
   mutePressed: boolean;
   musicMutePressed: boolean;
@@ -54,6 +56,7 @@ export class InputManager {
       this.keys = {
         A: kb.addKey(Phaser.Input.Keyboard.KeyCodes.A),
         D: kb.addKey(Phaser.Input.Keyboard.KeyCodes.D),
+        S: kb.addKey(Phaser.Input.Keyboard.KeyCodes.S),
         W: kb.addKey(Phaser.Input.Keyboard.KeyCodes.W),
         SPACE: kb.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE),
         Z: kb.addKey(Phaser.Input.Keyboard.KeyCodes.Z),
@@ -162,8 +165,14 @@ export class InputManager {
     const musicMutePressed = this.latchedMusicMute || (musicMuteHeld && !this.prevMusicMuteHeld);
     const sfxMutePressed = this.latchedSfxMute || (sfxMuteHeld && !this.prevSfxMuteHeld);
 
+    const downHeld =
+      Boolean(this.cursors?.down.isDown) ||
+      Boolean(this.keys.S?.isDown) ||
+      Boolean(this.touchState.down);
+
     const snapshot: FullInputSnapshot = {
       moveX,
+      downHeld,
       jumpHeld: jumpHeld || this.latchedJump,
       jumpPressed: this.latchedJump || (jumpHeld && !this.prevJumpHeld),
       boofPressed: this.latchedBoof || (boofHeld && !this.prevBoofHeld),

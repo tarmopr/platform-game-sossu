@@ -145,6 +145,8 @@ export class PlayScene extends Phaser.Scene {
   private leafEmitTimerMs = 0;
   private snowEmitTimerMs = 0;
   private fireflyEmitTimerMs = 0;
+  private sniffEmitTimerMs = 0;
+  private dropThroughMs = 0;
 
   constructor() {
     super('PlayScene');
@@ -188,6 +190,10 @@ export class PlayScene extends Phaser.Scene {
     const savedAudio = saveStore.get();
     this.musicMuted = savedAudio.musicMuted;
     this.sfxMuted = savedAudio.sfxMuted;
+    this.snowEmitTimerMs = 0;
+    this.fireflyEmitTimerMs = 0;
+    this.sniffEmitTimerMs = 0;
+    this.dropThroughMs = 0;
     this.enemies = [];
     this.sinkingCarpets = [];
     this.leafPiles = [];
@@ -221,6 +227,11 @@ export class PlayScene extends Phaser.Scene {
       .setOrigin(0.5, 0.5)
       .setScrollFactor(0)
       .setDepth(0);
+
+    // Distinct cool midnight-blue atmosphere for Level 5-2 ("Midnight Bog Crossing")
+    if (this.levelData.id === 'midnight-bog-crossing') {
+      this.bgTile.setTint(0x6b7fc9);
+    }
 
     const handleResize = (gameSize: Phaser.Structs.Size) => {
       const isTouch = mobileViewport.isTouchDevice() || saveStore.get().touchControlsForced;
@@ -268,6 +279,17 @@ export class PlayScene extends Phaser.Scene {
     this.physics.add.collider(this.projectiles, this.icePlatforms, (proj) => {
       proj.destroy();
     });
+    this.physics.add.collider(
+      this.projectiles,
+      this.oneWayPlatforms,
+      (proj) => {
+        proj.destroy();
+      },
+      (proj) => {
+        const pb = (proj as Phaser.Physics.Arcade.Sprite).body as Phaser.Physics.Arcade.Body | null;
+        return Boolean(pb && pb.velocity.y >= 0);
+      },
+    );
     this.physics.add.overlap(this.player, this.projectiles, (_p, proj) => {
       const spriteProj = proj as Phaser.Physics.Arcade.Sprite;
       if (this.movement.isZoomiesAttacking()) {
@@ -355,7 +377,7 @@ export class PlayScene extends Phaser.Scene {
     if (this.respawning) {
       this.updateSinkingCarpets(dtMs);
       this.updateEnemies(dtMs);
-      this.emitHud(1);
+      this.emitHud(this.movement.getZoomiesReadyRatio());
       return;
     }
 
@@ -364,6 +386,12 @@ export class PlayScene extends Phaser.Scene {
     this.catChaseBonusMs = Math.max(0, this.catChaseBonusMs - dtMs);
     this.springCooldownMs = Math.max(0, this.springCooldownMs - dtMs);
     this.jumpTakeoffCooldownMs = Math.max(0, this.jumpTakeoffCooldownMs - dtMs);
+    this.dropThroughMs = Math.max(0, this.dropThroughMs - dtMs);
+
+    // Classic one-way platform drop-through (press Down / S while standing on a floating platform)
+    if (input.downHeld && !this.respawning) {
+      this.dropThroughMs = 240;
+    }
 
     // Subtle parallax scroll
     this.bgTile.tilePositionX = this.cameras.main.scrollX * 0.18;
@@ -404,6 +432,13 @@ export class PlayScene extends Phaser.Scene {
     );
 
     const nearSecret = this.isNearSecret();
+    if (nearSecret) {
+      this.sniffEmitTimerMs -= dtMs;
+      if (this.sniffEmitTimerMs <= 0) {
+        this.sniffEmitTimerMs = 520;
+        this.spawnSniffSparkle();
+      }
+    }
 
     // Strictly detect real platform landings only (body.blocked.down for StaticGroup tiles or
     // explicit sinkingCarpet collider callback) — NEVER body.touching.down from mid-air overlaps!
@@ -913,7 +948,12 @@ export class PlayScene extends Phaser.Scene {
     body.setSize(52, 48).setOffset(38, 66);
 
     this.physics.add.collider(this.player, this.solidPlatforms);
-    this.physics.add.collider(this.player, this.oneWayPlatforms);
+    this.physics.add.collider(
+      this.player,
+      this.oneWayPlatforms,
+      undefined,
+      () => this.dropThroughMs <= 0,
+    );
     this.physics.add.collider(this.player, this.icePlatforms, () => {
       if (body.touching.down || body.blocked.down) {
         this.onIceFrame = true;
@@ -1822,27 +1862,37 @@ export class PlayScene extends Phaser.Scene {
       Phaser.Geom.Rectangle.Contains(z, this.player.x, this.player.y + 20),
     );
     if (!hitWater && !fellOffBottom) return;
-    soundEngine.playSplash();
-    this.cameras.main.shake(95, 0.004);
-
     const splashX = this.player.x;
     const splashY = Math.min(GAME_HEIGHT - 36, this.player.y);
-    for (let i = 0; i < 8; i++) {
-      const sp = this.add
-        .image(splashX, GAME_HEIGHT - 44, 'particle-splash')
-        .setDepth(18);
-      this.tweens.add({
-        targets: sp,
-        x: sp.x + Phaser.Math.Between(-56, 56),
-        y: sp.y - Phaser.Math.Between(42, 92),
-        alpha: 0,
-        duration: 460,
-        onComplete: () => sp.destroy(),
-      });
+    if (hitWater) {
+      soundEngine.playSplash();
+      for (let i = 0; i < 8; i++) {
+        const sp = this.add
+          .image(splashX, GAME_HEIGHT - 44, 'particle-splash')
+          .setDepth(18);
+        this.tweens.add({
+          targets: sp,
+          x: sp.x + Phaser.Math.Between(-56, 56),
+          y: sp.y - Phaser.Math.Between(42, 92),
+          alpha: 0,
+          duration: 460,
+          onComplete: () => sp.destroy(),
+        });
+      }
+    } else {
+      soundEngine.playSnowPoof();
+      this.spawnDust(splashX, splashY);
     }
-    this.showTimedBubble('SPLASH!', splashX, splashY - 46, 480);
+    this.cameras.main.shake(95, 0.004);
 
-    const { isDead } = this.state.takeDamage(1);
+    const { isDead, shieldBroken } = this.state.takeDamage(1);
+    if (shieldBroken) {
+      soundEngine.playSnowPoof();
+      this.spawnSparkles(splashX, splashY, 10);
+      this.showTimedBubble('HEART SHIELD SAVED!', splashX, splashY - 48, 750);
+    } else {
+      this.showTimedBubble(hitWater ? 'SPLASH!' : 'WHOA!', splashX, splashY - 46, 480);
+    }
     if (isDead) {
       this.showGameOverOverlay();
       return;
@@ -1912,7 +1962,7 @@ export class PlayScene extends Phaser.Scene {
       soundEngine.playLevelClear();
       (this.player.body as Phaser.Physics.Arcade.Body).setVelocity(0, 0);
       this.movement.triggerSheltieSpin(900);
-      const bonus = this.state.computeClearBonus(this.levelElapsedMs);
+      const bonus = this.state.computeClearBonus(this.levelElapsedMs, this.difficulty.parSeconds);
       this.state.addBonusScore(bonus);
       const clearSeconds = Math.max(1, Math.round(this.levelElapsedMs / 1000));
       const noDamage = !this.state.tookDamageThisLevel;
@@ -2051,7 +2101,7 @@ export class PlayScene extends Phaser.Scene {
   private toggleMusicMute(): void {
     soundEngine.unlock();
     this.musicMuted = soundEngine.toggleMusicMute();
-    this.emitHud(1);
+    this.emitHud(this.movement.getZoomiesReadyRatio());
   }
 
   private toggleSfxMute(): void {
@@ -2060,7 +2110,7 @@ export class PlayScene extends Phaser.Scene {
     if (!this.sfxMuted) {
       soundEngine.playMenuSelect();
     }
-    this.emitHud(1);
+    this.emitHud(this.movement.getZoomiesReadyRatio());
   }
 
   private spawnSleepZzz(): void {
@@ -2272,8 +2322,58 @@ export class PlayScene extends Phaser.Scene {
     });
   }
 
+  private findNearestSecret(): { x: number; y: number } | null {
+    let best: { x: number; y: number; dist: number } | null = null;
+    for (const child of this.collectibles.getChildren()) {
+      const img = child as Phaser.Physics.Arcade.Image;
+      if (img.getData('kind') === 'diamond') {
+        const baseY = (img.getData('originY') as number | undefined) ?? img.y;
+        const dist = Phaser.Math.Distance.Between(this.player.x, this.player.y, img.x, baseY);
+        if (dist < 260 && (!best || dist < best.dist)) {
+          best = { x: img.x, y: baseY, dist };
+        }
+      }
+    }
+    for (const lp of this.leafPiles) {
+      if (!lp.rustled && lp.def.kind === 'loot') {
+        const dist = Phaser.Math.Distance.Between(this.player.x, this.player.y, lp.sprite.x, lp.sprite.y);
+        if (dist < 210 && (!best || dist < best.dist)) {
+          best = { x: lp.sprite.x, y: lp.sprite.y, dist };
+        }
+      }
+    }
+    return best ? { x: best.x, y: best.y } : null;
+  }
+
+  private spawnSniffSparkle(): void {
+    const secret = this.findNearestSecret();
+    if (!secret) return;
+    const dx = secret.x - this.player.x;
+    const dy = secret.y - this.player.y;
+    const len = Math.max(1, Math.hypot(dx, dy));
+    const nx = this.player.x + this.movement.facing * 26;
+    const ny = this.player.y - 10;
+    const sp = this.add.image(nx, ny, 'particle-sparkle').setScale(0.65).setTint(0xffe869).setDepth(21);
+    this.tweens.add({
+      targets: sp,
+      x: nx + (dx / len) * 68,
+      y: ny + (dy / len) * 68 - 10,
+      alpha: 0,
+      scale: 0.25,
+      duration: 620,
+      onComplete: () => sp.destroy(),
+    });
+  }
+
   private showBubble(text: string, x: number, y: number): void {
-    this.bubbleText.setText(text).setPosition(x, y).setVisible(true);
+    this.bubbleText.setText(text);
+    const cam = this.cameras.main;
+    const halfW = this.bubbleText.width / 2 + 12;
+    const minX = cam.worldView.left + halfW;
+    const maxX = cam.worldView.right - halfW;
+    const clampedX = maxX > minX ? Phaser.Math.Clamp(x, minX, maxX) : x;
+    const minY = cam.worldView.top + 36;
+    this.bubbleText.setPosition(clampedX, Math.max(minY, y)).setVisible(true);
   }
 
   private showTimedBubble(text: string, x: number, y: number, ms: number): void {

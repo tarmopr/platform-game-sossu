@@ -184,7 +184,14 @@ export class SaveStore {
             : 1,
         bestScore: typeof parsed.bestScore === 'number' ? Math.max(0, parsed.bestScore) : 0,
         diamondsFoundIds: Array.isArray(parsed.diamondsFoundIds)
-          ? parsed.diamondsFoundIds.filter((v): v is string => typeof v === 'string')
+          ? Array.from(
+              new Set(
+                parsed.diamondsFoundIds.filter(
+                  (v): v is string =>
+                    typeof v === 'string' && /^l([1-9]|1[0-9]|20)-/.test(v),
+                ),
+              ),
+            )
           : [],
         noDamageLevels: Array.isArray(parsed.noDamageLevels)
           ? parsed.noDamageLevels.filter((v): v is number => typeof v === 'number')

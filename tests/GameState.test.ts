@@ -61,4 +61,14 @@ describe('GameState (HP, Golden Bones, Score, Blue Diamonds, Combos)', () => {
     expect(gs.hasHeartShield).toBe(false);
     expect(gs.hp).toBe(7);
   });
+
+  it('computes clear bonus using the provided chapter parSeconds', () => {
+    const gs = new GameState();
+    // 8 HP * 250 = 2000; 70s par - 50s elapsed = 20 * 15 = 300
+    expect(gs.computeClearBonus(50_000, 70)).toBe(2300);
+    // 95s boss par - 50s elapsed = 45 * 15 = 675
+    expect(gs.computeClearBonus(50_000, 95)).toBe(2675);
+    // Over par yields zero time bonus (never negative)
+    expect(gs.computeClearBonus(120_000, 70)).toBe(2000);
+  });
 });

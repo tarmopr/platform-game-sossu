@@ -125,6 +125,11 @@ export class MovementController {
     return this.zoomiesCooldownMs <= 0 && this.zoomiesActiveMs <= 0;
   }
 
+  public getZoomiesReadyRatio(): number {
+    const ratio = 1 - this.zoomiesCooldownMs / PHYSICS_CONFIG.zoomiesCooldownMs;
+    return Math.max(0, Math.min(1, ratio));
+  }
+
   public isZoomiesAttacking(): boolean {
     return this.zoomiesActiveMs > 0 || this.zoomiesGraceMs > 0;
   }
