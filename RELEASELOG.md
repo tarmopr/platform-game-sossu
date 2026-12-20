@@ -6,6 +6,12 @@ All notable features shipped to **Sõssu's Adventure** are recorded here, organi
 
 ---
 
+## [v3.5.1] — Re-Rendered Ultra-Crisp HD Title Slides for Autumn Woods & Living Room (`art/hd-title-slides-v3.5.1`)
+- **Consistent 16-Bit HD Pixel Density (`public/assets/bg/title-slide-autumn.png`, `public/assets/bg/title-slide-living.png`):** Re-rendered Slide 4 (*Autumn Woods*) and Slide 5 (*Cozy Nordic Living Room*) at `1280×720` using `title-slide-bog.png` as the pixel-density & shading reference so all 6 Title Screen backdrops (and the Art Book HD Story Postcards!) share identical crisp detail.
+- **Auto-Synced `sw.js` Verified:** `dist/sw.js` automatically bumped to `sossu-adventure-v3.5.1` with zero manual edits.
+
+---
+
 ## [v3.5.0] — Phase 4+: Photo Mode, Boss Rush, Auto-Synced `sw.js` & 14 Story Card Tips (`feat/phase-4-plus-v3.5.0`)
 - **Photo Mode (`HudScene.ts`):** Added a **`PHOTO`** button right inside the Pause Menu that hides the Pause modal, HUD bar, and touch controls for crisp postcard screenshots (tap or press `Esc` / `P` / `Space` / `Enter` to exit).
 - **Boss Rush Mode (`TitleScene.ts`, `StoryCardScene.ts`, `PlayScene.ts`):** Added a **`★ BOSS RUSH`** button in **Level Select** that chains all 4 boss stages back-to-back (`3-4` → `4-4` → `5-3` → `5-4` → **Victory Postcard**), carrying score & bones across every arena.
