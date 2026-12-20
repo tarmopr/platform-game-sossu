@@ -6,6 +6,56 @@ All notable features shipped to **Sõssu's Adventure** are recorded here, organi
 
 ---
 
+## [v3.0.1] — Auto-Synced Title Screen Version Badge (`feat/version-badge-v3.0.1`, PR #26)
+- **Live Version Badge (`vite.config.ts`, `config.ts`, `TitleScene.ts`):** Added a subtle, notch-safe bottom-right version label (`v3.0.1`) on the Title Screen, auto-injected from `package.json` via Vite `define` so every release stays in sync.
+- **Service Worker Cache Bump (`public/sw.js`):** Bumped cache to `sossu-adventure-v3.0.1`.
+
+---
+
+## [v3.0.0] — Fluffy Pounce, Cozy Wardrobe, Ghost Sõssu Replay & Assist Mode (`feat/v3.0-signature-features`, PR #25)
+- **Fluffy Pounce (`PlayScene.ts`):** Pressing `↓` / `S` mid-air triggers a snappy fast-fall (`980 px/s`) with a golden sparkle trail that auto-smashes nearby crates and rustles leaf piles on landing.
+- **Cozy Wardrobe (`Wardrobe.ts`, `SaveStore.ts`, `PlayScene.ts`, `TitleScene.ts`):** Unlock pixel accessories rendered directly on Sõssu via Blue Diamonds & Mastery Badges — **Classic Sheltie**, **Meadow Flower Crown** (`5` diamonds), **Cozy Winter Scarf** (`12` diamonds), **Detective Cap** (`1` No-Damage badge), and **Starlight Halo** (`25` diamonds or `3` Speed badges).
+- **Ghost Sõssu Speedrun Replay (`GhostRecorder.ts`, `PlayScene.ts`):** Records sparse local samples for each stage's personal-best clear time and races a translucent cyan Ghost Sõssu silhouette on replays (`"NEW GHOST PB!"` celebration when beaten).
+- **Assist Mode, Accessibility & Independent Volume (`SoundEngine.ts`, `MovementController.ts`, `TitleScene.ts`):**
+  - **Assist Mode:** `+80 ms` coyote time, `1.5×` faster Zoomies recharge, `2×` post-hit invulnerability, and **zero-HP pit/water rescue**.
+  - **Reduce Shake** (`SHAKE: FULL / REDUCED`) and independent **BGM / SFX Volume** controls (`25%–100%`) wired to separate Web Audio gain buses.
+  - Upgraded the Controls modal into a clean 4-row **Controls, Wardrobe & Options** panel (with `HAPTICS: MOBILE` cleanly labeled on unsupported desktop browsers).
+- **UI Consistency:** Pause menu updated from `RESTART WORLD` → **`RESTART LEVEL`**.
+- **Tests:** Added `tests/V3Features.test.ts` (**34/34** unit tests passing across 9 suites).
+
+---
+
+## [v2.5.0] — Full Audit Fixes, Drop-Through, Sniff-Trail, 2D Menu Nav & Level Polish (`feat/polish-and-fixes-v2.5.0`, PR #24)
+- **Core Bug Fixes:**
+  - **Zoomies HUD Desync (`PlayScene.ts`, `MovementController.ts`):** Respawn and mute toggles now emit real `getZoomiesReadyRatio()` instead of flashing `100% READY` while recharging.
+  - **Dry-Pit & Pink Heart Shield Feedback (`PlayScene.ts`):** Dry pits without water trigger a dust puff + `"WHOA!"` instead of `"SPLASH!"`, and losing a Pink Heart Shield on a hazard triggers `"HEART SHIELD SAVED!"` + sparkles.
+  - **Acorn Collision (`PlayScene.ts`):** Added top-only `oneWayPlatforms` collision for projectiles so squirrel acorns stop clipping through their own floating platforms.
+  - **Speech Bubble Clamping (`PlayScene.ts`):** Clamped `showBubble` horizontally inside camera bounds so `"yip-boof!"` never clips off the left screen edge.
+  - **SaveStore Diamond Validation (`SaveStore.ts`):** Filters/deduplicates legacy pre-20-level diamond IDs on load so Title Screen totals match Level Select.
+  - **Par-Time Unification (`GameState.ts`, `PlayScene.ts`):** `computeClearBonus` uses `difficulty.parSeconds` (`70 s` normal / `95 s` boss).
+  - **Zoomies Pulse Tween & Art Book Copy (`HudScene.ts`, `public/artbook.html`):** Included `zoomiesFill` in the ready pulse tween and updated Art Book nav copy to `"6 Biomes"`.
+- **Feel, UX & Level Polish:**
+  - **One-Way Platform Drop-Through (`InputManager.ts`, `PlayScene.ts`):** Press `↓` / `S` on a floating platform to drop smoothly down through it.
+  - **Sniff-Trail Secret Finder (`PlayScene.ts`):** Golden scent sparkles drift gently from Sõssu's nose toward nearby hidden Blue Diamonds and secret leaf piles.
+  - **2D Keyboard Navigation (`TitleScene.ts`, `HudScene.ts`):** Natural Up/Down/Left/Right movement across the 2-column `CONTROLS`/`ART BOOK` row on Title and `BGM`/`SFX` row in Pause.
+  - **Story Card `ESC` Back & Level Select Legend (`StoryCardScene.ts`, `TitleScene.ts`):** Added `(ESC BACK)` to Story Cards and a badge legend (`♥ NO-DMG  ⚡ SPEED  ◆ GEMS  ★ BOSS`) in Level Select.
+  - **Victory Screen Mastery Summary (`VictoryScene.ts`):** Displays earned No-Damage and Speed Zoomie counts across all 20 levels.
+  - **`5-2: Midnight Bog Crossing` Atmosphere (`PlayScene.ts`):** Applied a cool midnight-indigo tint matching the title and glowing fireflies.
+  - **Level Craft (`level1PineForest.ts`, `level2AutumnLeaves.ts`, `chapter5GrandFinale.ts`):** Added a starter crate in `1-1`, Autumn foreground decorations in `2-1`, and rebalanced Chapter 5 bones (`5-3` → 30, `5-4` → 32) so bone-heals are achievable directly inside those levels.
+- **Tests:** Expanded `tests/GameState.test.ts` and `tests/SaveStore.test.ts` (**32/32** unit tests passing).
+
+---
+
+## [v2.4.0] — Mobile Ergonomics: Thumb-Arc Ghost Glass, Sliding D-Pad, Slim Ground & Balanced Horizon (`feat/mobile-ergonomics-v2.4.0`, PR #23)
+- **Right-Hand Diagonal Thumb-Arc Action Cluster (`TouchControls.ts`, `styles.css`):** Enlarged circular primary **`JUMP`** tucked inward into the natural right-thumb resting sweet-spot, with inner-left **`BOOF`** and upper-right **`DASH`** along the diagonal thumb sweep arc, `-8 px` invisible hit-slop, pointer capture, and a **live golden SVG radial Zoomies cooldown ring** on `DASH`.
+- **Left-Hand Unified Sliding D-Pad (`TouchControls.ts`, `styles.css`):** Replaced separate left/right buttons with one continuous pill track (`◀` | `▶`) using pointer capture and center hysteresis (`resolveSlidingDpadDirection`) so rolling your thumb reverses direction smoothly without lifting.
+- **24% Ghost Glass Transparency (`styles.css`):** Removed `backdrop-filter: blur(4px)` and lowered default fill opacity from `80%` → `24%` with crisp color-coded borders so critters behind buttons stay razor-sharp.
+- **Dynamic Cross-Device Scaling & Balanced Framing (`MobileViewport.ts`, `PlayScene.ts`):** Added `computeCameraFramingProfile()` for `16:9` phones, `19.5:9` flagships (e.g., Galaxy S26+), and `4:3` tablets — lowering the ground strip from `~25%` → `~16–17%` of screen height and lifting the parallax background (`1.14×` overscan) with zero dark edges or wrapping.
+- **Controls Menu Presets & Android Haptics (`SaveStore.ts`, `TitleScene.ts`):** Added persisted **Glass Opacity** (`GHOST 24%` / `MED 45%` / `BOLD 70%`), **Button Size** (`COMPACT` / `NORMAL` / `LARGE`), and **Haptics** (`ON` / `OFF`) toggles.
+- **Tests:** Added unit tests for `computeCameraFramingProfile`, `resolveSlidingDpadDirection`, and `SaveStore` touch presets (**31/31** passing).
+
+---
+
 ## [v2.3.0] — Tactical 6s Zoomies Balance, Smooth Checkpoint Respawn & Progressive 5-Chapter Difficulty Curve (`feat/v2.3.0-zoomies-respawn-difficulty-curve`)
 - **Tactical Zoomies Cooldown & Skillful Recharge (`config.ts`, `MovementController.ts`, `PlayScene.ts`, `HudScene.ts`, `SoundEngine.ts`):**
   - Tuned base Zoomies cooldown from `1.35s` → **`6.0s`** so Zoomies feels impactful and strategic rather than infinitely spammable.

@@ -340,7 +340,24 @@ Great pixel art grows through love, iteration, and honest visual critique. Below
 | :---: | :---: | :---: |
 | ![The TV Critic](../public/assets/story/card-tv-critic.png) | ![Submerged in Leaves](../public/assets/story/card-submerged-leaves.png) | ![The Sinking Carpet](../public/assets/story/card-sinking-carpet.png) |
 
-### Evolution of the Craft (`v1.0` → `v2.3`)
+### Cozy Wardrobe & Signature Sheltie Touches (`v2.5` – `v3.0`)
+
+As players collect **Blue Diamonds** and earn **Mastery Badges**, Sõssu unlocks crisp pixel accessories rendered right on her sprite during play:
+
+| Outfit | Unlock Requirement | Look on Sõssu |
+| :--- | :--- | :--- |
+| **Classic Sheltie** | Always unlocked | Authentic European tricolour coat (with automatic red-and-gold knit scarf in Snowdrift!) |
+| **Meadow Flower Crown** | Find `5` Blue Diamonds | Pink, golden, and sky-blue wildflowers woven across her crown |
+| **Cozy Winter Scarf** | Find `12` Blue Diamonds | Fluttering crimson-and-gold scarf worn in *every* season |
+| **Detective Cap** | Earn `1` No-Damage Paw badge | Warm chestnut hound-hat for sniffing out hidden gems |
+| **Starlight Halo** | `25` Diamonds *or* `3` Speed Zoomie badges | Soft floating golden halo above her perked ears |
+
+Three playful gameplay touches round out her personality:
+- **Fluffy Pounce (`↓` / `S` mid-air):** A snappy fast-fall with a golden sparkle trail that auto-smashes nearby crates and rustles leaf piles on landing.
+- **Sniff-Trail Secret Finder:** Golden scent sparkles drift softly from Sõssu's nose toward nearby hidden Blue Diamonds and secret leaf piles.
+- **Ghost Sõssu Replay:** A translucent cyan silhouette races alongside you on replays so you can chase your personal-best speedrun!
+
+### Evolution of the Craft (`v1.0` → `v3.0.1`)
 
 - **`v1.0` – `v1.3` (The Foundation):** Brought the first 3 worlds, Sõssu's core Mario-inspired agility platforming, high-pitched `BOOF!`, Web Audio chiptunes, and full mobile PWA touch support to life.
 - **`v2.0` (Real-Sõssu Redesign & Winter Expansion):** Rebuilt Sõssu directly from real-life photos with her authentic markings, 3-stage cozy idle (`Proud Sit` → `Royal Lounge` → `Curled Sleep`), Zoomies smash combat, Hero Dynamic Zoom Camera, and **World 4: Christmas Snowdrift** with **King Frosty-Bump**.
@@ -348,6 +365,9 @@ Great pixel art grows through love, iteration, and honest visual critique. Below
 - **`v2.1` (The 20-Level Four-Season Campaign & Arcade Polish):** Introduced `"Small Paws. Big Zoomies."`, the 6-slide rotating Title Gallery, the Golden Courtyard Victory Postcard, **Summer Courtyard** and **Twilight Pine Bog**, all **20 handcrafted levels**, and full keyboard + gamepad + touch navigation across every menu.
 - **`v2.2` (Art Book, Audio & Docs):** Added this Official Art Book (also playable in-game from the Title Screen), separate Music and Sound Effects toggles, full-width HD postcard zoom, and the Game Development Vocabulary guide.
 - **`v2.3` (Balance & Difficulty from Real Playtesting):** After a full playthrough, Zoomies was retuned from a spammable `1.35 s` to a tactical `6 s` with skill-based recharge, pit/water respawns became a smooth splash-and-sparkle sequence with an input lockout, and a five-chapter difficulty curve with star ratings and Mastery Badges was added.
+- **`v2.4` (Mobile Ergonomics):** Introduced the diagonal **Thumb-Arc** action cluster with a live golden Zoomies cooldown ring, unified **Sliding D-Pad**, crisp `24%` **Ghost Glass** transparency (zero blur), slim-ground & balanced-horizon dynamic camera framing across `16:9` / `19.5:9` / `4:3`, and customizable **Glass / Size / Haptics** presets.
+- **`v2.5` (Audit Fixes & Level Polish):** Squashed Zoomies HUD desyncs, dry-pit splash/shield feedback, acorn collision, left-edge speech bubble clipping, and legacy diamond totals; added **one-way drop-through**, **Sniff-Trail** sparkles, 2D keyboard menu nav, Story Card `ESC` back, **cool midnight-indigo lighting** for `5-2: Midnight Bog Crossing`, starter crate in `1-1`, Autumn props in `2-1`, and rebalanced Chapter 5 bones.
+- **`v3.0` – `v3.0.1` (Signature Features & Accessibility):** Added **Fluffy Pounce**, **Cozy Wardrobe** pixel accessories, **Ghost Sõssu** speedrun replay, **Assist Mode** (zero-HP pit rescue, generous coyote time, `2×` i-frames), **Reduce Shake**, independent **BGM / SFX volume** sliders, and the auto-synced Title Screen version badge.
 
 ---
 
