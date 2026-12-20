@@ -6,6 +6,11 @@ All notable features shipped to **Sõssu's Adventure** are recorded here, organi
 
 ---
 
+## [v3.4.1] — Align `GHOST SÕSSU` Button in `PLAY & STYLE` Tab (`fix/align-ghost-button-v3.4.1`)
+- **Clean Centered Column (`TitleScene.ts`):** Centered **`GHOST SÕSSU: ON / OFF`** at full `480 px` width matching `OUTFIT`, `ASSIST MODE`, and `SCREEN SHAKE`, and placed the Assist Mode helper note neatly underneath `ASSIST MODE`.
+
+---
+
 ## [v3.4.0] — Tabbed Controls & Settings Modal (`feat/tabbed-options-v3.4.0`)
 - **Clean 4-Tab Organization (`TitleScene.ts`):** Reorganized the crowded 12-button Controls modal into four spacious tabs mirroring Level Select's exact navigation (`←`/`→` switch tabs, `↑`/`↓` select option, `Enter`/`Space` confirm, `Esc` close):
   - **`CONTROLS`:** Clean, spacious How-to-Play guide (Keyboard / Gamepad / Mobile swipe-down & Thumb-Arc gestures + tips).

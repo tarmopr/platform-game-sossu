@@ -1063,9 +1063,19 @@ export class TitleScene extends Phaser.Scene {
           saveStore.setAssistMode(!saveStore.get().assistMode);
         },
       );
+      const assistNote = this.add
+        .text(cx, cy + 56, 'Zero-HP pit rescue, extra coyote time & 2× i-frames', {
+          fontFamily: PIXEL_FONT,
+          fontSize: '8.5px',
+          color: '#9cb3e0',
+          resolution: 2,
+        })
+        .setOrigin(0.5);
+      items.push(assistNote);
+
       addOpt(
         cx,
-        cy + 84,
+        cy + 100,
         480,
         `SCREEN SHAKE: ${saved.reduceShake ? 'REDUCED' : 'FULL'}`,
         0x243466,
@@ -1075,27 +1085,16 @@ export class TitleScene extends Phaser.Scene {
         },
       );
       addOpt(
-        cx - 140,
-        cy + 152,
-        260,
-        `GHOST: ${saved.ghostEnabled ? 'ON' : 'OFF'}`,
+        cx,
+        cy + 166,
+        480,
+        `GHOST SÕSSU: ${saved.ghostEnabled ? 'ON' : 'OFF'}`,
         0x243466,
         3,
         () => {
           saveStore.setGhostEnabled(!saveStore.get().ghostEnabled);
         },
       );
-      const assistNote = this.add
-        .text(cx + 150, cy + 152, 'Zero-HP pit rescue\nin Assist Mode', {
-          fontFamily: PIXEL_FONT,
-          fontSize: '9px',
-          color: '#9cb3e0',
-          align: 'center',
-          lineSpacing: 6,
-          resolution: 2,
-        })
-        .setOrigin(0.5);
-      items.push(assistNote);
     } else if (this.selectedOptionsTab === 'audio') {
       const sub = this.add
         .text(cx, cy - 134, 'Adjust chiptune Music (BGM) and Sound Effects (SFX) separately.', {
