@@ -6,6 +6,12 @@ All notable features shipped to **Sõssu's Adventure** are recorded here, organi
 
 ---
 
+## [v3.5.3] — Lock Slides 4 & 5 to Consistent `480×270` 16-Bit Pixel Grid (`art/pixel-grid-match-v3.5.3`)
+- **Authentic Pixel-Size Consistency (`public/assets/bg/title-slide-autumn.png`, `public/assets/bg/title-slide-living.png`):** Downsampled both `v3.5.1` illustrations to a true `480×270` retro game grid with full vibrant color preserved (`saturation: 1.1`, crisp sharpen, zero palette washout) and `nearest`-neighbor upscaled back to `1280×720` — locking all 6 Title Screen slides into the same cohesive, game-like 16-bit SNES pixel style.
+- **Cache-Busting (`public/artbook.html`, auto `?v=3.5.3`):** Updated Art Book query strings so browsers load the pixel-matched slides immediately.
+
+---
+
 ## [v3.5.2] — Automatic Versioned Asset Cache-Busting (`fix/cache-bust-hd-slides-v3.5.2`)
 - **Zero Stale Image Cache (`BootScene.ts`, `TitleScene.ts`, `public/artbook.html`):** Appended `?v=${GAME_VERSION}` to loaded image URLs in `BootScene`/`TitleScene` and `?v=3.5.2` on the updated HD Autumn Woods & Living Room postcards in `public/artbook.html`, forcing browsers and Service Workers to immediately display the re-rendered HD `v3.5.1` title slides on first refresh.
 
