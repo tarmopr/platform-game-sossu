@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { soundEngine } from '../audio/SoundEngine';
-import { GAME_HEIGHT, PIXEL_FONT } from '../config';
+import { GAME_HEIGHT, GAME_VERSION, PIXEL_FONT } from '../config';
 import { CHAPTERS, getLevelsByChapter, LEVELS } from '../levels';
 import { getDifficultyProfile } from '../systems/DifficultyCurve';
 import { formatScore } from '../systems/GameState';
@@ -47,6 +47,7 @@ export class TitleScene extends Phaser.Scene {
   private titleSub!: Phaser.GameObjects.Text;
   private tagline!: Phaser.GameObjects.Text;
   private saveBadge!: Phaser.GameObjects.Text;
+  private versionLabel!: Phaser.GameObjects.Text;
   private musicRect!: Phaser.GameObjects.Rectangle;
   private musicLabel!: Phaser.GameObjects.Text;
   private sfxRect!: Phaser.GameObjects.Rectangle;
@@ -175,6 +176,20 @@ export class TitleScene extends Phaser.Scene {
         resolution: 2,
       },
     );
+
+    // Classic bottom-right version label (auto-injected from package.json)
+    this.versionLabel = this.add
+      .text(w - 20, GAME_HEIGHT - 14, `v${GAME_VERSION}`, {
+        fontFamily: PIXEL_FONT,
+        fontSize: '10px',
+        color: '#e8f0ff',
+        stroke: '#141b38',
+        strokeThickness: 4,
+        resolution: 2,
+      })
+      .setOrigin(1, 1)
+      .setAlpha(0.75)
+      .setDepth(5);
 
     // Independent SFX & Music (BGM) toggle buttons (top right)
     this.sfxRect = this.add
@@ -605,6 +620,7 @@ export class TitleScene extends Phaser.Scene {
     }
 
     this.saveBadge.setX(28 + leftEdge);
+    this.versionLabel.setX(rightEdge - 20);
 
     this.sfxRect.setX(rightEdge - 84);
     this.sfxLabel.setX(rightEdge - 84);

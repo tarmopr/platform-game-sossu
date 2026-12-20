@@ -4,6 +4,9 @@ export const GAME_HEIGHT = 720;
 export const WORLD_SCALE = 2; // Logical level coordinates (640x360) map 2x to native 1280x720 HD
 export const TILE_SIZE = 32 * WORLD_SCALE; // 64px native crisp HD tiles
 
+declare const __APP_VERSION__: string | undefined;
+export const GAME_VERSION = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '3.0.1';
+
 export const PIXEL_FONT = '"Press Start 2P", "Silkscreen", monospace';
 
 export const PHYSICS_CONFIG = {
