@@ -54,6 +54,7 @@ A modern 16-bit SNES pixel-art 2D side-scrolling platformer starring **Sõssu**,
 | Action | Keyboard | Gamepad | Mobile |
 | :--- | :--- | :--- | :--- |
 | Move | `←` / `→` or `A` / `D` | D-Pad / Left Stick | **Sliding D-Pad** (`◀` / `▶` — roll thumb without lifting) |
+| Drop-Through / Fluffy Pounce | `↓` / `S` | D-Pad Down | **Swipe `▾` down on D-Pad** (or optional **`▼` button**) |
 | Jump / Double Jump | `Space` / `↑` / `W` | `A` | Inward **JUMP** button (primary thumb sweet-spot) |
 | Boof! (Bark Wave) | `Z` / `J` / `F` | `X` | Inner-left **BOOF** button |
 | Zoomies (Smash Dash) | `Shift` / `X` / `K` | `B` / `RT` | Upper-right **DASH** button (w/ live cooldown ring) |

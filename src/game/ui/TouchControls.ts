@@ -31,6 +31,22 @@ export function resolveSlidingDpadDirection(
 }
 
 /**
+ * Detects a deliberate downward thumb slide on the Sliding D-Pad to trigger
+ * One-Way Platform Drop-Through (grounded) or Fluffy Pounce (mid-air).
+ */
+export function isDpadSwipeDown(
+  clientY: number,
+  startY: number,
+  rectTop: number,
+  rectHeight: number,
+): boolean {
+  const dragDelta = clientY - startY;
+  if (dragDelta >= 22) return true;
+  if (rectHeight > 0 && clientY >= rectTop + rectHeight - 2 && dragDelta >= 12) return true;
+  return false;
+}
+
+/**
  * Responsive multi-touch DOM overlay for mobile & tablet players:
  * - Left: Unified Sliding D-Pad pill track (roll thumb left/right without lifting)
  * - Right: Diagonal Thumb-Arc Action Cluster (inward JUMP sweet-spot, inner-left BOOF, upper-right DASH)
@@ -43,6 +59,8 @@ class TouchControlsOverlay {
   private dpadTrack: HTMLDivElement | null = null;
   private dpadLeftZone: HTMLSpanElement | null = null;
   private dpadRightZone: HTMLSpanElement | null = null;
+  private dpadDownHint: HTMLSpanElement | null = null;
+  private downBtn: HTMLButtonElement | null = null;
   private dashBtn: HTMLButtonElement | null = null;
   private dashRingArc: SVGCircleElement | null = null;
 
@@ -51,7 +69,9 @@ class TouchControlsOverlay {
   private overlayBlocked = false;
 
   private activeDpadPointerId: number | null = null;
+  private activeDpadStartY = 0;
   private activeDpadDir: DpadDirection = null;
+  private activeDpadDown = false;
   private lastZoomiesRatio = -1;
   private lastZoomiesReady = true;
 
@@ -95,6 +115,9 @@ class TouchControlsOverlay {
     const saved = saveStore.get();
     this.root.dataset.opacity = saved.touchOpacity;
     this.root.dataset.size = saved.touchSize;
+    if (this.downBtn) {
+      this.downBtn.style.display = saved.touchDownButton ? 'flex' : 'none';
+    }
     this.refreshVisibility();
   }
 
@@ -169,13 +192,14 @@ class TouchControlsOverlay {
   private releaseAllInputs(): void {
     this.activeDpadPointerId = null;
     this.activeDpadDir = null;
-    this.syncDpadVisuals(null);
+    this.activeDpadDown = false;
+    this.syncDpadVisuals(null, false);
     if (this.root) {
       this.root.querySelectorAll('.is-pressed').forEach((el) => {
         el.classList.remove('is-pressed');
       });
     }
-    this.emit({ left: false, right: false, jump: false, boof: false, zoomies: false });
+    this.emit({ left: false, right: false, down: false, jump: false, boof: false, zoomies: false });
   }
 
   private triggerHaptic(durationMs: number): void {
@@ -188,10 +212,11 @@ class TouchControlsOverlay {
     }
   }
 
-  private syncDpadVisuals(dir: DpadDirection): void {
+  private syncDpadVisuals(dir: DpadDirection, downActive = false): void {
     this.dpadLeftZone?.classList.toggle('is-pressed', dir === 'left');
     this.dpadRightZone?.classList.toggle('is-pressed', dir === 'right');
-    this.dpadTrack?.classList.toggle('is-active', dir !== null);
+    this.dpadDownHint?.classList.toggle('is-pressed', downActive);
+    this.dpadTrack?.classList.toggle('is-active', dir !== null || downActive);
   }
 
   private createDom(): void {
@@ -200,10 +225,15 @@ class TouchControlsOverlay {
     root.className = 'touch-controls';
     root.style.display = 'none';
 
-    // Left: Unified Sliding D-Pad Track
+    // Left: Optional dedicated Down button + Unified Sliding D-Pad Track (with swipe-down cue!)
     const leftWrap = document.createElement('div');
     leftWrap.className = 'touch-cluster touch-left';
+    const downBtn = this.makeActionButton('▼', 'down', 'touch-btn touch-down', 10);
+    downBtn.setAttribute('aria-label', 'Drop Through or Fluffy Pounce');
+    downBtn.style.display = saveStore.get().touchDownButton ? 'flex' : 'none';
+    this.downBtn = downBtn;
     const dpad = this.makeSlidingDpad();
+    leftWrap.appendChild(downBtn);
     leftWrap.appendChild(dpad);
 
     // Right: Diagonal Thumb-Arc Action Cluster
@@ -247,27 +277,37 @@ class TouchControlsOverlay {
     rightZone.textContent = '▶';
     rightZone.setAttribute('aria-hidden', 'true');
 
+    const downHint = document.createElement('span');
+    downHint.className = 'touch-dpad-down-hint';
+    downHint.textContent = '▾';
+    downHint.setAttribute('aria-hidden', 'true');
+
     track.appendChild(leftZone);
     track.appendChild(divider);
     track.appendChild(rightZone);
+    track.appendChild(downHint);
 
     this.dpadTrack = track;
     this.dpadLeftZone = leftZone;
     this.dpadRightZone = rightZone;
+    this.dpadDownHint = downHint;
 
-    const applyDirection = (dir: DpadDirection, hapticMs: number) => {
-      if (dir === this.activeDpadDir) return;
+    const applyState = (dir: DpadDirection, downActive: boolean, hapticMs: number) => {
+      if (dir === this.activeDpadDir && downActive === this.activeDpadDown) return;
+      const changedDown = downActive !== this.activeDpadDown && downActive;
       this.activeDpadDir = dir;
-      this.syncDpadVisuals(dir);
-      if (dir !== null && hapticMs > 0) {
-        this.triggerHaptic(hapticMs);
+      this.activeDpadDown = downActive;
+      this.syncDpadVisuals(dir, downActive);
+      if ((dir !== null || downActive) && hapticMs > 0) {
+        this.triggerHaptic(changedDown ? 10 : hapticMs);
       }
-      this.emit({ left: dir === 'left', right: dir === 'right' });
+      this.emit({ left: dir === 'left', right: dir === 'right', down: downActive });
     };
 
     track.addEventListener('pointerdown', (e: PointerEvent) => {
       e.preventDefault();
       this.activeDpadPointerId = e.pointerId;
+      this.activeDpadStartY = e.clientY;
       try {
         track.setPointerCapture(e.pointerId);
       } catch {
@@ -275,7 +315,7 @@ class TouchControlsOverlay {
       }
       const rect = track.getBoundingClientRect();
       const dir = resolveSlidingDpadDirection(e.clientX, rect.left, rect.width, null);
-      applyDirection(dir, 8);
+      applyState(dir, false, 8);
     });
 
     track.addEventListener('pointermove', (e: PointerEvent) => {
@@ -288,14 +328,20 @@ class TouchControlsOverlay {
         rect.width,
         this.activeDpadDir,
       );
-      applyDirection(dir, 6);
+      const downActive = isDpadSwipeDown(
+        e.clientY,
+        this.activeDpadStartY,
+        rect.top,
+        rect.height,
+      );
+      applyState(dir, downActive, 6);
     });
 
     const endDpad = (e: PointerEvent) => {
       if (this.activeDpadPointerId !== e.pointerId) return;
       e.preventDefault();
       this.activeDpadPointerId = null;
-      applyDirection(null, 0);
+      applyState(null, false, 0);
     };
 
     track.addEventListener('pointerup', endDpad);

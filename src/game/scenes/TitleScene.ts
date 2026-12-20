@@ -64,7 +64,7 @@ export class TitleScene extends Phaser.Scene {
   private activeModalKind: 'none' | 'world' | 'controls' = 'none';
   private selectedChapter: 1 | 2 | 3 | 4 | 5 = 1;
   private worldFocusIndex = 0;
-  private controlsFocusIndex = 10; // Default to CLOSE so Space/Enter or arrows work naturally
+  private controlsFocusIndex = 11; // Default to CLOSE so Space/Enter or arrows work naturally
   private modalFocusItems: FocusableButton[] = [];
   private keyHandler?: (event: KeyboardEvent) => void;
 
@@ -312,7 +312,7 @@ export class TitleScene extends Phaser.Scene {
         onClick: () => {
           soundEngine.unlock();
           soundEngine.playMenuSelect();
-          this.controlsFocusIndex = 10;
+          this.controlsFocusIndex = 11;
           this.openControlsModal();
         },
       },
@@ -1071,15 +1071,27 @@ export class TitleScene extends Phaser.Scene {
       },
     );
 
-    // Row 4: Haptics & Close
+    // Row 4: Down Button toggle, Haptics & Close
     const row4Y = cy + 206;
-    const hapticsBtn = addOpt(
-      cx - 170,
+    const downBtnOpt = addOpt(
+      cx - 332,
       row4Y,
-      300,
+      308,
+      `DOWN BTN: ${saved.touchDownButton ? 'ON' : 'OFF'}`,
+      saved.touchDownButton ? 0x6b2f9e : 0x243466,
+      9,
+      () => {
+        saveStore.setTouchDownButton(!saveStore.get().touchDownButton);
+        touchControls.applyUserSettings();
+      },
+    );
+    const hapticsBtn = addOpt(
+      cx,
+      row4Y,
+      320,
       hasVibrate ? `HAPTICS: ${saved.touchHaptics ? 'ON' : 'OFF'}` : 'HAPTICS: MOBILE',
       hasVibrate ? 0x243466 : 0x1d233d,
-      9,
+      10,
       () => {
         if (hasVibrate) {
           saveStore.setTouchHaptics(!saveStore.get().touchHaptics);
@@ -1089,9 +1101,9 @@ export class TitleScene extends Phaser.Scene {
     );
 
     const { container: closeBtn, focusable: closeFocus } = this.makeFocusableButton(
-      cx + 170,
+      cx + 332,
       row4Y,
-      260,
+      308,
       'CLOSE',
       0x5c2b3d,
       () => {
@@ -1099,7 +1111,7 @@ export class TitleScene extends Phaser.Scene {
         this.closeModal();
       },
       () => {
-        this.controlsFocusIndex = 10;
+        this.controlsFocusIndex = 11;
         this.applyFocusStyles(this.modalFocusItems, this.controlsFocusIndex);
       },
       true,
@@ -1130,6 +1142,7 @@ export class TitleScene extends Phaser.Scene {
         ghostBtn,
         bgmVolBtn,
         sfxVolBtn,
+        downBtnOpt,
         hapticsBtn,
         closeBtn,
         hint,
