@@ -18,6 +18,7 @@ export interface SaveData {
   touchOpacity: TouchOpacityPreset;
   touchSize: TouchSizePreset;
   touchHaptics: boolean;
+  touchDownButton: boolean;
   selectedOutfit: OutfitId;
   reduceShake: boolean;
   assistMode: boolean;
@@ -42,6 +43,7 @@ const DEFAULT_SAVE: SaveData = {
   touchOpacity: 'ghost',
   touchSize: 'comfortable',
   touchHaptics: true,
+  touchDownButton: false,
   selectedOutfit: 'classic',
   reduceShake: false,
   assistMode: false,
@@ -156,6 +158,11 @@ export class SaveStore {
     this.persist();
   }
 
+  public setTouchDownButton(touchDownButton: boolean): void {
+    this.cache = { ...this.cache, touchDownButton };
+    this.persist();
+  }
+
   public setMusicVolume(volume: number): void {
     this.cache = { ...this.cache, musicVolume: Math.max(0, Math.min(1, Number(volume.toFixed(2)))) };
     this.persist();
@@ -261,6 +268,7 @@ export class SaveStore {
             : 'comfortable',
         touchHaptics:
           typeof parsed.touchHaptics === 'boolean' ? parsed.touchHaptics : true,
+        touchDownButton: Boolean(parsed.touchDownButton),
         musicVolume:
           typeof parsed.musicVolume === 'number'
             ? Math.max(0, Math.min(1, parsed.musicVolume))

@@ -5,7 +5,7 @@ import {
   computeGameViewportSize,
   shouldShowRotateOverlay,
 } from '../src/game/ui/MobileViewport';
-import { resolveSlidingDpadDirection } from '../src/game/ui/TouchControls';
+import { isDpadSwipeDown, resolveSlidingDpadDirection } from '../src/game/ui/TouchControls';
 
 describe('MobileViewport responsive sizing & rotate overlay', () => {
   it('preserves 1280x720 on standard 16:9 screens and portrait windows', () => {
@@ -79,5 +79,12 @@ describe('MobileViewport responsive sizing & rotate overlay', () => {
     expect(resolveSlidingDpadDirection(112, 20, 160, 'left')).toBe('right');
     // Rolling back left cleanly flips back to left
     expect(resolveSlidingDpadDirection(88, 20, 160, 'right')).toBe('left');
+  });
+
+  it('detects downward thumb swipe on the Sliding D-Pad for Drop-Through and Fluffy Pounce', () => {
+    // Track top=320, height=70 (bottom=390), pointer started at y=350
+    expect(isDpadSwipeDown(360, 350, 320, 70)).toBe(false); // Tiny jitter stays normal move
+    expect(isDpadSwipeDown(372, 350, 320, 70)).toBe(true); // >= 22px downward drag triggers down
+    expect(isDpadSwipeDown(389, 376, 320, 70)).toBe(true); // Dragging to bottom edge (>=12px) triggers down
   });
 });

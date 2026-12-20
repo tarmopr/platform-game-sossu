@@ -100,7 +100,7 @@ export class StoryCardScene extends Phaser.Scene {
       'TIP: Press ↓ / S mid-air for a Fluffy Pounce that smashes crates!',
       'TIP: Bark at crows to make them drop shiny Blue Diamonds!',
       'TIP: Hold still near hidden gems for golden Sniff-Trail sparkles!',
-      'TIP: Press ↓ / S on floating ledges to drop smoothly down!',
+      'TIP: Press ↓ / S (or swipe ↓ on D-Pad) on ledges to drop down!',
       'TIP: Greet checkpoint dogs with BOOF! for a happy play-bow & heal!',
       'TIP: Unlock Cozy Wardrobe outfits with Blue Diamonds in Options!',
     ];

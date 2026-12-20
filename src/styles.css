@@ -238,6 +238,46 @@ body {
   pointer-events: auto;
 }
 
+.touch-left {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Optional dedicated Ghost Glass Down / Drop-Through / Fluffy Pounce button */
+.touch-down {
+  position: relative;
+  width: calc(var(--ctrl-unit) * 0.72);
+  height: calc(var(--ctrl-unit) * 0.72);
+  font-size: calc(var(--ctrl-unit) * 0.24);
+  background: rgba(168, 85, 247, var(--ctrl-fill-alpha));
+  border-color: rgba(216, 180, 254, var(--ctrl-border-alpha));
+}
+
+.touch-down.is-pressed {
+  background: rgba(168, 85, 247, var(--ctrl-press-alpha));
+}
+
+.touch-dpad-down-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  transform: translateX(-50%);
+  color: rgba(255, 242, 178, 0.72);
+  font-size: calc(var(--ctrl-unit) * 0.16);
+  line-height: 1;
+  pointer-events: none;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+  transition: color 70ms ease, transform 70ms ease;
+}
+
+.touch-dpad-down-hint.is-pressed {
+  color: #ffe869;
+  transform: translateX(-50%) scale(1.3);
+}
+
 /* Unified Sliding D-Pad Pill Track */
 .touch-dpad {
   position: relative;

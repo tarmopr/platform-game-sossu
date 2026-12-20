@@ -6,6 +6,13 @@ All notable features shipped to **Sõssu's Adventure** are recorded here, organi
 
 ---
 
+## [v3.3.1] — Mobile Drop-Through & Fluffy Pounce Controls (`feat/mobile-down-controls-v3.3.1`)
+- **Swipe-Down Gesture on Sliding D-Pad (`TouchControls.ts`, `styles.css`):** Dragging your left thumb downward (`≥ 22 px` or to the bottom edge) triggers `down: true` for **One-Way Platform Drop-Through** (grounded) and **Fluffy Pounce** (mid-air), paired with a subtle glowing **`▾`** cue at the bottom center of the D-Pad pill.
+- **Optional Dedicated `▼` Button Toggle (`SaveStore.ts`, `TitleScene.ts`, `TouchControls.ts`):** Added **`DOWN BTN: OFF / ON`** in **Controls, Wardrobe & Options** to show a compact Ghost Glass circular **`▼`** button above the Sliding D-Pad for players who prefer an explicit tap button.
+- **Story Card Tip & Tests (`StoryCardScene.ts`, `tests/MobileViewport.test.ts`):** Updated the Drop-Through tip to mention swiping down on the D-Pad, and added unit tests for `isDpadSwipeDown()`.
+
+---
+
 ## [v3.3.0] — Phases 1–3: Worldcraft Props, Herding Bark, Play-Date Bonus, Progress Paw-Bar & Lazy Loading (`feat/phases-1-3-v3.3.0`)
 - **Phase 1 — Visual & Level Craft Polish:**
   - **4 New 16-Bit Living Room Props (`public/assets/props/`, `src/game/assets.ts`, `types.ts`, `chapter3LivingRoom.ts`, `level3LivingRoom.ts`, `chapter5GrandFinale.ts`):** Generated crisp nearest-neighbor **Potted Plant**, **Yarn Basket**, **Floor Lamp**, and **Throw Pillow** sprites and decorated `3-1`, `3-2`, `3-3`, `3-4`, and `5-3`.
