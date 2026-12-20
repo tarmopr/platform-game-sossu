@@ -170,8 +170,11 @@ Version 1.0 includes **3 handcrafted levels** inspired directly by the reference
 | Toggle Music (BGM) | `M` | — | Top-right `♪` icon |
 | Toggle Sound Effects (SFX) | `N` | — | Top-right `FX` icon |
 
-- Touch controls appear automatically on coarse-pointer / touch devices and can also be toggled in the Controls menu.
-- Multi-touch supported (hold direction + tap Jump/Boof/Dash simultaneously).
+- **Touch Controls (v2.4.0 Mobile Ergonomics):** Appear automatically on coarse-pointer / touch devices and can also be forced ON in the Controls modal. Features a unified **Sliding D-Pad** (roll thumb left/right with hysteresis, zero lift), a **diagonal Thumb-Arc cluster** (inward enlarged circular `JUMP`, inner-left `BOOF`, upper-right `DASH` with a **live golden SVG radial Zoomies cooldown ring**), **24% Ghost Glass transparency** (no blur), `-8 px` invisible hit-slop, optional Android micro-haptics, safe-area inset margins, and fluid `clamp(54px, 17.5dvh, 84px)` scaling across `16:9` phones, `19.5:9` flagships, and `4:3` tablets.
+- **Player Customization (v3.0.0 Controls, Wardrobe & Options):** Persisted in `localStorage` (`SaveStore.ts`) — **Touch UI** (`AUTO`/`ON`), **Glass Opacity** (`24%`/`45%`/`70%`), **Button Size** (`COMPACT`/`NORMAL`/`LARGE`), **Haptics** (`ON`/`OFF` on mobile), **Cozy Wardrobe Outfit** (unlocked by Blue Diamonds & Mastery Badges), **Assist Mode** (`+80 ms` coyote time, `1.5×` faster Zoomies recharge, `2×` post-hit i-frames, zero-HP pit/water rescue), **Reduce Shake**, **Ghost Sõssu Replay** (`ON`/`OFF`), and independent **BGM / SFX Volume** (`25%–100%`).
+- **One-Way Drop-Through, Fluffy Pounce & Sniff-Trail (v2.5.0–v3.0.0):** Press `↓` / `S` on a floating platform to drop smoothly down; press `↓` / `S` mid-air for a **Fluffy Pounce** fast-fall (`980 px/s`) that smashes nearby crates and rustles leaf piles on landing; pause near hidden diamonds or secret leaf piles for golden **Sniff-Trail** scent sparkles.
+- **Multi-touch supported** (hold direction + tap Jump/Boof/Dash simultaneously).
+- **Version Badge (v3.0.1):** Subtle bottom-right Title Screen label (`vX.Y.Z`) auto-injected from `package.json` via Vite `define`.
 
 ---
 
@@ -180,8 +183,8 @@ Version 1.0 includes **3 handcrafted levels** inspired directly by the reference
 Built with a zero-dependency **Web Audio API** retro-modern synthesizer (`src/game/audio/SoundEngine.ts`) so audio never fails due to missing codecs or broken links:
 - **SFX:** Jump boing, stomp bounce, **high-pitched bright Sheltie bark (`"yip-boof!"`)**, happy dog-friend heart chime, startled cat meow/scamper, crow caw/flutter, golden bone sparkle chime, blue diamond fanfare, zoomies whoosh, leaf rustle, water splash, damage yelp, checkpoint bell, level clear jingle, boss defeat fanfare.
 - **BGM:** Eight looping chiptune tracks — Title, Pine Forest, Summer Courtyard, Autumn Woods, Twilight Pine Bog, Living Room, Christmas Snowdrift — plus the Victory lullaby. A short `Zoomies ready` chime and retro menu blips round out the UI sounds.
-- **Independent Channels:** Music (`bgmGain`) and Sound Effects (`sfxGain`) run on separate gain buses and can be muted independently (`M` / `N`, Title buttons, HUD icons, Pause menu).
-- Unlocks cleanly on the first user interaction and persists both preferences in `localStorage` (older single-mute saves migrate automatically).
+- **Independent Channels & Volume:** Music (`bgmGain`) and Sound Effects (`sfxGain`) run on separate gain buses and can be muted independently (`M` / `N`, Title buttons, HUD icons, Pause menu) **and** scaled from `25%` to `100%` in Controls & Options.
+- Unlocks cleanly on the first user interaction and persists mute & volume preferences in `localStorage` (older single-mute saves migrate automatically).
 
 ---
 
