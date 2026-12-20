@@ -5,7 +5,11 @@ import {
   computeGameViewportSize,
   shouldShowRotateOverlay,
 } from '../src/game/ui/MobileViewport';
-import { isDpadSwipeDown, resolveSlidingDpadDirection } from '../src/game/ui/TouchControls';
+import {
+  isDpadDownTap,
+  isDpadSwipeDown,
+  resolveSlidingDpadDirection,
+} from '../src/game/ui/TouchControls';
 
 describe('MobileViewport responsive sizing & rotate overlay', () => {
   it('preserves 1280x720 on standard 16:9 screens and portrait windows', () => {
@@ -86,5 +90,13 @@ describe('MobileViewport responsive sizing & rotate overlay', () => {
     expect(isDpadSwipeDown(360, 350, 320, 70)).toBe(false); // Tiny jitter stays normal move
     expect(isDpadSwipeDown(372, 350, 320, 70)).toBe(true); // >= 22px downward drag triggers down
     expect(isDpadSwipeDown(389, 376, 320, 70)).toBe(true); // Dragging to bottom edge (>=12px) triggers down
+  });
+
+  it('allows direct tap on the bottom-center `▾` chevron zone of the Sliding D-Pad', () => {
+    // Track left=20, top=320, width=160, height=70
+    expect(isDpadDownTap(100, 380, 20, 320, 160, 70)).toBe(true); // Direct tap on `▾`
+    expect(isDpadDownTap(48, 355, 20, 320, 160, 70)).toBe(false); // Normal `◀` tap
+    expect(isDpadDownTap(152, 355, 20, 320, 160, 70)).toBe(false); // Normal `▶` tap
+    expect(isDpadDownTap(100, 330, 20, 320, 160, 70)).toBe(false); // Upper center
   });
 });

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sossu-adventure-v3.4.1';
+const CACHE_NAME = 'sossu-adventure-v3.4.2';
 const CORE_SHELL = [
   './',
   './index.html',
