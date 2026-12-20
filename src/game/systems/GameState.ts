@@ -18,6 +18,8 @@ export interface HudSnapshot {
   bossHp?: number;
   bossMaxHp?: number;
   bossName?: string;
+  levelProgress?: number; // 0..1
+  checkpointProgress?: number; // 0..1
 }
 
 /**

@@ -54,6 +54,10 @@ export class HudScene extends Phaser.Scene {
   private bonesText!: Phaser.GameObjects.Text;
   private scoreText!: Phaser.GameObjects.Text;
   private levelLabel!: Phaser.GameObjects.Text;
+  private progressBg!: Phaser.GameObjects.Rectangle;
+  private progressFill!: Phaser.GameObjects.Rectangle;
+  private progressCpDot!: Phaser.GameObjects.Arc;
+  private progressPawDot!: Phaser.GameObjects.Arc;
   private zoomLabel!: Phaser.GameObjects.Text;
   private zoomBg!: Phaser.GameObjects.Rectangle;
   private zoomiesFill!: Phaser.GameObjects.Rectangle;
@@ -156,6 +160,23 @@ export class HudScene extends Phaser.Scene {
       })
       .setOrigin(0.5, 0)
       .setDepth(10);
+
+    // Minimalist in-level progress paw-bar (Spawn -> Halfway Doghouse -> Cozy Goal Bed)
+    this.progressBg = this.add
+      .rectangle(680, 48, 210, 8, 0x141b38, 0.8)
+      .setStrokeStyle(1.5, 0x9cb3e0)
+      .setDepth(10);
+    this.progressFill = this.add
+      .rectangle(680 - 102, 48, 0, 4, 0x56f09f, 1)
+      .setOrigin(0, 0.5)
+      .setDepth(11);
+    this.progressCpDot = this.add
+      .circle(680, 48, 3.5, 0xffe869, 0.95)
+      .setDepth(12);
+    this.progressPawDot = this.add
+      .circle(680 - 102, 48, 4.5, 0xffffff, 1)
+      .setStrokeStyle(1.5, 0x141b38)
+      .setDepth(13);
 
     // Top-right: 3 Blue Diamond slots
     this.diamonds = [];
@@ -347,10 +368,15 @@ export class HudScene extends Phaser.Scene {
     this.zoomBg.setPosition(rightEdge - 150 - extraBtnShift, 57);
     this.zoomiesFill.setPosition(rightEdge - 205 - extraBtnShift, 57);
 
-    // Center world title cleanly between left and right clusters
+    // Center world title & minimalist progress paw-bar cleanly between left and right clusters
     const leftClusterEnd = 420 + leftPad;
     const rightClusterStart = rightEdge - 270 - extraBtnShift - 14;
-    this.levelLabel.setPosition(Math.round((leftClusterEnd + rightClusterStart) / 2), 18);
+    const centerMid = Math.round((leftClusterEnd + rightClusterStart) / 2);
+    this.levelLabel.setPosition(centerMid, 16);
+    this.progressBg.setPosition(centerMid, 46);
+    this.progressFill.setPosition(centerMid - 102, 46);
+    this.progressCpDot.setPosition(centerMid, 46);
+    this.progressPawDot.setPosition(centerMid - 102, 46);
 
     // Boss HP bar centered across full viewport width
     this.bossBarContainer.setPosition(width / 2, 84);
@@ -797,6 +823,14 @@ export class HudScene extends Phaser.Scene {
     this.scoreText.setText(`SCORE: ${formatScore(snap.score)}`);
     const titleUpper = snap.levelTitle.toUpperCase();
     this.levelLabel.setText(titleUpper.includes(':') ? titleUpper : `W${snap.levelIndex}: ${titleUpper}`);
+
+    const lp = Phaser.Math.Clamp(snap.levelProgress ?? 0, 0, 1);
+    const cp = Phaser.Math.Clamp(snap.checkpointProgress ?? 0.5, 0, 1);
+    const barLeft = this.progressBg.x - 102;
+    this.progressFill.setPosition(barLeft, this.progressBg.y);
+    this.progressFill.width = Math.round(204 * lp);
+    this.progressCpDot.setPosition(barLeft + Math.round(204 * cp), this.progressBg.y);
+    this.progressPawDot.setPosition(barLeft + Math.round(204 * lp), this.progressBg.y);
 
     for (let i = 0; i < this.diamonds.length; i++) {
       if (i < snap.diamondsFound) {

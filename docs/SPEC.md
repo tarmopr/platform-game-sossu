@@ -175,6 +175,13 @@ Version 1.0 includes **3 handcrafted levels** inspired directly by the reference
 - **One-Way Drop-Through, Fluffy Pounce & Sniff-Trail (v2.5.0–v3.0.0):** Press `↓` / `S` on a floating platform to drop smoothly down; press `↓` / `S` mid-air for a **Fluffy Pounce** fast-fall (`980 px/s`) that smashes nearby crates and rustles leaf piles on landing; pause near hidden diamonds or secret leaf piles for golden **Sniff-Trail** scent sparkles.
 - **Multi-touch supported** (hold direction + tap Jump/Boof/Dash simultaneously).
 - **Version Badge (v3.0.1):** Subtle bottom-right Title Screen label (`vX.Y.Z`) auto-injected from `package.json` via Vite `define`.
+- **Phases 1–3 Craft & Performance (v3.3.0):**
+  - **Indoor & Seasonal Worldcraft:** Dedicated 16-bit Living Room props (`potted-plant`, `yarn-basket`, `floor-lamp`, `throw-pillow`) across `3-1`–`3-4` & `5-3`, plus Autumn props in `2-4`.
+  - **Dynamic Time-of-Day Atmospheres:** `1-3` golden morning, `5-1` warm sunset courtyard, `5-2` cool midnight indigo, `5-4` starlight aurora.
+  - **Sheltie Herding Bark:** `BOOF!` gently draws nearby Golden Bones (`< 220 px`) toward Sõssu.
+  - **Friendly Dog Play-Date Bonus:** First greeting at a checkpoint dog heals `+1 HP` and triggers `8 s` of sparkling rainbow **Buddy Cheer**.
+  - **Progress Paw-Bar & Story Card Tips:** Minimalist HUD bar tracking spawn → halfway doghouse → cozy goal bed, plus stage-colored Story Card frames & rotating 1-line tips.
+  - **Fast Startup Lazy Loading:** `BootScene` loads core assets + Chapter 1 eagerly while `TitleScene` silently queues remaining HD backdrops & story cards in the background.
 
 ---
 

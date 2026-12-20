@@ -85,24 +85,46 @@ export class StoryCardScene extends Phaser.Scene {
         .setOrigin(0.5),
     );
 
-    // Uniform crisp 16:9 widescreen framing across all 6 biomes!
+    // Uniform crisp 16:9 widescreen framing across all 6 biomes + distinct stage accent tint!
     const panelW = 624;
     const panelH = 351;
+    const stageFrameColors = [0xe8f0ff, 0xffe869, 0x68f4ff, 0xff85c0];
+    const frameColor = stageFrameColors[((level.stage ?? 1) - 1) % stageFrameColors.length];
 
     items.push(
-      this.add.rectangle(0, 320, panelW + 16, panelH + 16, 0x0d1329).setStrokeStyle(6, 0xe8f0ff),
+      this.add.rectangle(0, 320, panelW + 16, panelH + 16, 0x0d1329).setStrokeStyle(6, frameColor),
       this.add.image(0, 320, level.storyCardKey).setDisplaySize(panelW, panelH),
     );
 
+    const TIPS = [
+      'TIP: Press ↓ / S mid-air for a Fluffy Pounce that smashes crates!',
+      'TIP: Bark at crows to make them drop shiny Blue Diamonds!',
+      'TIP: Hold still near hidden gems for golden Sniff-Trail sparkles!',
+      'TIP: Press ↓ / S on floating ledges to drop smoothly down!',
+      'TIP: Greet checkpoint dogs with BOOF! for a happy play-bow & heal!',
+      'TIP: Unlock Cozy Wardrobe outfits with Blue Diamonds in Options!',
+    ];
+    const tipText = TIPS[(level.index - 1) % TIPS.length];
+
     items.push(
       this.add
-        .text(0, 584, level.storyCaption, {
+        .text(0, 560, level.storyCaption, {
           fontFamily: PIXEL_FONT,
-          fontSize: '14px',
+          fontSize: '13px',
           color: '#f2f7ff',
           align: 'center',
           wordWrap: { width: 1060 },
-          lineSpacing: 12,
+          lineSpacing: 11,
+          resolution: 2,
+        })
+        .setOrigin(0.5),
+      this.add
+        .text(0, 622, tipText, {
+          fontFamily: PIXEL_FONT,
+          fontSize: '10px',
+          color: '#ffe869',
+          align: 'center',
+          wordWrap: { width: 1040 },
           resolution: 2,
         })
         .setOrigin(0.5),

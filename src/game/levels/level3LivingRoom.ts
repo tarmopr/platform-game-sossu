@@ -158,6 +158,13 @@ export const LEVEL_3_LIVING_ROOM: LevelData = {
       patrolMaxX: 2980,
     },
   ],
-  decorations: [],
+  decorations: [
+    { key: 'prop-potted-plant', x: 108, y: 272 },
+    { key: 'prop-floor-lamp', x: 560, y: 272 },
+    { key: 'prop-yarn-basket', x: 1180, y: 272 },
+    { key: 'prop-throw-pillow', x: 1840, y: 272 },
+    { key: 'prop-floor-lamp', x: 2440, y: 272 },
+    { key: 'prop-potted-plant', x: 2940, y: 272 },
+  ],
   goal: { x: 3090, y: 272 },
 };

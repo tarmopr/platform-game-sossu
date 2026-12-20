@@ -245,6 +245,13 @@ export const LEVEL_2_4_CRIMSON_STORM: LevelData = {
     { id: 'l8-e6', type: 'crow', x: 2360, y: 88, patrolMinX: 2220, patrolMaxX: 2500, dropItem: 'diamond', diamondId: 'l8-d3' },
     { id: 'l8-e7', type: 'cat', x: 2740, y: 264, patrolMinX: 2620, patrolMaxX: 2880 },
   ],
-  decorations: [],
+  decorations: [
+    { key: 'prop-blueberry-bush', x: 112, y: 264 },
+    { key: 'prop-wildflower', x: 540, y: 264 },
+    { key: 'prop-blueberry-bush', x: 1080, y: 264 },
+    { key: 'prop-wildflower', x: 1620, y: 264 },
+    { key: 'prop-blueberry-bush', x: 2420, y: 264 },
+    { key: 'prop-wildflower', x: 2820, y: 264 },
+  ],
   goal: { x: 2960, y: 264 },
 };

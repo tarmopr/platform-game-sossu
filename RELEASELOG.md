@@ -6,6 +6,22 @@ All notable features shipped to **Sõssu's Adventure** are recorded here, organi
 
 ---
 
+## [v3.3.0] — Phases 1–3: Worldcraft Props, Herding Bark, Play-Date Bonus, Progress Paw-Bar & Lazy Loading (`feat/phases-1-3-v3.3.0`)
+- **Phase 1 — Visual & Level Craft Polish:**
+  - **4 New 16-Bit Living Room Props (`public/assets/props/`, `src/game/assets.ts`, `types.ts`, `chapter3LivingRoom.ts`, `level3LivingRoom.ts`, `chapter5GrandFinale.ts`):** Generated crisp nearest-neighbor **Potted Plant**, **Yarn Basket**, **Floor Lamp**, and **Throw Pillow** sprites and decorated `3-1`, `3-2`, `3-3`, `3-4`, and `5-3`.
+  - **Autumn `2-4` Props (`chapter2AutumnAndBog.ts`):** Added foreground blueberry bushes & wildflowers to `2-4: Crimson Canopy Storm`.
+  - **Dynamic Time-of-Day Lighting (`PlayScene.ts`):** Added distinct sky moods across signature stages (`1-3` golden morning, `5-1` warm sunset courtyard, `5-2` cool midnight indigo, `5-4` starlight aurora).
+  - **Title Framing, Story Card Tips & Letterbox-Safe Touch Controls (`TitleScene.ts`, `StoryCardScene.ts`, `TouchControls.ts`):** Slight `1.07×` overscan + upward shift clears Sõssu's paws above `PLAY ADVENTURE` and trims Gallery Slide 2's thin edge bars; added stage-colored frames + rotating 1-line Sheltie tips on Story Cards; clamped `#touch-controls` inside the `<canvas>` rect when vertically letterboxed.
+- **Phase 2 — Signature Gameplay & HUD Polish:**
+  - **Sheltie Herding Bark (`PlayScene.ts`):** `BOOF!` gently draws nearby Golden Bones (`< 220 px`) toward Sõssu.
+  - **Friendly Dog Play-Date Bonus (`PlayScene.ts`):** First greeting at a checkpoint dog heals **`+1 HP`** and grants **`8 s` of Buddy Cheer** with a sparkling pastel rainbow trail.
+  - **Minimalist In-Level Progress Paw-Bar (`HudScene.ts`, `PlayScene.ts`, `GameState.ts`):** Sleek progress bar centered under the level title tracking Sõssu from spawn → halfway doghouse checkpoint → cozy goal bed.
+- **Phase 3 — Fast Mobile Startup (`BootScene.ts`, `TitleScene.ts`):**
+  - Preloads core gameplay assets, Title Hero, and Chapter 1 eagerly for snappy startup while silently lazy-loading remaining HD biome backdrops, rotating title slides, and story cards in the background.
+- **Docs Updated:** Synced `README.md`, `RELEASELOG.md`, `docs/SPEC.md`, `docs/ARTBOOK.md`, `public/artbook.html`, and `docs/GAME_DEV_VOCABULARY.md`.
+
+---
+
 ## [v3.0.1] — Auto-Synced Title Screen Version Badge (`feat/version-badge-v3.0.1`, PR #26)
 - **Live Version Badge (`vite.config.ts`, `config.ts`, `TitleScene.ts`):** Added a subtle, notch-safe bottom-right version label (`v3.0.1`) on the Title Screen, auto-injected from `package.json` via Vite `define` so every release stays in sync.
 - **Service Worker Cache Bump (`public/sw.js`):** Bumped cache to `sossu-adventure-v3.0.1`.

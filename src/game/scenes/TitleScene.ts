@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { IMAGE_ASSETS } from '../assets';
 import { soundEngine } from '../audio/SoundEngine';
 import { GAME_HEIGHT, GAME_VERSION, PIXEL_FONT } from '../config';
 import { CHAPTERS, getLevelsByChapter, LEVELS } from '../levels';
@@ -125,6 +126,18 @@ export class TitleScene extends Phaser.Scene {
         }
       },
     });
+
+    // Silently lazy-load remaining HD biome backdrops, rotating title slides & story cards in the background
+    let queuedLazy = 0;
+    for (const asset of IMAGE_ASSETS) {
+      if (!this.textures.exists(asset.key)) {
+        this.load.image(asset.key, asset.path);
+        queuedLazy += 1;
+      }
+    }
+    if (queuedLazy > 0) {
+      this.load.start();
+    }
 
     // Crisp HD Title Banner in the open upper band
     this.titleTop = this.add
@@ -541,6 +554,7 @@ export class TitleScene extends Phaser.Scene {
   private crossFadeToSlide(nextIdx: number): void {
     if (nextIdx === this.slideIndex || !this.heroBg?.active || !this.heroBgNext?.active) return;
     const nextKey = TITLE_BACKDROP_SLIDES[nextIdx];
+    if (!this.textures.exists(nextKey)) return; // Skip cleanly until background lazy-load finishes
     this.slideIndex = nextIdx;
     this.tweens.killTweensOf(this.heroBgNext);
 
@@ -599,13 +613,14 @@ export class TitleScene extends Phaser.Scene {
     const leftEdge = safe.left;
     const rightEdge = width - safe.right;
 
-    const coverScale = Math.max(width / this.heroBg.width, GAME_HEIGHT / this.heroBg.height);
-    this.heroBg.setPosition(cx, GAME_HEIGHT / 2).setScale(coverScale);
-    const nextScale = Math.max(
-      width / this.heroBgNext.width,
-      GAME_HEIGHT / this.heroBgNext.height,
-    );
-    this.heroBgNext.setPosition(cx, GAME_HEIGHT / 2).setScale(nextScale);
+    // Slight 1.07x overscan eliminates thin letterbox bars on rotating gallery slides
+    // and lifts Sõssu slightly higher so PLAY ADVENTURE clears her lower paws!
+    const coverScale =
+      Math.max(width / this.heroBg.width, GAME_HEIGHT / this.heroBg.height) * 1.07;
+    this.heroBg.setPosition(cx, GAME_HEIGHT / 2 - 22).setScale(coverScale);
+    const nextScale =
+      Math.max(width / this.heroBgNext.width, GAME_HEIGHT / this.heroBgNext.height) * 1.07;
+    this.heroBgNext.setPosition(cx, GAME_HEIGHT / 2 - 22).setScale(nextScale);
     this.scrimTop.setPosition(cx, GAME_HEIGHT / 2).setSize(width, GAME_HEIGHT);
 
     this.slideDots.forEach((dot, i) => {

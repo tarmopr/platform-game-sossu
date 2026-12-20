@@ -105,6 +105,26 @@ class TouchControlsOverlay {
       !this.overlayBlocked &&
       (this.isTouchDevice() || saveStore.get().touchControlsForced);
     this.root.style.display = shouldShow ? 'flex' : 'none';
+    if (shouldShow) {
+      this.syncCanvasBounds();
+    }
+  }
+
+  /**
+   * Aligns #touch-controls cleanly inside the Phaser <canvas> rect so tall/narrow
+   * letterboxed viewports keep controls framed tightly around the game area.
+   */
+  public syncCanvasBounds(): void {
+    if (!this.root || typeof document === 'undefined' || typeof window === 'undefined') return;
+    const canvas = document.querySelector('canvas');
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const bottomGap = Math.max(0, Math.round(window.innerHeight - rect.bottom));
+    const leftGap = Math.max(0, Math.round(rect.left));
+    const rightGap = Math.max(0, Math.round(window.innerWidth - rect.right));
+    this.root.style.bottom = `${bottomGap}px`;
+    this.root.style.left = `${leftGap}px`;
+    this.root.style.right = `${rightGap}px`;
   }
 
   /**
@@ -204,6 +224,7 @@ class TouchControlsOverlay {
     root.appendChild(rightArc);
     document.body.appendChild(root);
     this.root = root;
+    window.addEventListener('resize', () => this.syncCanvasBounds());
   }
 
   private makeSlidingDpad(): HTMLDivElement {
