@@ -68,7 +68,13 @@ export const LEVEL_3_1_SINKING_CARPET: LevelData = {
     { id: 'l9-e3', type: 'robovac', x: 1780, y: 268, patrolMinX: 1712, patrolMaxX: 1952 },
     { id: 'l9-e4', type: 'cat', x: 2340, y: 268, patrolMinX: 2240, patrolMaxX: 2480 },
   ],
-  decorations: [],
+  decorations: [
+    { key: 'prop-potted-plant', x: 112, y: 268 },
+    { key: 'prop-floor-lamp', x: 664, y: 268 },
+    { key: 'prop-yarn-basket', x: 1168, y: 268 },
+    { key: 'prop-throw-pillow', x: 1848, y: 268 },
+    { key: 'prop-potted-plant', x: 2300, y: 268 },
+  ],
   goal: { x: 2560, y: 268 },
 };
 
@@ -138,7 +144,14 @@ export const LEVEL_3_2_SOFA_ACROBATICS: LevelData = {
     { id: 'l10-e5', type: 'cat', x: 2016, y: 132, patrolMinX: 1968, patrolMaxX: 2096 },
     { id: 'l10-e6', type: 'robovac', x: 2560, y: 268, patrolMinX: 2456, patrolMaxX: 2690 },
   ],
-  decorations: [],
+  decorations: [
+    { key: 'prop-floor-lamp', x: 104, y: 268 },
+    { key: 'prop-throw-pillow', x: 460, y: 268 },
+    { key: 'prop-potted-plant', x: 880, y: 268 },
+    { key: 'prop-yarn-basket', x: 1320, y: 268 },
+    { key: 'prop-floor-lamp', x: 1744, y: 268 },
+    { key: 'prop-throw-pillow', x: 2496, y: 268 },
+  ],
   goal: { x: 2770, y: 268 },
 };
 
@@ -205,6 +218,12 @@ export const LEVEL_3_3_ROBOVAC_BLITZ: LevelData = {
     { id: 'l11-e5', type: 'robovac', x: 2520, y: 268, patrolMinX: 2456, patrolMaxX: 2640 },
     { id: 'l11-e6', type: 'robovac', x: 2700, y: 268, patrolMinX: 2600, patrolMaxX: 2820 },
   ],
-  decorations: [],
+  decorations: [
+    { key: 'prop-yarn-basket', x: 120, y: 268 },
+    { key: 'prop-potted-plant', x: 680, y: 268 },
+    { key: 'prop-floor-lamp', x: 1240, y: 268 },
+    { key: 'prop-throw-pillow', x: 1880, y: 268 },
+    { key: 'prop-potted-plant', x: 2580, y: 268 },
+  ],
   goal: { x: 2890, y: 268 },
 };

@@ -188,6 +188,10 @@ export const IMAGE_ASSETS: readonly AssetEntry[] = [
   { key: 'prop-snow-crate', path: 'assets/props/snow-crate.png' },
   { key: 'prop-trampoline', path: 'assets/props/trampoline.png' },
   { key: 'prop-blueberry-bush', path: 'assets/props/blueberry-bush.png' },
+  { key: 'prop-potted-plant', path: 'assets/props/potted-plant.png' },
+  { key: 'prop-yarn-basket', path: 'assets/props/yarn-basket.png' },
+  { key: 'prop-floor-lamp', path: 'assets/props/floor-lamp.png' },
+  { key: 'prop-throw-pillow', path: 'assets/props/throw-pillow.png' },
 
   // UI & Particles (2x HD)
   { key: 'ui-portrait-sossu', path: 'assets/ui/portrait-sossu.png' },

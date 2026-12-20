@@ -39,8 +39,16 @@ export class BootScene extends Phaser.Scene {
       });
     }
 
+    // Prioritize core gameplay sprites/tiles/props + Title Hero + Chapter 1 so mobile first load is fast!
+    // Remaining HD biome backdrops, rotating title slides & story cards lazy-load quietly on TitleScene.
+    const deferredPrefixes = ['bg-', 'title-slide-', 'card-'];
+    const eagerKeys = new Set(['bg-forest', 'card-pine-forest', 'card-courtyard']);
     for (const asset of IMAGE_ASSETS) {
-      this.load.image(asset.key, asset.path);
+      const isDeferred =
+        deferredPrefixes.some((p) => asset.key.startsWith(p)) && !eagerKeys.has(asset.key);
+      if (!isDeferred) {
+        this.load.image(asset.key, asset.path);
+      }
     }
   }
 

@@ -235,7 +235,14 @@ export const LEVEL_5_3_LIVING_OVERDRIVE: LevelData = {
     { id: 'l19-e3', type: 'robovac', x: 1960, y: 268, patrolMinX: 1904, patrolMaxX: 2120 },
     { id: 'l19-boss', type: 'mega-robovac', x: 2740, y: 268, patrolMinX: 2440, patrolMaxX: 2940 },
   ],
-  decorations: [],
+  decorations: [
+    { key: 'prop-floor-lamp', x: 112, y: 268 },
+    { key: 'prop-potted-plant', x: 688, y: 268 },
+    { key: 'prop-yarn-basket', x: 1216, y: 268 },
+    { key: 'prop-throw-pillow', x: 1936, y: 268 },
+    { key: 'prop-floor-lamp', x: 2380, y: 268 },
+    { key: 'prop-potted-plant', x: 2990, y: 268 },
+  ],
   goal: { x: 3080, y: 268 },
 };
 

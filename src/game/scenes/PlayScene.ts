@@ -123,6 +123,8 @@ export class PlayScene extends Phaser.Scene {
   private horizontalReleaseCapMs = 0;
   private invulnMs = 0;
   private catChaseBonusMs = 0;
+  private buddyCheerMs = 0;
+  private buddyTrailTimerMs = 0;
   private levelElapsedMs = 0;
   private airborneMs = 0;
   private springCooldownMs = 0;
@@ -182,6 +184,8 @@ export class PlayScene extends Phaser.Scene {
     this.horizontalReleaseCapMs = 0;
     this.invulnMs = 0;
     this.catChaseBonusMs = 0;
+    this.buddyCheerMs = 0;
+    this.buddyTrailTimerMs = 0;
     this.levelElapsedMs = 0;
     this.airborneMs = 0;
     this.springCooldownMs = 0;
@@ -248,9 +252,15 @@ export class PlayScene extends Phaser.Scene {
       .setScrollFactor(0)
       .setDepth(0);
 
-    // Distinct cool midnight-blue atmosphere for Level 5-2 ("Midnight Bog Crossing")
+    // Distinct dynamic Time-of-Day atmosphere tints across signature stages!
     if (this.levelData.id === 'midnight-bog-crossing') {
       this.bgTile.setTint(0x6b7fc9);
+    } else if (this.levelData.id === 'sunset-courtyard-sprint') {
+      this.bgTile.setTint(0xffcaa0);
+    } else if (this.levelData.id === 'garden-party-zoomies') {
+      this.bgTile.setTint(0xfff4d6);
+    } else if (this.levelData.id === 'starlight-snowdrift-finale') {
+      this.bgTile.setTint(0x8ea0eb);
     }
 
     const handleResize = (gameSize: Phaser.Structs.Size) => {
@@ -404,6 +414,17 @@ export class PlayScene extends Phaser.Scene {
     this.levelElapsedMs += dtMs;
     this.invulnMs = Math.max(0, this.invulnMs - dtMs);
     this.catChaseBonusMs = Math.max(0, this.catChaseBonusMs - dtMs);
+    this.buddyCheerMs = Math.max(0, this.buddyCheerMs - dtMs);
+    if (this.buddyCheerMs > 0) {
+      this.buddyTrailTimerMs -= dtMs;
+      if (this.buddyTrailTimerMs <= 0) {
+        this.buddyTrailTimerMs = 110;
+        const rainbow = [0xff85c0, 0xffe869, 0x56f09f, 0x68f4ff];
+        const tint = rainbow[Math.floor(this.time.now / 110) % rainbow.length];
+        const sp = this.add.image(this.player.x, this.player.y + 10, 'particle-sparkle').setScale(0.55).setTint(tint).setDepth(11);
+        this.tweens.add({ targets: sp, alpha: 0, y: sp.y - 18, duration: 420, onComplete: () => sp.destroy() });
+      }
+    }
     this.springCooldownMs = Math.max(0, this.springCooldownMs - dtMs);
     this.jumpTakeoffCooldownMs = Math.max(0, this.jumpTakeoffCooldownMs - dtMs);
     this.dropThroughMs = Math.max(0, this.dropThroughMs - dtMs);
@@ -811,6 +832,15 @@ export class PlayScene extends Phaser.Scene {
 
   private buildDecorations(): void {
     for (const dec of this.levelData.decorations) {
+      const isLivingProp =
+        dec.key === 'prop-potted-plant' ||
+        dec.key === 'prop-yarn-basket' ||
+        dec.key === 'prop-floor-lamp' ||
+        dec.key === 'prop-throw-pillow';
+      if (isLivingProp) {
+        this.add.image(dec.x * S, dec.y * S, dec.key).setOrigin(0.5, 1).setDepth(5);
+        continue;
+      }
       const dy =
         dec.key === 'prop-christmas-tree'
           ? dec.y * S - 70
@@ -1390,6 +1420,27 @@ export class PlayScene extends Phaser.Scene {
       }
     }
 
+    // Sheltie Herding Bark: gently draws nearby Golden Bones toward Sõssu!
+    for (const child of this.collectibles.getChildren()) {
+      const col = child as Phaser.Physics.Arcade.Sprite;
+      if (!col.active || col.getData('kind') !== 'bone') continue;
+      const dist = Phaser.Math.Distance.Between(this.player.x, this.player.y, col.x, col.y);
+      if (dist < 220 && dist > 20) {
+        this.tweens.killTweensOf(col);
+        this.tweens.add({
+          targets: col,
+          x: this.player.x + facing * 12,
+          y: this.player.y,
+          duration: 210,
+          ease: 'Quad.easeOut',
+          onUpdate: () => {
+            const b = col.body as Phaser.Physics.Arcade.StaticBody | null;
+            b?.updateFromGameObject();
+          },
+        });
+      }
+    }
+
     // Barking BOOF! shatters incoming King Frosty-Bump snowballs into Zoomies-refilling Candy Canes!
     for (const child of [...this.projectiles.getChildren()]) {
       const proj = child as Phaser.Physics.Arcade.Sprite;
@@ -1483,8 +1534,29 @@ export class PlayScene extends Phaser.Scene {
 
   private greetFriendlyDog(cp: ActiveCheckpoint): void {
     cp.greetedMs = 1500;
+    const firstGreet = !cp.activated;
     this.activateCheckpoint(cp);
-    if (cp.dogType === 'husky') {
+    if (firstGreet) {
+      this.buddyCheerMs = 8000;
+      const healed = this.state.heal(1);
+      if (cp.dogType === 'husky') {
+        soundEngine.playJingleBell();
+        this.movement.refundZoomiesCooldown(1);
+        this.showTimedBubble(
+          healed ? '♥ +1 HP & CHEER!' : '♥ ZOOMIES FULL!',
+          cp.dogNpc!.x,
+          cp.dogNpc!.y - 56,
+          1050,
+        );
+      } else {
+        this.showTimedBubble(
+          healed ? '♥ +1 HP & CHEER!' : '♥ BUDDY CHEER!',
+          cp.dogNpc!.x,
+          cp.dogNpc!.y - 56,
+          1000,
+        );
+      }
+    } else if (cp.dogType === 'husky') {
       soundEngine.playJingleBell();
       this.movement.refundZoomiesCooldown(1);
       this.showTimedBubble('♥ ZOOMIES FULL!', cp.dogNpc!.x, cp.dogNpc!.y - 56, 950);
@@ -2160,6 +2232,20 @@ export class PlayScene extends Phaser.Scene {
       bossHp: inBossArena ? boss?.hp : 0,
       bossMaxHp: inBossArena ? boss?.maxHp : 0,
       bossName,
+      levelProgress: Phaser.Math.Clamp(
+        (this.player.x - this.levelData.spawn.x * S) /
+          Math.max(1, this.levelData.goal.x * S - this.levelData.spawn.x * S),
+        0,
+        1,
+      ),
+      checkpointProgress: this.checkpoints[0]
+        ? Phaser.Math.Clamp(
+            (this.checkpoints[0].x - this.levelData.spawn.x * S) /
+              Math.max(1, this.levelData.goal.x * S - this.levelData.spawn.x * S),
+            0,
+            1,
+          )
+        : 0.5,
     });
   }
 

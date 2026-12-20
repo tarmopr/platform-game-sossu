@@ -83,7 +83,15 @@ export interface EnemyDef {
 }
 
 export interface DecorationDef {
-  key: 'prop-wildflower' | 'prop-fairy-fence' | 'prop-christmas-tree' | 'prop-blueberry-bush';
+  key:
+    | 'prop-wildflower'
+    | 'prop-fairy-fence'
+    | 'prop-christmas-tree'
+    | 'prop-blueberry-bush'
+    | 'prop-potted-plant'
+    | 'prop-yarn-basket'
+    | 'prop-floor-lamp'
+    | 'prop-throw-pillow';
   x: number;
   y: number;
 }
