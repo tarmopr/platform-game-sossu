@@ -576,7 +576,7 @@ export class HudScene extends Phaser.Scene {
     );
     sfxTxt.setColor(soundEngine.isSfxMuted() ? '#ff8e9e' : '#56f09f');
 
-    this.addOverlayButton(cx, cy + 40, 'RESTART WORLD', 0x243466, () => {
+    this.addOverlayButton(cx, cy + 40, 'RESTART LEVEL', 0x243466, () => {
       this.clearOverlay();
       this.game.events.emit(HUD_EVENTS.ACTION_RESTART);
     });

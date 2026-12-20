@@ -11,6 +11,13 @@ import {
 import { getLevelByIndex, LEVELS } from '../levels';
 import type { CrateDef, EnemyDef, LeafPileDef, LevelData } from '../levels/types';
 import { type DifficultyProfile, getDifficultyProfile } from '../systems/DifficultyCurve';
+import {
+  GhostRecorder,
+  loadBestGhost,
+  saveBestGhostIfFaster,
+  sampleGhostAt,
+  type GhostRecording,
+} from '../systems/GhostRecorder';
 import { GameState } from '../systems/GameState';
 import { InputManager } from '../systems/InputManager';
 import { MovementController } from '../systems/MovementController';
@@ -147,6 +154,13 @@ export class PlayScene extends Phaser.Scene {
   private fireflyEmitTimerMs = 0;
   private sniffEmitTimerMs = 0;
   private dropThroughMs = 0;
+  private pouncing = false;
+  private pounceTrailTimerMs = 0;
+  private assistMode = false;
+  private reduceShake = false;
+  private ghostRecorder = new GhostRecorder();
+  private ghostRecording: GhostRecording | null = null;
+  private ghostSprite?: Phaser.GameObjects.Sprite;
 
   constructor() {
     super('PlayScene');
@@ -190,6 +204,12 @@ export class PlayScene extends Phaser.Scene {
     const savedAudio = saveStore.get();
     this.musicMuted = savedAudio.musicMuted;
     this.sfxMuted = savedAudio.sfxMuted;
+    this.assistMode = savedAudio.assistMode;
+    this.reduceShake = savedAudio.reduceShake;
+    this.pouncing = false;
+    this.pounceTrailTimerMs = 0;
+    this.ghostRecorder.reset();
+    this.ghostRecording = savedAudio.ghostEnabled ? loadBestGhost(this.levelData.index) : null;
     this.snowEmitTimerMs = 0;
     this.fireflyEmitTimerMs = 0;
     this.sniffEmitTimerMs = 0;
@@ -388,7 +408,7 @@ export class PlayScene extends Phaser.Scene {
     this.jumpTakeoffCooldownMs = Math.max(0, this.jumpTakeoffCooldownMs - dtMs);
     this.dropThroughMs = Math.max(0, this.dropThroughMs - dtMs);
 
-    // Classic one-way platform drop-through (press Down / S while standing on a floating platform)
+    // Classic one-way platform drop-through (grounded) OR Fluffy Pounce fast-fall (airborne!)
     if (input.downHeld && !this.respawning) {
       this.dropThroughMs = 240;
     }
@@ -476,8 +496,43 @@ export class PlayScene extends Phaser.Scene {
       chasingCat: this.catChaseBonusMs > 0,
       onIce: this.onIceFrame,
       iceControlScale: this.difficulty.iceControlScale,
+      assistMode: this.assistMode,
     });
     this.onIceFrame = false;
+
+    // Fluffy Pounce (Airborne fast-fall triggered by Down/S!)
+    if (!grounded && !stepRes.isZoomiesActive && input.downHeld && this.airborneMs > 90 && !this.pouncing) {
+      this.pouncing = true;
+      this.pounceTrailTimerMs = 0;
+      soundEngine.playJump();
+      this.showTimedBubble('POUNCE!', this.player.x, this.player.y - 44, 380);
+    }
+    if (this.pouncing) {
+      this.pounceTrailTimerMs -= dtMs;
+      if (this.pounceTrailTimerMs <= 0) {
+        this.pounceTrailTimerMs = 55;
+        const sp = this.add.image(this.player.x, this.player.y + 18, 'particle-sparkle').setScale(0.6).setTint(0xffe869).setDepth(11);
+        this.tweens.add({ targets: sp, alpha: 0, scale: 0.15, duration: 240, onComplete: () => sp.destroy() });
+      }
+      if (grounded) {
+        this.pouncing = false;
+        this.shakeCamera(75, 0.004);
+        soundEngine.playSnowPoof();
+        this.spawnDust(this.player.x - 24, this.player.y + 38);
+        this.spawnDust(this.player.x + 24, this.player.y + 38);
+        // Auto-smash nearby crates & rustle leaf piles on Fluffy Pounce impact!
+        for (const cr of this.crates) {
+          if (!cr.smashed && Phaser.Math.Distance.Between(this.player.x, this.player.y, cr.sprite.x, cr.sprite.y) < 110) {
+            this.smashCrate(cr);
+          }
+        }
+        for (const lp of this.leafPiles) {
+          if (!lp.rustled && Phaser.Math.Distance.Between(this.player.x, this.player.y, lp.sprite.x, lp.sprite.y) < 115) {
+            this.rustleLeafPile(lp);
+          }
+        }
+      }
+    }
 
     if (!stepRes.isZoomiesAttacking) {
       this.zoomiesCombo = 0;
@@ -512,9 +567,23 @@ export class PlayScene extends Phaser.Scene {
     // NEVER overwrite upward velocity (jump, stomp, or trampoline launch!) with ground-stick!
     const shouldStickGround =
       grounded && !stepRes.jumped && stepRes.vy >= 0 && this.springCooldownMs <= 0;
-    const appliedVy = shouldStickGround ? 60 : stepRes.vy;
+    const appliedVy = shouldStickGround ? 60 : this.pouncing ? 980 : stepRes.vy;
     body.setVelocity(stepRes.vx, appliedVy);
     this.player.setFlipX(stepRes.facing < 0);
+
+    // Record local Ghost Sõssu sample & update personal-best ghost replay sprite!
+    this.ghostRecorder.record(this.levelElapsedMs, this.player.x, this.player.y, this.player.flipX);
+    if (this.ghostSprite && this.ghostRecording) {
+      const sample = sampleGhostAt(this.ghostRecording, this.levelElapsedMs);
+      if (sample) {
+        this.ghostSprite
+          .setVisible(true)
+          .setPosition(sample.x, sample.y)
+          .setFlipX(sample.flipX);
+      } else {
+        this.ghostSprite.setVisible(false);
+      }
+    }
 
     // Smooth multi-state Sõssu animations (Stand -> Sit -> Sleep, Walk -> Run, JumpUp -> FallDown)
     this.updatePlayerVisuals(dtMs, stepRes, body);
@@ -936,9 +1005,17 @@ export class PlayScene extends Phaser.Scene {
       .setVisible(false)
       .setDepth(11);
 
-    // Cute fluttering knit winter scarf in Christmas Snowdrift!
-    if (this.levelData.theme === 'winter') {
-      this.winterScarf = this.add.graphics().setDepth(13);
+    // Cozy Wardrobe accessory layer (always active for equipped outfits or winter scarf!)
+    this.winterScarf = this.add.graphics().setDepth(13);
+
+    // Translucent golden Ghost Sõssu personal-best speedrun replay silhouette
+    if (this.ghostRecording) {
+      this.ghostSprite = this.add
+        .sprite(this.levelData.spawn.x * S, this.levelData.spawn.y * S, 'sossu-run-sheet', 0)
+        .setTint(0x68f4ff)
+        .setAlpha(0.32)
+        .setDepth(10)
+        .setVisible(false);
     }
 
     const body = this.player.body as Phaser.Physics.Arcade.Body;
@@ -1106,7 +1183,7 @@ export class PlayScene extends Phaser.Scene {
     const cx = crate.sprite.x;
     const cy = crate.sprite.y;
     crate.sprite.destroy();
-    this.cameras.main.shake(90, 0.004);
+    this.shakeCamera(90, 0.004);
     this.spawnSparkles(cx, cy, 8);
     this.spawnDust(cx, cy);
     this.movement.refundZoomiesCooldown(0.35);
@@ -1183,23 +1260,50 @@ export class PlayScene extends Phaser.Scene {
       this.shieldAura.setPosition(this.player.x, this.player.y + 20).setScale(pulse);
     }
 
-    // Fluttering red-and-gold knit winter scarf wrapped cleanly around Sõssu's neck in Christmas Snowdrift!
+    // Cozy Wardrobe accessory & fluttering knit winter scarf layer
     if (this.winterScarf) {
       this.winterScarf.clear();
       if (stepRes.idleStage !== 'sleep') {
         const f = stepRes.facing;
-        const nx = this.player.x + f * 18;
-        const ny = this.player.y + 22;
-        const flutter = Math.sin(this.time.now * 0.015) * (speedAbs > 40 ? 5 : 2);
-        this.winterScarf.fillStyle(0xd92638, 1);
-        this.winterScarf.fillRoundedRect(nx - 10, ny - 3, 20, 7, 3);
-        this.winterScarf.fillStyle(0xffd84d, 1);
-        this.winterScarf.fillRect(nx - 7, ny - 1, 14, 2);
-        // Fluttering tail trailing behind Sõssu's mane
-        this.winterScarf.fillStyle(0xd92638, 1);
-        this.winterScarf.fillRect(nx - f * 20, ny - 1 + flutter * 0.5, 13, 5);
-        this.winterScarf.fillStyle(0xffd84d, 1);
-        this.winterScarf.fillRect(nx - f * 18, ny + 1 + flutter * 0.5, 8, 2);
+        const outfit = saveStore.get().selectedOutfit;
+        const drawScarf = outfit === 'red-scarf' || (outfit === 'classic' && this.levelData.theme === 'winter');
+        if (drawScarf) {
+          const nx = this.player.x + f * 18;
+          const ny = this.player.y + 22;
+          const flutter = Math.sin(this.time.now * 0.015) * (speedAbs > 40 ? 5 : 2);
+          this.winterScarf.fillStyle(0xd92638, 1);
+          this.winterScarf.fillRoundedRect(nx - 10, ny - 3, 20, 7, 3);
+          this.winterScarf.fillStyle(0xffd84d, 1);
+          this.winterScarf.fillRect(nx - 7, ny - 1, 14, 2);
+          this.winterScarf.fillStyle(0xd92638, 1);
+          this.winterScarf.fillRect(nx - f * 20, ny - 1 + flutter * 0.5, 13, 5);
+          this.winterScarf.fillStyle(0xffd84d, 1);
+          this.winterScarf.fillRect(nx - f * 18, ny + 1 + flutter * 0.5, 8, 2);
+        } else if (outfit === 'flower-crown') {
+          const hx = this.player.x + f * 18;
+          const hy = this.player.y - 14;
+          const colors = [0xff85c0, 0xffe869, 0x68f4ff];
+          for (let i = -1; i <= 1; i++) {
+            this.winterScarf.fillStyle(colors[i + 1], 1);
+            this.winterScarf.fillCircle(hx + i * 9, hy + Math.abs(i) * 2, 4.5);
+          }
+          this.winterScarf.fillStyle(0x56f09f, 1);
+          this.winterScarf.fillRect(hx - 12, hy + 4, 24, 2.5);
+        } else if (outfit === 'detective') {
+          const hx = this.player.x + f * 18;
+          const hy = this.player.y - 15;
+          this.winterScarf.fillStyle(0x8c5c2e, 1);
+          this.winterScarf.fillRoundedRect(hx - 13, hy - 8, 26, 11, 4);
+          this.winterScarf.fillStyle(0x5c3a18, 1);
+          this.winterScarf.fillRect(hx - 15, hy + 1, 30, 3);
+          this.winterScarf.fillStyle(0xd4a359, 1);
+          this.winterScarf.fillRect(hx - 10, hy - 3, 20, 2);
+        } else if (outfit === 'star-halo') {
+          const hx = this.player.x + f * 16;
+          const hy = this.player.y - 26 + Math.sin(this.time.now * 0.008) * 3;
+          this.winterScarf.lineStyle(3, 0xffe869, 0.95);
+          this.winterScarf.strokeEllipse(hx, hy, 26, 8);
+        }
       }
     }
 
@@ -1441,7 +1545,7 @@ export class PlayScene extends Phaser.Scene {
         }
 
         soundEngine.playZoomiesSmash(2);
-        this.cameras.main.shake(110, 0.005);
+        this.shakeCamera(110, 0.005);
         this.applyEnemyDamage(enemy, true);
         return;
       }
@@ -1449,7 +1553,7 @@ export class PlayScene extends Phaser.Scene {
       this.zoomiesCombo += 1;
       soundEngine.playZoomiesSmash(this.zoomiesCombo);
       this.movement.refundZoomiesOnSmash();
-      this.cameras.main.shake(70, 0.0035);
+      this.shakeCamera(70, 0.0035);
       enemy.dead = true;
       enemy.lootIcon?.destroy();
       const pts = 200 * this.zoomiesCombo;
@@ -1552,7 +1656,7 @@ export class PlayScene extends Phaser.Scene {
 
   private damagePlayer(): void {
     if (this.invulnMs > 0 || this.levelFinished || this.gameOver) return;
-    this.invulnMs = PHYSICS_CONFIG.invulnerableMs;
+    this.invulnMs = PHYSICS_CONFIG.invulnerableMs * (this.assistMode ? 2 : 1);
     const { isDead, shieldBroken } = this.state.takeDamage(1);
 
     if (shieldBroken) {
@@ -1566,7 +1670,7 @@ export class PlayScene extends Phaser.Scene {
     const body = this.player.body as Phaser.Physics.Arcade.Body;
     body.setVelocity(-this.movement.facing * 260, -390);
     this.movement.syncVelocity(-this.movement.facing * 260, -390);
-    this.cameras.main.shake(130, 0.005);
+    this.shakeCamera(130, 0.005);
 
     if (isDead) {
       this.showGameOverOverlay();
@@ -1883,19 +1987,23 @@ export class PlayScene extends Phaser.Scene {
       soundEngine.playSnowPoof();
       this.spawnDust(splashX, splashY);
     }
-    this.cameras.main.shake(95, 0.004);
+    this.shakeCamera(95, 0.004);
 
-    const { isDead, shieldBroken } = this.state.takeDamage(1);
-    if (shieldBroken) {
-      soundEngine.playSnowPoof();
-      this.spawnSparkles(splashX, splashY, 10);
-      this.showTimedBubble('HEART SHIELD SAVED!', splashX, splashY - 48, 750);
+    if (this.assistMode) {
+      this.showTimedBubble('ASSIST RESCUE!', splashX, splashY - 48, 720);
     } else {
-      this.showTimedBubble(hitWater ? 'SPLASH!' : 'WHOA!', splashX, splashY - 46, 480);
-    }
-    if (isDead) {
-      this.showGameOverOverlay();
-      return;
+      const { isDead, shieldBroken } = this.state.takeDamage(1);
+      if (shieldBroken) {
+        soundEngine.playSnowPoof();
+        this.spawnSparkles(splashX, splashY, 10);
+        this.showTimedBubble('HEART SHIELD SAVED!', splashX, splashY - 48, 750);
+      } else {
+        this.showTimedBubble(hitWater ? 'SPLASH!' : 'WHOA!', splashX, splashY - 46, 480);
+      }
+      if (isDead) {
+        this.showGameOverOverlay();
+        return;
+      }
     }
 
     // Smooth 2-stage respawn: Splash Beat (320ms) -> Sparkle Drop-In at Checkpoint (380ms) -> Release-Safe Lockout!
@@ -1973,6 +2081,13 @@ export class PlayScene extends Phaser.Scene {
         this.state.diamondsCollected,
         { noDamage, speedClear },
       );
+      const isNewGhostPb = saveBestGhostIfFaster(
+        this.levelData.index,
+        this.ghostRecorder.buildRecording(this.levelElapsedMs),
+      );
+      if (isNewGhostPb) {
+        this.showTimedBubble('NEW GHOST PB!', this.player.x, this.player.y - 54, 900);
+      }
       this.spawnSparkles(this.goalSprite.x, this.goalSprite.y - 32, 16);
       this.emitHud(1);
       this.time.delayedCall(650, () =>
@@ -2363,6 +2478,11 @@ export class PlayScene extends Phaser.Scene {
       duration: 620,
       onComplete: () => sp.destroy(),
     });
+  }
+
+  private shakeCamera(durationMs: number, intensity: number): void {
+    if (this.reduceShake) return;
+    this.cameras.main?.shake(durationMs, intensity);
   }
 
   private showBubble(text: string, x: number, y: number): void {

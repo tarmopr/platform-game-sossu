@@ -21,6 +21,7 @@ export interface MovementContext {
   chasingCat?: boolean;
   onIce?: boolean;
   iceControlScale?: number;
+  assistMode?: boolean;
 }
 
 export interface MovementStepResult {
@@ -168,7 +169,7 @@ export class MovementController {
 
     // 1. Update timers & refresh air jumps when grounded
     if (context.grounded) {
-      this.coyoteTimerMs = PHYSICS_CONFIG.coyoteTimeMs;
+      this.coyoteTimerMs = PHYSICS_CONFIG.coyoteTimeMs + (context.assistMode ? 80 : 0);
       this.airJumpsRemaining = 1;
       if (this.vy >= 0) {
         this.canCutJump = false;
@@ -183,9 +184,9 @@ export class MovementController {
       this.jumpBufferTimerMs = Math.max(0, this.jumpBufferTimerMs - dtMs);
     }
 
-    const cooldownScale = context.chasingCat
-      ? 1 / PHYSICS_CONFIG.catChaseCooldownFactor
-      : 1;
+    const cooldownScale =
+      (context.chasingCat ? 1 / PHYSICS_CONFIG.catChaseCooldownFactor : 1) *
+      (context.assistMode ? 1.5 : 1);
 
     const wasRecharging = this.zoomiesCooldownMs > 0;
     this.boofCooldownMs = Math.max(0, this.boofCooldownMs - dtMs);

@@ -1,3 +1,5 @@
+import type { OutfitId } from './Wardrobe';
+
 export type TouchOpacityPreset = 'ghost' | 'balanced' | 'bold';
 export type TouchSizePreset = 'compact' | 'comfortable' | 'large';
 
@@ -10,10 +12,16 @@ export interface SaveData {
   muted: boolean;
   musicMuted: boolean;
   sfxMuted: boolean;
+  musicVolume: number; // 0..1
+  sfxVolume: number; // 0..1
   touchControlsForced: boolean;
   touchOpacity: TouchOpacityPreset;
   touchSize: TouchSizePreset;
   touchHaptics: boolean;
+  selectedOutfit: OutfitId;
+  reduceShake: boolean;
+  assistMode: boolean;
+  ghostEnabled: boolean;
 }
 
 const STORAGE_KEY = 'sossus-adventure-save-v1';
@@ -28,10 +36,16 @@ const DEFAULT_SAVE: SaveData = {
   muted: false,
   musicMuted: false,
   sfxMuted: false,
+  musicVolume: 1,
+  sfxVolume: 1,
   touchControlsForced: false,
   touchOpacity: 'ghost',
   touchSize: 'comfortable',
   touchHaptics: true,
+  selectedOutfit: 'classic',
+  reduceShake: false,
+  assistMode: false,
+  ghostEnabled: true,
 };
 
 export interface StorageLike {
@@ -142,6 +156,36 @@ export class SaveStore {
     this.persist();
   }
 
+  public setMusicVolume(volume: number): void {
+    this.cache = { ...this.cache, musicVolume: Math.max(0, Math.min(1, Number(volume.toFixed(2)))) };
+    this.persist();
+  }
+
+  public setSfxVolume(volume: number): void {
+    this.cache = { ...this.cache, sfxVolume: Math.max(0, Math.min(1, Number(volume.toFixed(2)))) };
+    this.persist();
+  }
+
+  public setSelectedOutfit(selectedOutfit: OutfitId): void {
+    this.cache = { ...this.cache, selectedOutfit };
+    this.persist();
+  }
+
+  public setReduceShake(reduceShake: boolean): void {
+    this.cache = { ...this.cache, reduceShake };
+    this.persist();
+  }
+
+  public setAssistMode(assistMode: boolean): void {
+    this.cache = { ...this.cache, assistMode };
+    this.persist();
+  }
+
+  public setGhostEnabled(ghostEnabled: boolean): void {
+    this.cache = { ...this.cache, ghostEnabled };
+    this.persist();
+  }
+
   public reset(): void {
     this.cache = {
       ...DEFAULT_SAVE,
@@ -217,6 +261,26 @@ export class SaveStore {
             : 'comfortable',
         touchHaptics:
           typeof parsed.touchHaptics === 'boolean' ? parsed.touchHaptics : true,
+        musicVolume:
+          typeof parsed.musicVolume === 'number'
+            ? Math.max(0, Math.min(1, parsed.musicVolume))
+            : 1,
+        sfxVolume:
+          typeof parsed.sfxVolume === 'number'
+            ? Math.max(0, Math.min(1, parsed.sfxVolume))
+            : 1,
+        selectedOutfit:
+          parsed.selectedOutfit === 'classic' ||
+          parsed.selectedOutfit === 'flower-crown' ||
+          parsed.selectedOutfit === 'red-scarf' ||
+          parsed.selectedOutfit === 'detective' ||
+          parsed.selectedOutfit === 'star-halo'
+            ? parsed.selectedOutfit
+            : 'classic',
+        reduceShake: Boolean(parsed.reduceShake),
+        assistMode: Boolean(parsed.assistMode),
+        ghostEnabled:
+          typeof parsed.ghostEnabled === 'boolean' ? parsed.ghostEnabled : true,
       };
     } catch {
       return {
