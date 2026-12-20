@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { IMAGE_ASSETS, SPRITESHEET_ASSETS } from '../assets';
-import { GAME_HEIGHT, PIXEL_FONT } from '../config';
+import { GAME_HEIGHT, GAME_VERSION, PIXEL_FONT } from '../config';
 
 /**
  * BootScene preloads all 2x HD (720p adaptive widescreen) spritesheets, images, backdrops,
@@ -47,7 +47,7 @@ export class BootScene extends Phaser.Scene {
       const isDeferred =
         deferredPrefixes.some((p) => asset.key.startsWith(p)) && !eagerKeys.has(asset.key);
       if (!isDeferred) {
-        this.load.image(asset.key, asset.path);
+        this.load.image(asset.key, `${asset.path}?v=${GAME_VERSION}`);
       }
     }
   }
