@@ -182,6 +182,7 @@ Version 1.0 includes **3 handcrafted levels** inspired directly by the reference
   - **Friendly Dog Play-Date Bonus:** First greeting at a checkpoint dog heals `+1 HP` and triggers `8 s` of sparkling rainbow **Buddy Cheer**.
   - **Progress Paw-Bar & Story Card Tips:** Minimalist HUD bar tracking spawn → halfway doghouse → cozy goal bed, plus stage-colored Story Card frames & rotating 1-line tips.
   - **Fast Startup Lazy Loading:** `BootScene` loads core assets + Chapter 1 eagerly while `TitleScene` silently queues remaining HD backdrops & story cards in the background.
+  - **Photo Mode, Boss Rush & Auto-Synced `sw.js` (v3.5.0):** Pause menu **`PHOTO`** hides HUD & touch controls for clean postcard screenshots; Level Select **`★ BOSS RUSH`** chains `3-4` → `4-4` → `5-3` → `5-4` → Victory; Vite auto-injects `package.json`'s version into `dist/sw.js`; Story Cards rotate **14** helpful tips.
 
 ---
 

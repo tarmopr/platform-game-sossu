@@ -31,6 +31,7 @@ If you only remember **20 words**, make it these! They cover almost everything y
 | **Spritesheet** | One single image holding multiple frames of a character's animation side by side. | `sossu-run-sheet.png` holds all 4 frames of Sõssu's gallop cycle. |
 | **Tileset** | Reusable square art blocks ("tiles") snapped together like LEGO bricks to build ground and platforms. | `64×64` mossy forest dirt, courtyard stones, bog duckboards, and snow tiles. |
 | **Parallax Background** | Layered scenery (sky, clouds, mountains, trees) that scrolls slower than the ground to create 3D depth. | Distant alpine peaks and Aurora skies drifting behind Sõssu as she runs. |
+| **Photo Mode** | A pause feature that hides all buttons and HUD bars so you can take clean postcard-worthy screenshots. | Pause Menu **`PHOTO`** button in *Sõssu's Adventure* (`v3.5.0`). |
 | **HUD (Heads-Up Display)** | The status bar stuck on top of the screen that never scrolls away during gameplay. | Sõssu's portrait, 8 HP hearts, `BONES`, `SCORE`, Diamonds, `ZOOM` bar, `♪`/`FX`/`||`. |
 | **Pixel Aliasing / 1:1 Scale** | Jagged "half-pixels" or blur caused by resizing pixel art unevenly instead of crisp square pixels (**nearest-neighbor**). | Fixing Sõssu's sprite scale to `1:1` crisp pixels in `v2.0.3` made her fur razor-sharp! |
 | **UI / UX** | **UI** (*User Interface*) = buttons, menus & icons you see. **UX** (*User Experience*) = how easy & pleasant they feel to use. | Keyboard arrows in menus, separate `BGM` / `SFX` buttons, and the in-game Art Book. |
@@ -118,6 +119,7 @@ An alphabetical reference of **80 commonly used game development terms** explain
 | **BGM (Background Music)** | Looping musical tracks that set the mood of a menu or level. | 8 original Web Audio chiptune songs (Title, 6 Biomes, and Victory Lullaby). |
 | **Biome (World Theme)** | A distinct environment with its own art, palette, tiles, music, and interactive props. | Pine Forest, Summer Courtyard, Autumn Woods, Twilight Pine Bog, Living Room, Christmas Snowdrift. |
 | **Boss (Boss Fight / Phases)** | A major climactic enemy with a visible HP bar and escalating attack patterns ("phases"). | **Mega Robo-Vac** (Chapter 3-4 & 5-3) and 3-phase **King Frosty-Bump** (Chapter 4-4 & 5-4). |
+| **Boss Rush** | A bonus challenge mode where you fight every boss in the game back-to-back with no regular levels in between. | **`★ BOSS RUSH`** in Level Select chains `3-4` → `4-4` → `5-3` → `5-4` (`v3.5.0`). |
 | **Build (Production Bundle)** | Packaging source code and assets into optimized, ready-to-publish files for players. | Running `npm run build` outputs the live web bundle into `dist/`. |
 | **Cache / Service Worker** | A browser helper that saves game files locally so a web game loads fast or even offline (PWA). | `public/sw.js` (`sossu-adventure-v2.2.x`) refreshes cached assets on every release. |
 | **Camera Bounds** | Invisible walls that stop the game camera from scrolling past the edges of a level. | Clamping vertical camera bounds (`top = 28, bottom = 610`) so bottom platforms stay visible. |

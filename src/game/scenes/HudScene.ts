@@ -3,6 +3,7 @@ import { soundEngine } from '../audio/SoundEngine';
 import { GAME_HEIGHT, PIXEL_FONT } from '../config';
 import { formatScore, type HudSnapshot } from '../systems/GameState';
 import { mobileViewport } from '../ui/MobileViewport';
+import { touchControls } from '../ui/TouchControls';
 
 export interface WorldClearOverlayData {
   bones: number;
@@ -473,20 +474,20 @@ export class HudScene extends Phaser.Scene {
     this.applyOverlayFocus(0);
     this.overlayKeyHandler = (event: KeyboardEvent) => {
       const code = event.code;
-      const isPauseMenu = this.activeOverlay.kind === 'pause' && this.overlayButtons.length === 5;
+      const isPauseMenu = this.activeOverlay.kind === 'pause' && this.overlayButtons.length === 6;
       if (isPauseMenu) {
-        // 2D nav for Pause Menu: 0=RESUME, [1=BGM, 2=SFX], 3=RESTART, 4=TITLE
+        // 2D nav for Pause Menu: 0=RESUME, [1=BGM, 2=SFX], [3=PHOTO, 4=RESTART], 5=TITLE
         const idx = this.overlayFocusIndex;
         if (code === 'ArrowUp' || code === 'KeyW') {
           event.preventDefault();
-          const next = idx === 0 ? 4 : idx === 1 || idx === 2 ? 0 : idx === 3 ? 1 : 3;
+          const next = idx === 0 ? 5 : idx === 1 || idx === 2 ? 0 : idx === 3 || idx === 4 ? 1 : 3;
           this.applyOverlayFocus(next);
           soundEngine.playMenuMove();
           return;
         }
         if (code === 'ArrowDown' || code === 'KeyS') {
           event.preventDefault();
-          const next = idx === 0 ? 1 : idx === 1 || idx === 2 ? 3 : idx === 3 ? 4 : 0;
+          const next = idx === 0 ? 1 : idx === 1 || idx === 2 ? 3 : idx === 3 || idx === 4 ? 5 : 0;
           this.applyOverlayFocus(next);
           soundEngine.playMenuMove();
           return;
@@ -495,6 +496,10 @@ export class HudScene extends Phaser.Scene {
           if (idx === 1 || idx === 2) {
             event.preventDefault();
             this.applyOverlayFocus(idx === 1 ? 2 : 1);
+            soundEngine.playMenuMove();
+          } else if (idx === 3 || idx === 4) {
+            event.preventDefault();
+            this.applyOverlayFocus(idx === 3 ? 4 : 3);
             soundEngine.playMenuMove();
           }
           return;
@@ -602,10 +607,13 @@ export class HudScene extends Phaser.Scene {
     );
     sfxTxt.setColor(soundEngine.isSfxMuted() ? '#ff8e9e' : '#56f09f');
 
-    this.addOverlayButton(cx, cy + 40, 'RESTART LEVEL', 0x243466, () => {
+    this.addOverlayButton(cx - 94, cy + 40, 'PHOTO', 0x4f2c6e, () => {
+      this.enterPhotoMode();
+    }, 176);
+    this.addOverlayButton(cx + 94, cy + 40, 'RESTART', 0x243466, () => {
       this.clearOverlay();
       this.game.events.emit(HUD_EVENTS.ACTION_RESTART);
-    });
+    }, 176);
     this.addOverlayButton(cx, cy + 114, 'TITLE MENU', 0x5c2b3d, () => {
       this.clearOverlay();
       this.game.events.emit(HUD_EVENTS.ACTION_TITLE);
@@ -622,6 +630,56 @@ export class HudScene extends Phaser.Scene {
     this.overlayObjects.push(hint);
     // Note: Escape is handled by PlayScene.togglePause() so we don't double-toggle!
     this.bindOverlayKeyboard();
+  }
+
+  private enterPhotoMode(): void {
+    // Temporarily hides HUD overlay & touch controls for clean postcard screenshots!
+    this.cameras.main.setVisible(false);
+    touchControls.setOverlayBlocked(true);
+
+    const exitBanner = document.createElement('div');
+    exitBanner.id = 'photo-mode-hint';
+    exitBanner.textContent = 'PHOTO MODE — TAP OR PRESS ESC TO EXIT';
+    Object.assign(exitBanner.style, {
+      position: 'fixed',
+      bottom: '18px',
+      left: '50%',
+      transform: 'translateX(-50%)',
+      padding: '8px 14px',
+      borderRadius: '999px',
+      background: 'rgba(15, 23, 48, 0.72)',
+      color: '#ffe869',
+      fontFamily: 'var(--pixel-font)',
+      fontSize: '9px',
+      zIndex: '90',
+      pointerEvents: 'none',
+      transition: 'opacity 500ms ease',
+    });
+    document.body.appendChild(exitBanner);
+    setTimeout(() => {
+      exitBanner.style.opacity = '0.28';
+    }, 1800);
+
+    const cleanup = () => {
+      exitBanner.remove();
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('pointerdown', onTap);
+      this.cameras.main.setVisible(true);
+      touchControls.setOverlayBlocked(true);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code === 'Escape' || e.code === 'KeyP' || e.code === 'Space' || e.code === 'Enter') {
+        e.preventDefault();
+        cleanup();
+      }
+    };
+    const onTap = () => {
+      cleanup();
+    };
+    setTimeout(() => {
+      window.addEventListener('keydown', onKey);
+      window.addEventListener('pointerdown', onTap);
+    }, 150);
   }
 
   private showGameOverOverlay(): void {
