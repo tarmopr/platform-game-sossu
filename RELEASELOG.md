@@ -6,6 +6,13 @@ All notable features shipped to **Sõssu's Adventure** are recorded here, organi
 
 ---
 
+## [v3.4.2] — Fix Mobile Down Chevron Tap & Dedicated `▼` Button Hit Layer (`fix/mobile-down-tap-v3.4.2`)
+- **Direct `▾` Chevron Tap (`TouchControls.ts`):** Added `isDpadDownTap()` so tapping directly on the bottom-center **`▾`** chevron between `◀` and `▶` triggers **Drop-Through / Fluffy Pounce** immediately (without needing to swipe first).
+- **Dedicated `▼` Button Hit Layer (`styles.css`):** Added `z-index: 5` and `gap: 16px` on `.touch-down` so the D-Pad's invisible `-8 px` hit-slop never intercepts taps on the optional dedicated `▼` button.
+- **Tests:** Added unit test coverage for `isDpadDownTap()` (**36/36** passing).
+
+---
+
 ## [v3.4.1] — Align `GHOST SÕSSU` Button in `PLAY & STYLE` Tab (`fix/align-ghost-button-v3.4.1`)
 - **Clean Centered Column (`TitleScene.ts`):** Centered **`GHOST SÕSSU: ON / OFF`** at full `480 px` width matching `OUTFIT`, `ASSIST MODE`, and `SCREEN SHAKE`, and placed the Assist Mode helper note neatly underneath `ASSIST MODE`.
 

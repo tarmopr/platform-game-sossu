@@ -47,6 +47,24 @@ export function isDpadSwipeDown(
 }
 
 /**
+ * Allows directly tapping the bottom-center `▾` chevron zone of the Sliding D-Pad
+ * to trigger Drop-Through / Fluffy Pounce without having to drag downward first.
+ */
+export function isDpadDownTap(
+  clientX: number,
+  clientY: number,
+  rectLeft: number,
+  rectTop: number,
+  rectWidth: number,
+  rectHeight: number,
+): boolean {
+  if (rectWidth <= 0 || rectHeight <= 0) return false;
+  const relX = (clientX - rectLeft) / rectWidth;
+  const relY = (clientY - rectTop) / rectHeight;
+  return relX >= 0.32 && relX <= 0.68 && relY >= 0.55;
+}
+
+/**
  * Responsive multi-touch DOM overlay for mobile & tablet players:
  * - Left: Unified Sliding D-Pad pill track (roll thumb left/right without lifting)
  * - Right: Diagonal Thumb-Arc Action Cluster (inward JUMP sweet-spot, inner-left BOOF, upper-right DASH)
@@ -314,6 +332,10 @@ class TouchControlsOverlay {
         // Synthetic events without active pointer may not support capture
       }
       const rect = track.getBoundingClientRect();
+      if (isDpadDownTap(e.clientX, e.clientY, rect.left, rect.top, rect.width, rect.height)) {
+        applyState(null, true, 10);
+        return;
+      }
       const dir = resolveSlidingDpadDirection(e.clientX, rect.left, rect.width, null);
       applyState(dir, false, 8);
     });
